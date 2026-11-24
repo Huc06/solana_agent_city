@@ -18,6 +18,7 @@ jobs:
     outputs:
       web: ${{ steps.filter.outputs.web }}
       server: ${{ steps.filter.outputs.server }}
+      city: ${{ steps.filter.outputs.city }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -30,6 +31,9 @@ jobs:
             server:
               - 'server/**'
               - 'web/src/lib/api-types.ts'
+              - '.github/workflows/ci.yml'
+            city:
+              - 'city/**'
               - '.github/workflows/ci.yml'
 
   web:
@@ -75,9 +79,30 @@ jobs:
       # The web app's api-types.ts must be the generated copy of server/src/contract.ts.
       - run: node scripts/sync-contract.mjs --check
 
+  city:
+    needs: changes
+    if: needs.changes.outputs.city == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: city
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: city/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm build
+
   # Required check. Skipped jobs report "skipped", so this gate decides the result, not the per-area jobs.
   ci:
-    needs: [changes, web, server]
+    needs: [changes, web, server, city]
     if: always()
     runs-on: ubuntu-latest
     env:
@@ -85,6 +110,8 @@ jobs:
       WEB_RESULT: ${{ needs.web.result }}
       SERVER_CHANGED: ${{ needs.changes.outputs.server }}
       SERVER_RESULT: ${{ needs.server.result }}
+      CITY_CHANGED: ${{ needs.changes.outputs.city }}
+      CITY_RESULT: ${{ needs.city.result }}
     steps:
       - name: Check results
         run: |
@@ -94,6 +121,10 @@ jobs:
           fi
           if [ "$SERVER_CHANGED" = "true" ] && [ "$SERVER_RESULT" != "success" ]; then
             echo "server job result: $SERVER_RESULT"
+            exit 1
+          fi
+          if [ "$CITY_CHANGED" = "true" ] && [ "$CITY_RESULT" != "success" ]; then
+            echo "city job result: $CITY_RESULT"
             exit 1
           fi
           echo "CI passed"

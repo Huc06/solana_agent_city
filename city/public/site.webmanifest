@@ -1,0 +1,13 @@
+{
+  "name": "Solana Agent City",
+  "short_name": "Agent City",
+  "description": "3D multiplayer agent city for the Solana ecosystem.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#14f195",
+  "icons": [
+    { "src": "/favicon-32.png", "sizes": "32x32", "type": "image/png" },
+    { "src": "/favicon.png", "sizes": "64x64", "type": "image/png" }
+  ]
+}

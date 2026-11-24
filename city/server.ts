@@ -1,0 +1,261 @@
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import url from "node:url";
+import { createServer as createViteServer } from "vite";
+import { getDistrictLabel } from "./src/shared/cityLayout";
+import { generateBillboardImage } from "./src/server/billboardGenerator";
+import { CitySyncServer } from "./src/server/syncServer";
+
+const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
+const PORT = Number(process.env.PORT) || 3001;
+const HOST = "0.0.0.0";
+
+const MIME_BY_EXT: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".mjs": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+};
+
+function tryServeStaticFile(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  rootDir: string,
+): boolean {
+  if (req.method !== "GET" && req.method !== "HEAD") return false;
+  const rawUrl = decodeURIComponent((req.url || "/").split("?")[0]);
+  const cleanRel = rawUrl === "/" ? "index.html" : rawUrl.replace(/^\/+/, "");
+  const resolved = path.resolve(rootDir, cleanRel);
+  if (!resolved.startsWith(path.resolve(rootDir))) {
+    return false;
+  }
+  if (!fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+    return false;
+  }
+
+  const ext = path.extname(resolved).toLowerCase();
+  res.statusCode = 200;
+  res.setHeader("content-type", MIME_BY_EXT[ext] || "application/octet-stream");
+  res.setHeader("x-content-type-options", "nosniff");
+  if (req.method === "HEAD") {
+    res.end();
+    return true;
+  }
+  fs.createReadStream(resolved).pipe(res);
+  return true;
+}
+
+function readJsonBody(
+  req: http.IncomingMessage,
+  maxBytes = 16 * 1024,
+): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let total = 0;
+    req.on("data", (chunk: Buffer) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(new Error("Request body too large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      try {
+        const raw = Buffer.concat(chunks).toString("utf8");
+        resolve(raw ? (JSON.parse(raw) as Record<string, unknown>) : {});
+      } catch {
+        reject(new Error("Invalid JSON body"));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function sendJsonResponse(
+  res: http.ServerResponse,
+  statusCode: number,
+  payload: unknown,
+): void {
+  res.statusCode = statusCode;
+  res.setHeader("content-type", "application/json; charset=utf-8");
+  res.end(JSON.stringify(payload));
+}
+
+export async function startServer(customPort?: number) {
+  const syncServer = new CitySyncServer();
+  const httpServer = http.createServer();
+
+  const isProd = process.env.NODE_ENV === "production";
+  const distDir = path.join(__dirname, "dist");
+  const publicDir = path.join(__dirname, "public");
+
+  let viteMiddleware:
+    | ((req: http.IncomingMessage, res: http.ServerResponse, next: () => void) => void)
+    | null = null;
+
+  if (!isProd || !fs.existsSync(path.join(distDir, "index.html"))) {
+    const vite = await createViteServer({
+      root: __dirname,
+      server: {
+        middlewareMode: true,
+        hmr: { server: httpServer },
+        allowedHosts: true,
+      },
+      appType: "spa",
+    });
+    viteMiddleware = vite.middlewares;
+  }
+
+  httpServer.on("request", (req, res) => {
+    const urlPath = (req.url || "/").split("?")[0];
+
+    if (urlPath === "/api/health") {
+      sendJsonResponse(res, 200, {
+        ok: true,
+        agents: syncServer.getAgentSnapshots().length,
+        clients: syncServer.getClientSnapshots().length,
+      });
+      return;
+    }
+
+    if (urlPath.startsWith("/api/billboards/") && req.method === "GET") {
+      const imageId = decodeURIComponent(urlPath.slice("/api/billboards/".length));
+      const asset = syncServer.getBillboardImage(imageId);
+      if (!asset) {
+        sendJsonResponse(res, 404, { error: "Billboard image not found" });
+        return;
+      }
+      res.statusCode = 200;
+      res.setHeader("content-type", asset.mimeType);
+      res.setHeader("cache-control", "public, max-age=31536000, immutable");
+      res.setHeader("x-content-type-options", "nosniff");
+      res.end(asset.buffer);
+      return;
+    }
+
+    if (urlPath === "/api/billboards/generate" && req.method === "POST") {
+      void (async () => {
+        try {
+          const body = await readJsonBody(req);
+          const propertyId =
+            typeof body.propertyId === "string" ? body.propertyId.trim() : "";
+          const prop = syncServer.getProperty(propertyId);
+          if (!prop) {
+            sendJsonResponse(res, 404, { error: "Property not found" });
+            return;
+          }
+
+          const projectName =
+            typeof body.projectName === "string" && body.projectName.trim()
+              ? body.projectName.trim().slice(0, 32)
+              : (prop.tenant?.projectName ?? "Solana Agent");
+          const tagline =
+            typeof body.tagline === "string" && body.tagline.trim()
+              ? body.tagline.trim().slice(0, 72)
+              : (prop.tenant?.tagline ?? "Autonomous Solana Agent Services");
+          const brandColor =
+            typeof body.brandColor === "string" &&
+            /^#[0-9a-fA-F]{6}$/.test(body.brandColor)
+              ? body.brandColor
+              : (prop.tenant?.brandColor ?? "#14f195");
+          const customPrompt =
+            typeof body.customPrompt === "string"
+              ? body.customPrompt.trim().slice(0, 140)
+              : undefined;
+
+          const generated = await generateBillboardImage({
+            projectName,
+            tagline,
+            brandColor,
+            districtName: getDistrictLabel(prop.districtId),
+            propertyKind: prop.kind,
+            customPrompt,
+          });
+
+          const imageUrl = syncServer.storeBillboardImage(
+            generated.buffer,
+            generated.mimeType,
+          );
+          if (prop.tenant) {
+            syncServer.setPropertyBillboard(prop.id, imageUrl);
+          }
+
+          sendJsonResponse(res, 200, { imageUrl });
+        } catch (err) {
+          const message =
+            err instanceof Error ? err.message : "Failed to generate billboard image";
+          const status = message.includes("not configured") ? 503 : 500;
+          sendJsonResponse(res, status, { error: message });
+        }
+      })();
+      return;
+    }
+
+    if (viteMiddleware) {
+      viteMiddleware(req, res, () => {
+        if (!res.headersSent) {
+          res.statusCode = 404;
+          res.end("Not Found");
+        }
+      });
+      return;
+    }
+
+    if (tryServeStaticFile(req, res, distDir)) return;
+    if (tryServeStaticFile(req, res, publicDir)) return;
+
+    const indexPath = path.join(distDir, "index.html");
+    if (fs.existsSync(indexPath)) {
+      res.statusCode = 200;
+      res.setHeader("content-type", "text/html; charset=utf-8");
+      fs.createReadStream(indexPath).pipe(res);
+      return;
+    }
+
+    res.statusCode = 404;
+    res.end("Not Found");
+  });
+
+  httpServer.on("upgrade", (req, socket, head) => {
+    const handled = syncServer.handleUpgrade(req, socket, head);
+    if (!handled && !viteMiddleware) {
+      socket.destroy();
+    }
+  });
+
+  const listenPort = customPort ?? PORT;
+  await new Promise<void>((resolve) => {
+    httpServer.listen(listenPort, HOST, () => {
+      console.log(`Solana Agent City running at http://${HOST}:${listenPort}`);
+      resolve();
+    });
+  });
+
+  return {
+    httpServer,
+    syncServer,
+    close: () =>
+      new Promise<void>((resolve) => {
+        syncServer.dispose();
+        httpServer.close(() => resolve());
+      }),
+  };
+}
+
+const isMainModule =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === path.resolve(url.fileURLToPath(import.meta.url));
+
+if (isMainModule) {
+  void startServer();
+}
