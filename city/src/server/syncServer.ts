@@ -997,6 +997,8 @@ export class CitySyncServer {
           const propId = typeof parsed.propertyId === "string" ? parsed.propertyId : "";
           const prop = this.properties.get(propId);
           if (!prop) return;
+          // A leased storefront belongs to its tenant. Ignore further lease attempts.
+          if (prop.tenant) return;
 
           const eventNow = Date.now();
           const projectName = sanitizeText(parsed.projectName, 28, "Agent Project");
