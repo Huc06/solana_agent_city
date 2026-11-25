@@ -432,6 +432,24 @@ export class CitySyncServer {
     return this.billboardImages.get(imageId);
   }
 
+  /**
+   * Attach a billboard only if the same lease is still in place and the
+   * caller still holds its owner token. `tenantAtRequest` is the tenant object
+   * captured before the (slow) generation started. A new lease creates a new
+   * object, so a vacate-then-relet in the meantime never receives the image.
+   */
+  public applyBillboardIfOwner(
+    propertyId: string,
+    tenantAtRequest: PropertyTenant | null,
+    ownerToken: string,
+    imageUrl: string,
+  ): boolean {
+    const prop = this.properties.get(propertyId);
+    if (!tenantAtRequest || !prop || prop.tenant !== tenantAtRequest) return false;
+    if (!this.verifyOwner(propertyId, ownerToken)) return false;
+    return this.setPropertyBillboard(propertyId, imageUrl);
+  }
+
   public setPropertyBillboard(propertyId: string, imageUrl: string): boolean {
     const prop = this.properties.get(propertyId);
     if (!prop || !prop.tenant) return false;

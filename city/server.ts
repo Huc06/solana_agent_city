@@ -181,6 +181,8 @@ export async function startServer(customPort?: number) {
             sendJsonResponse(res, 403, { error: "Only the storefront owner can change its billboard" });
             return;
           }
+          // Capture the lease now: generation takes seconds, and the lease may change meanwhile.
+          const tenantAtRequest = prop.tenant;
 
           const projectName =
             typeof body.projectName === "string" && body.projectName.trim()
@@ -213,9 +215,9 @@ export async function startServer(customPort?: number) {
             generated.buffer,
             generated.mimeType,
           );
-          if (prop.tenant) {
-            syncServer.setPropertyBillboard(prop.id, imageUrl);
-          }
+          // Attach only to the same lease, and only if the owner token still matches.
+          // A vacant property, or a lease that changed meanwhile, gets the URL but no attachment.
+          syncServer.applyBillboardIfOwner(prop.id, tenantAtRequest, ownerToken, imageUrl);
 
           sendJsonResponse(res, 200, { imageUrl });
         } catch (err) {
