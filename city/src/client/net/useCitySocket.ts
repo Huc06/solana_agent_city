@@ -51,6 +51,7 @@ export interface CitySocketState {
     billboardImageUrl?: string;
   }) => void;
   vacateProperty: (propertyId: string) => void;
+  getOwnerToken: (propertyId: string) => string | undefined;
   invokePropertyService: (propertyId: string, serviceId: string) => void;
 }
 
@@ -73,6 +74,9 @@ export function useCitySocket(): CitySocketState {
   const buildingImpactsRef = useRef<Map<string, ActiveBuildingImpact>>(new Map());
   const confettiBurstsRef = useRef<ConfettiBurstEvent[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
+  // Owner tokens for storefronts this tab leased. Kept in memory only, so a
+  // reload or reconnect loses them (see the note in the PR).
+  const ownerTokensRef = useRef<Map<string, string>>(new Map());
   const lastUiSyncRef = useRef(0);
   const lastSendAtRef = useRef(0);
 
@@ -138,6 +142,8 @@ export function useCitySocket(): CitySocketState {
             });
           } else if (msg.type === "properties:update") {
             setProperties(msg.properties);
+          } else if (msg.type === "property:owner") {
+            ownerTokensRef.current.set(msg.propertyId, msg.ownerToken);
           }
         } catch {
           // Ignore malformed messages
@@ -257,12 +263,20 @@ export function useCitySocket(): CitySocketState {
   const vacateProperty = useCallback((propertyId: string) => {
     const ws = wsRef.current;
     if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    const ownerToken = ownerTokensRef.current.get(propertyId);
+    if (!ownerToken) return; // Not the owner in this tab: the server would ignore it anyway.
     const payload: ClientMessage = {
       type: "property:vacate",
       propertyId,
+      ownerToken,
     };
     ws.send(JSON.stringify(payload));
   }, []);
+
+  const getOwnerToken = useCallback(
+    (propertyId: string): string | undefined => ownerTokensRef.current.get(propertyId),
+    [],
+  );
 
   const invokePropertyService = useCallback((propertyId: string, serviceId: string) => {
     const ws = wsRef.current;
@@ -297,6 +311,7 @@ export function useCitySocket(): CitySocketState {
     triggerConfetti,
     leaseProperty,
     vacateProperty,
+    getOwnerToken,
     invokePropertyService,
   };
 }

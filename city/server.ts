@@ -25,13 +25,29 @@ const MIME_BY_EXT: Record<string, string> = {
   ".ico": "image/x-icon",
 };
 
+// decodeURIComponent throws URIError on malformed escapes (e.g. "%E0%A4%A").
+// Inside the request listener that exception would crash the process, so decode
+// safely and let the caller answer 400.
+function safeDecode(value: string): string | null {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return null;
+  }
+}
+
 function tryServeStaticFile(
   req: http.IncomingMessage,
   res: http.ServerResponse,
   rootDir: string,
 ): boolean {
   if (req.method !== "GET" && req.method !== "HEAD") return false;
-  const rawUrl = decodeURIComponent((req.url || "/").split("?")[0]);
+  const decoded = safeDecode((req.url || "/").split("?")[0]);
+  if (decoded === null) {
+    sendJsonResponse(res, 400, { error: "Malformed URL" });
+    return true;
+  }
+  const rawUrl = decoded;
   const cleanRel = rawUrl === "/" ? "index.html" : rawUrl.replace(/^\/+/, "");
   const resolved = path.resolve(rootDir, cleanRel);
   if (!resolved.startsWith(path.resolve(rootDir))) {
@@ -129,7 +145,11 @@ export async function startServer(customPort?: number) {
     }
 
     if (urlPath.startsWith("/api/billboards/") && req.method === "GET") {
-      const imageId = decodeURIComponent(urlPath.slice("/api/billboards/".length));
+      const imageId = safeDecode(urlPath.slice("/api/billboards/".length));
+      if (imageId === null) {
+        sendJsonResponse(res, 400, { error: "Malformed billboard id" });
+        return;
+      }
       const asset = syncServer.getBillboardImage(imageId);
       if (!asset) {
         sendJsonResponse(res, 404, { error: "Billboard image not found" });
@@ -152,6 +172,13 @@ export async function startServer(customPort?: number) {
           const prop = syncServer.getProperty(propertyId);
           if (!prop) {
             sendJsonResponse(res, 404, { error: "Property not found" });
+            return;
+          }
+          // A leased storefront's billboard can only be changed by its owner.
+          const ownerToken =
+            typeof body.ownerToken === "string" ? body.ownerToken : "";
+          if (prop.tenant && !syncServer.verifyOwner(prop.id, ownerToken)) {
+            sendJsonResponse(res, 403, { error: "Only the storefront owner can change its billboard" });
             return;
           }
 

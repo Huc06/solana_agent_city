@@ -17,6 +17,7 @@ interface PropertyPanelProps {
   }) => void;
   onVacate: (propertyId: string) => void;
   onInvokeService: (propertyId: string, serviceId: string) => void;
+  getOwnerToken: (propertyId: string) => string | undefined;
 }
 
 interface LeasePreset {
@@ -74,6 +75,7 @@ export function PropertyPanel({
   onLease,
   onVacate,
   onInvokeService,
+  getOwnerToken,
 }: PropertyPanelProps) {
   const district = DISTRICTS.find((d) => d.id === property.districtId);
   const [projectName, setProjectName] = useState("Kamino Vault");
@@ -131,6 +133,7 @@ export function PropertyPanel({
           tagline: tenant ? tenant.tagline : tagline.trim() || "Solana Agent Storefront",
           brandColor: tenant ? tenant.brandColor : brandColor,
           customPrompt: customPrompt.trim() || undefined,
+          ownerToken: getOwnerToken(property.id),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {

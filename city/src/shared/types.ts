@@ -189,6 +189,11 @@ export type ServerMessage =
       type: "properties:update";
       serverTime: number;
       properties: CityProperty[];
+    }
+  | {
+      type: "property:owner";
+      propertyId: string;
+      ownerToken: string;
     };
 
 export type ClientMessage =
@@ -227,6 +232,7 @@ export type ClientMessage =
   | {
       type: "property:vacate";
       propertyId: string;
+      ownerToken: string;
     }
   | {
       type: "property:invoke_service";

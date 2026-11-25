@@ -7,6 +7,9 @@ on:
 
 permissions:
   contents: read
+  # dorny/paths-filter reads the PR's changed files; without this it fails with
+  # "Resource not accessible by integration" on private repos and every area job is skipped.
+  pull-requests: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -106,6 +109,7 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     env:
+      CHANGES_RESULT: ${{ needs.changes.result }}
       WEB_CHANGED: ${{ needs.changes.outputs.web }}
       WEB_RESULT: ${{ needs.web.result }}
       SERVER_CHANGED: ${{ needs.changes.outputs.server }}
@@ -115,6 +119,11 @@ jobs:
     steps:
       - name: Check results
         run: |
+          # If change detection itself failed, nothing was checked: fail instead of passing silently.
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "changes job result: $CHANGES_RESULT"
+            exit 1
+          fi
           if [ "$WEB_CHANGED" = "true" ] && [ "$WEB_RESULT" != "success" ]; then
             echo "web job result: $WEB_RESULT"
             exit 1

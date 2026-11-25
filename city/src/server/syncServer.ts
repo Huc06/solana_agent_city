@@ -195,6 +195,9 @@ export class CitySyncServer {
   private agents: Map<AgentId, AgentRuntime> = new Map();
   private clients: Map<string, ClientRuntime> = new Map();
   private properties: Map<string, CityProperty> = new Map();
+  // propertyId -> sha256 of the owner token issued at lease. The raw token is
+  // sent only to the client that leased the storefront and is never stored.
+  private ownerTokenHashes: Map<string, string> = new Map();
   private billboardImages: Map<string, { buffer: Buffer; mimeType: string }> = new Map();
   private billboardSeq = 0;
   private activityFeed: GlobalActivityEvent[] = [];
@@ -383,6 +386,16 @@ export class CitySyncServer {
           }
         : null,
     }));
+  }
+
+  /** True when `token` is the owner token issued for this leased storefront. */
+  public verifyOwner(propertyId: string, token: string): boolean {
+    const expected = this.ownerTokenHashes.get(propertyId);
+    if (!expected || !token) return false;
+    const actual = crypto.createHash("sha256").update(token).digest("hex");
+    const a = Buffer.from(expected, "hex");
+    const b = Buffer.from(actual, "hex");
+    return a.length === b.length && crypto.timingSafeEqual(a, b);
   }
 
   public getProperty(propertyId: string): CityProperty | undefined {
@@ -1046,6 +1059,19 @@ export class CitySyncServer {
             ],
           };
 
+          // Owner token: only this client gets the raw value. Vacate and billboard
+          // changes must present it. The server keeps only its hash.
+          const ownerToken = crypto.randomBytes(24).toString("base64url");
+          this.ownerTokenHashes.set(
+            prop.id,
+            crypto.createHash("sha256").update(ownerToken).digest("hex"),
+          );
+          this.sendJson(socket, {
+            type: "property:owner",
+            propertyId: prop.id,
+            ownerToken,
+          });
+
           this.broadcastProperties(eventNow);
           this.impactSeq += 1;
           this.broadcastBuildingImpact(
@@ -1085,10 +1111,14 @@ export class CitySyncServer {
           const propId = typeof parsed.propertyId === "string" ? parsed.propertyId : "";
           const prop = this.properties.get(propId);
           if (!prop || !prop.tenant) return;
+          // Only the owner (holder of the lease token) can vacate.
+          const ownerToken = typeof parsed.ownerToken === "string" ? parsed.ownerToken : "";
+          if (!this.verifyOwner(prop.id, ownerToken)) return;
 
           const prevName = prop.tenant.projectName;
           const eventNow = Date.now();
           prop.tenant = null;
+          this.ownerTokenHashes.delete(prop.id);
           this.broadcastProperties(eventNow);
           this.emitGlobalActivity(
             {

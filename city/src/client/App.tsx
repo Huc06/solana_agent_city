@@ -64,6 +64,7 @@ export function App() {
     triggerConfetti,
     leaseProperty,
     vacateProperty,
+    getOwnerToken,
     invokePropertyService,
   } = useCitySocket();
   const {
@@ -268,6 +269,7 @@ export function App() {
           onFocusAgent={focusOnAgent}
           onLease={leaseProperty}
           onVacate={vacateProperty}
+          getOwnerToken={getOwnerToken}
           onInvokeService={invokePropertyService}
         />
       )}

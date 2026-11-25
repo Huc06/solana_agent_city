@@ -8,7 +8,7 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "install:all": "pnpm --dir server install && pnpm --dir web install && pnpm --dir city install",
+    "install:all": "pnpm install && pnpm --dir server install && pnpm --dir web install && pnpm --dir city install",
     "dev": "concurrently -n server,web,city -c blue,green,magenta \"pnpm --dir server dev:mock\" \"pnpm --dir web dev\" \"pnpm --dir city dev\"",
     "dev:server": "pnpm --dir server dev:mock",
     "dev:web": "pnpm --dir web dev",
