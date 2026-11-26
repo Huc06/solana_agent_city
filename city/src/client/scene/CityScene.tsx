@@ -17,7 +17,7 @@ import { AgentsLayer } from "../agents/AgentsLayer";
 import { PeerCursors } from "../agents/PeerCursors";
 import type { ActiveBuildingImpact } from "../net/useCitySocket";
 import { Districts } from "./Districts";
-import { GtaCityBlocks } from "./GtaCityBlocks";
+import { CityBlocks } from "./CityBlocks";
 import { KioskLots } from "./KioskLots";
 import { LightingAndSky } from "./LightingAndSky";
 import { PartyAtmosphere } from "./PartyAtmosphere";
@@ -262,7 +262,7 @@ export function CityScene({
         <Terrain />
         <Roads />
         <TrafficSystem timeOfDayRef={timeOfDayRef} />
-        <GtaCityBlocks timeOfDayRef={timeOfDayRef} />
+        <CityBlocks timeOfDayRef={timeOfDayRef} />
         <Plaza />
         <PartyAtmosphere
           partyMode={partyMode}

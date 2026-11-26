@@ -8,7 +8,7 @@ import {
   createStreetballCourtTexture,
 } from "./textures";
 
-interface GtaCityBlocksProps {
+interface CityBlocksProps {
   timeOfDayRef: React.MutableRefObject<number>;
 }
 
@@ -212,8 +212,8 @@ function StaticVehicleProp({
   );
 }
 
-export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
-  const lspdRotorRef = useRef<THREE.Group>(null);
+export function CityBlocks({ timeOfDayRef }: CityBlocksProps) {
+  const policeRotorRef = useRef<THREE.Group>(null);
   const policeRedRef = useRef<THREE.MeshStandardMaterial>(null);
   const policeBlueRef = useRef<THREE.MeshStandardMaterial>(null);
   const burgerSignRef = useRef<THREE.Group>(null);
@@ -225,14 +225,14 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
 
   const textures = useMemo(() => {
     return {
-      lspdSign: createNeonSignTexture("LSPD", "PRECINCT · HELIPAD", "#0f172a", "#38bdf8"),
-      hospitalSign: createNeonSignTexture("PILLBOX", "CENTRAL MEDICAL", "#f8fafc", "#ef4444"),
-      customsSign: createNeonSignTexture("LS CUSTOMS", "24/7 FUEL & SPRAY", "#18181b", "#f97316"),
-      clubSign: createNeonSignTexture("SOL CLUB", "VIP LOUNGE · NIGHTLIFE", "#1e1b4b", "#f472b6"),
-      burgerSign: createNeonSignTexture("BURGER SHOT", "DRIVE-THRU OPEN", "#7f1d1d", "#facc15"),
-      cafeSign: createNeonSignTexture("BEAN MACHINE", "ESPRESSO & BOUTIQUE", "#292524", "#14f195"),
-      motelSign: createNeonSignTexture("STAR MOTEL", "POOL · VACANCY", "#164e63", "#22d3ee"),
-      mazeSign: createNeonSignTexture("MAZE TOWER", "FINANCIAL PLAZA", "#0f172a", "#f59e0b"),
+      policeSign: createNeonSignTexture("POLICE", "PRECINCT · HELIPAD", "#0f172a", "#38bdf8"),
+      hospitalSign: createNeonSignTexture("CITY HOSPITAL", "CENTRAL MEDICAL", "#f8fafc", "#ef4444"),
+      customsSign: createNeonSignTexture("CUSTOMS & FUEL", "24/7 FUEL & SPRAY", "#18181b", "#f97316"),
+      clubSign: createNeonSignTexture("SOL LOUNGE", "VIP LOUNGE · NIGHTLIFE", "#1e1b4b", "#f472b6"),
+      burgerSign: createNeonSignTexture("BURGER STAND", "DRIVE-THRU OPEN", "#7f1d1d", "#facc15"),
+      cafeSign: createNeonSignTexture("BEAN CAFE", "ESPRESSO & BOUTIQUE", "#292524", "#14f195"),
+      motelSign: createNeonSignTexture("SUNSET MOTEL", "POOL · VACANCY", "#164e63", "#22d3ee"),
+      financeSign: createNeonSignTexture("FINANCE TOWER", "FINANCIAL PLAZA", "#0f172a", "#f59e0b"),
       pierSign: createNeonSignTexture("SOLANA PIER", "ARCADE · FERRIS", "#1e1b4b", "#38bdf8"),
       hillS: createNeonSignTexture("S", "", "#0f172a", "#14f195"),
       hillO: createNeonSignTexture("O", "", "#0f172a", "#9945ff"),
@@ -300,9 +300,9 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
     const elev = Math.sin(sunAngle);
     const nightBoost = THREE.MathUtils.clamp((0.25 - elev) / 0.5, 0, 1);
 
-    // 1. LSPD Helicopter slow idle spin + Police Cruiser red/blue flash
-    if (lspdRotorRef.current) {
-      lspdRotorRef.current.rotation.y += dt * 4.5;
+    // 1. POLICE Helicopter slow idle spin + Police Cruiser red/blue flash
+    if (policeRotorRef.current) {
+      policeRotorRef.current.rotation.y += dt * 4.5;
     }
     if (policeRedRef.current && policeBlueRef.current) {
       const phase = Math.floor(t * 4.5) % 2 === 0;
@@ -310,7 +310,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       policeBlueRef.current.emissiveIntensity = phase ? 0.25 : 2.4;
     }
 
-    // 2. Burger Shot rooftop giant 3D burger spin
+    // 2. Burger Stand rooftop giant 3D burger spin
     if (burgerSignRef.current) {
       burgerSignRef.current.rotation.y += dt * 0.9;
     }
@@ -346,7 +346,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
   return (
     <group>
       {/* ===================================================================
-          1. NORTH-WEST STRIP (-7.5, -40.5): LSPD POLICE PRECINCT & HELIPAD
+          1. NORTH-WEST STRIP (-7.5, -40.5): POLICE PRECINCT & HELIPAD
          =================================================================== */}
       <group position={[-7.5, 0, -40.5]}>
         <CityBlockPad x={0} z={0} w={8.2} d={13.4} surfaceColor="#64748b" />
@@ -360,16 +360,16 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
           <boxGeometry args={[4.6, 2.0, 0.7]} />
           <meshStandardMaterial color="#0284c7" roughness={0.18} metalness={0.6} />
         </mesh>
-        {/* Illuminated LSPD Signboard */}
+        {/* Illuminated POLICE Signboard */}
         <mesh position={[0, PAD_TOP_Y + 3.9, 1.15]}>
           <planeGeometry args={[4.4, 1.2]} />
           <meshStandardMaterial
             ref={(el) => {
               nightSignRefs.current[0] = el;
             }}
-            map={textures.lspdSign}
+            map={textures.policeSign}
             emissive="#ffffff"
-            emissiveMap={textures.lspdSign}
+            emissiveMap={textures.policeSign}
             emissiveIntensity={0.65}
           />
         </mesh>
@@ -402,7 +402,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
             <meshStandardMaterial color="#f8fafc" roughness={0.4} />
           </mesh>
           {/* Main Spinning Rotor */}
-          <group ref={lspdRotorRef} position={[0, 1.0, 0.15]}>
+          <group ref={policeRotorRef} position={[0, 1.0, 0.15]}>
             <mesh>
               <cylinderGeometry args={[0.1, 0.1, 0.18, 8]} />
               <meshStandardMaterial color="#94a3b8" metalness={0.8} roughness={0.3} />
@@ -417,7 +417,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
             </mesh>
           </group>
         </group>
-        {/* Parked LSPD Patrol Cruiser in Front Bay */}
+        {/* Parked POLICE Patrol Cruiser in Front Bay */}
         <StaticVehicleProp
           x={-1.8}
           y={PAD_TOP_Y}
@@ -441,7 +441,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          2. NORTH-EAST STRIP (7.5, -40.5): PILLBOX CENTRAL HOSPITAL
+          2. NORTH-EAST STRIP (7.5, -40.5): CITY HOSPITAL, CENTRAL MEDICAL
          =================================================================== */}
       <group position={[7.5, 0, -40.5]}>
         <CityBlockPad x={0} z={0} w={8.2} d={13.4} surfaceColor="#cbd5e1" />
@@ -474,7 +474,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
             />
           </mesh>
         </group>
-        {/* Pillbox Signboard */}
+        {/* City Hospital Signboard */}
         <mesh position={[0, PAD_TOP_Y + 1.9, 1.54]}>
           <planeGeometry args={[4.4, 1.1]} />
           <meshStandardMaterial
@@ -515,7 +515,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          3. SOUTH-WEST STRIP (-7.5, 40.5): LS CUSTOMS & 24/7 FUEL STATION
+          3. SOUTH-WEST STRIP (-7.5, 40.5): CUSTOMS & FUEL, 24/7 STATION
          =================================================================== */}
       <group position={[-7.5, 0, 40.5]}>
         <CityBlockPad x={0} z={0} w={8.2} d={13.4} surfaceColor="#475569" />
@@ -531,7 +531,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
             <meshStandardMaterial color="#0f172a" roughness={0.85} />
           </mesh>
         ))}
-        {/* LS Customs Sign */}
+        {/* Customs & Fuel Sign */}
         <mesh position={[0, PAD_TOP_Y + 3.15, 0.15]} rotation={[0, Math.PI, 0]}>
           <planeGeometry args={[4.8, 1.1]} />
           <meshStandardMaterial
@@ -577,7 +577,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          4. SOUTH-EAST STRIP (7.5, 40.5): SOL CLUB NIGHTLIFE & CASINO
+          4. SOUTH-EAST STRIP (7.5, 40.5): SOL LOUNGE NIGHTLIFE & CASINO
          =================================================================== */}
       <group position={[7.5, 0, 40.5]}>
         <CityBlockPad x={0} z={0} w={8.2} d={13.4} surfaceColor="#1e293b" />
@@ -604,7 +604,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
             />
           </mesh>
         ))}
-        {/* SOL CLUB Marquee Sign */}
+        {/* SOL LOUNGE Marquee Sign */}
         <mesh position={[0, PAD_TOP_Y + 3.45, -2.45]} rotation={[0, Math.PI, 0]}>
           <planeGeometry args={[4.6, 1.25]} />
           <meshStandardMaterial
@@ -640,7 +640,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          5. WEST-NORTH INNER (-23.4, -7.7): BURGER SHOT CLASSIC DINER
+          5. WEST-NORTH INNER (-23.4, -7.7): BURGER STAND CLASSIC DINER
          =================================================================== */}
       <group position={[-23.4, 0, -7.7]}>
         <CityBlockPad x={0} z={0} w={9.0} d={7.8} surfaceColor="#cbd5e1" />
@@ -713,7 +713,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          6. WEST-SOUTH INNER (-23.4, 7.7): GROVE BASKETBALL & SKATE PARK
+          6. WEST-SOUTH INNER (-23.4, 7.7): COURT & SKATE PARK
          =================================================================== */}
       <group position={[-23.4, 0, 7.7]}>
         <CityBlockPad x={0} z={0} w={9.0} d={7.8} surfaceColor="#475569" />
@@ -832,7 +832,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          9. EAST-NORTH INNER (23.4, -7.7): BEAN MACHINE CAFE & BOUTIQUE
+          9. EAST-NORTH INNER (23.4, -7.7): BEAN CAFE & BOUTIQUE
          =================================================================== */}
       <group position={[23.4, 0, -7.7]}>
         <CityBlockPad x={0} z={0} w={9.0} d={7.8} surfaceColor="#d6d3d1" />
@@ -880,7 +880,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          10. EAST-SOUTH INNER (23.4, 7.7): STAR MOTEL & COURTYARD POOL
+          10. EAST-SOUTH INNER (23.4, 7.7): SUNSET MOTEL & COURTYARD POOL
          =================================================================== */}
       <group position={[23.4, 0, 7.7]}>
         <CityBlockPad x={0} z={0} w={9.0} d={7.8} surfaceColor="#e2e8f0" />
@@ -923,7 +923,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          11. EAST-NORTH OUTER (40.5, -7.5): MAZE DOWNTOWN GLASS TOWER
+          11. EAST-NORTH OUTER (40.5, -7.5): FINANCE DOWNTOWN GLASS TOWER
          =================================================================== */}
       <group position={[40.5, 0, -7.5]}>
         <CityBlockPad x={0} z={0} w={13.2} d={8.2} surfaceColor="#cbd5e1" />
@@ -946,16 +946,16 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
           <cylinderGeometry args={[0.08, 0.16, 2.8, 8]} />
           <meshStandardMaterial color="#f59e0b" emissive="#f59e0b" emissiveIntensity={1.0} metalness={0.8} />
         </mesh>
-        {/* Illuminated Maze Tower Sign */}
+        {/* Illuminated Finance Tower Sign */}
         <mesh position={[-3.75, PAD_TOP_Y + 1.55, 0]} rotation={[0, -Math.PI / 2, 0]}>
           <planeGeometry args={[4.4, 1.1]} />
           <meshStandardMaterial
             ref={(el) => {
               nightSignRefs.current[7] = el;
             }}
-            map={textures.mazeSign}
+            map={textures.financeSign}
             emissive="#ffffff"
-            emissiveMap={textures.mazeSign}
+            emissiveMap={textures.financeSign}
             emissiveIntensity={0.6}
           />
         </mesh>
@@ -1166,7 +1166,7 @@ export function GtaCityBlocks({ timeOfDayRef }: GtaCityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          15. NORTHERN VINEWOOD-STYLE "SOLANA" HILLTOP LANDMARK SIGN
+          15. NORTHERN HILLTOP "SOLANA" HILLTOP LANDMARK SIGN
          =================================================================== */}
       <group>
         {hillLetters.map((item, idx) => (

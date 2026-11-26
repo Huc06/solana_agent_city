@@ -19,6 +19,7 @@ interface MinimapProps {
   localClientId: string | null;
   onSelectAgent: (agentId: AgentId) => void;
   onSelectDistrict: (districtId: DistrictId) => void;
+  onOpenWorldMap: () => void;
 }
 
 const VIEWBOX_SIZE = 220;
@@ -52,6 +53,7 @@ export function Minimap({
   localClientId,
   onSelectAgent,
   onSelectDistrict,
+  onOpenWorldMap,
 }: MinimapProps) {
   const [collapsed, setCollapsed] = useState(false);
 
@@ -121,15 +123,25 @@ export function Minimap({
             N ↑
           </span>
         </div>
-        <button
-          type="button"
-          className="minimap-toggle"
-          onClick={() => setCollapsed((prev) => !prev)}
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? "Expand minimap" : "Collapse minimap"}
-        >
-          {collapsed ? "Show" : "Hide"}
-        </button>
+        <div className="minimap-actions">
+          <button
+            type="button"
+            className="minimap-toggle"
+            onClick={onOpenWorldMap}
+            title="Open world map (M)"
+          >
+            World Map
+          </button>
+          <button
+            type="button"
+            className="minimap-toggle"
+            onClick={() => setCollapsed((prev) => !prev)}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? "Expand minimap" : "Collapse minimap"}
+          >
+            {collapsed ? "Show" : "Hide"}
+          </button>
+        </div>
       </div>
 
       {!collapsed && (
@@ -280,7 +292,7 @@ export function Minimap({
               );
             })}
 
-            {/* New GTA-Style Urban Blocks & Southern Pier */}
+            {/* New Urban Blocks & Southern Pier */}
             {[
               { x: -7.5, z: -40.5, w: 8.2, d: 13.4, c: "#334155", b: "#38bdf8" },
               { x: 7.5, z: -40.5, w: 8.2, d: 13.4, c: "#475569", b: "#ef4444" },
@@ -296,7 +308,7 @@ export function Minimap({
               { x: 40.5, z: 7.5, w: 13.2, d: 8.2, c: "#57534e", b: "#facc15" },
             ].map((blk, i) => (
               <rect
-                key={`mm-gta-${i}`}
+                key={`mm-block-${i}`}
                 x={toMapX(blk.x - blk.w / 2)}
                 y={toMapY(blk.z - blk.d / 2)}
                 width={blk.w * SCALE}
