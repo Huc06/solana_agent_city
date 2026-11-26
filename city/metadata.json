@@ -1,0 +1,8 @@
+{
+  "name": "Solana Agent City",
+  "description": "3D multiplayer agent city for the Solana ecosystem built with React Three Fiber, TypeScript, and WebSockets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

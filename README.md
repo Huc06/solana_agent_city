@@ -140,18 +140,45 @@ The [mainnet probe](docs/FACTS.md) records the account, relayer configuration, T
                  └─────────────► Sui mainnet ◄─┘
 ```
 
+## Repo layout
+
+One repo, three apps. They share the root docs, CI and `pnpm dev`, and each keeps its own dependencies.
+
+| Folder | What it is | Port |
+|---|---|---|
+| [`server/`](server/README.md) | Aquahab API: the crew, daily loop, Walrus Memory and Tatum reads (Hono, Node 22) | 8787 |
+| [`web/`](web/) | Aquahab office: the 3D office and the briefing UI (Next.js, React Three Fiber) | 3000 |
+| [`city/`](city/) | Solana Agent City: a 3D multiplayer city with a WebSocket sync server (Vite, React Three Fiber, Node) | 3001 |
+| [`docs/`](docs/) | Product, architecture, evidence and the judging map | — |
+
 ## Run it locally
 
-No keys and no chain writes: mock mode runs the real API, queue, briefs, debriefs and UI over the SDK's in-memory MemWal mock.
+Requirements: Node 22.12 or newer, and pnpm 10.33.0.
 
 ```bash
-cd server && pnpm install && pnpm dev:mock     # API on :8787
-cd web && pnpm install && pnpm dev             # office on http://localhost:3000
+pnpm install:all      # installs server, web and city
+pnpm dev              # starts all three: API :8787, office :3000, city :3001
 ```
 
-Checks, the same as CI: `pnpm check` in `server/` (typecheck and 84 tests: the daily loop, redaction, idempotency, citation checks, debrief approval, Telegram flows, SSE and LLM fallbacks) and in `web/` (TypeScript, ESLint and a production build).
+Or run one app:
+
+```bash
+pnpm dev:server       # API on :8787 (mock mode: no keys, no chain writes)
+pnpm dev:web          # office on http://localhost:3000
+pnpm dev:city         # city on http://localhost:3001 (open two tabs to see sync)
+```
+
+The API runs the real queue, briefs, debriefs and UI over the SDK's in-memory MemWal mock, so the office works without keys.
+
+Checks, the same as CI: `pnpm check` runs the server's typecheck and 84 tests, the web typecheck, and the city lint. Each app's own commands are in its folder.
 
 Mainnet needs an operator-owned MemWal account, the crew's delegate keys, a Tatum API key, an LLM provider, Telegram and Postgres. See [`server/README.md`](server/README.md) and [`docs/DEPLOY.md`](docs/DEPLOY.md). Secrets stay on the server.
+
+### Solana Agent City
+
+- **Gemini key (optional).** `GEMINI_API_KEY` is used only by the property billboard generator (`city/src/server/billboardGenerator.ts`). When you press *generate billboard* in the property panel, the server asks a Gemini image model for a 16:9 ad image. Without the key the city runs normally and that button shows an error. The key is read on the server only: put it in `city/.env.local` (git-ignored), never in client code.
+- **Port.** The city defaults to 3001 so it does not clash with the office on 3000. Set `PORT` to change it.
+- **Build and start:** from `city/`, `pnpm build`, then `pnpm start`.
 
 ## Where to look in the code
 

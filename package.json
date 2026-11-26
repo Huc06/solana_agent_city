@@ -1,0 +1,22 @@
+{
+  "name": "solana-agent-city",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "description": "One repo, three apps: the Aquahab office (server + web) and the Solana Agent City (3D city).",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "install:all": "pnpm install && pnpm --dir server install && pnpm --dir web install && pnpm --dir city install",
+    "dev": "concurrently -n server,web,city -c blue,green,magenta \"pnpm --dir server dev:mock\" \"pnpm --dir web dev\" \"pnpm --dir city dev\"",
+    "dev:server": "pnpm --dir server dev:mock",
+    "dev:web": "pnpm --dir web dev",
+    "dev:city": "pnpm --dir city dev",
+    "check": "pnpm --dir server check && pnpm --dir web typecheck && pnpm --dir city lint",
+    "build": "pnpm --dir web build && pnpm --dir city build"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
