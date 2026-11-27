@@ -95,7 +95,7 @@ server.registerTool(
         sessionCap: SESSION_CAP.toString(),
       });
     } catch (e) {
-      return fail(`no readable devnet wallet at ${filePath}: ${(e as Error).message}`);
+      return fail(`no readable devnet wallet at ${filePath} (${(e as Error).message})`);
     }
   },
 );

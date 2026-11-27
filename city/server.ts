@@ -162,7 +162,6 @@ export async function startServer(customPort?: number) {
           name: p.name,
           district: p.districtId,
           leased: Boolean(p.tenant),
-          project: p.tenant?.projectName ?? null,
         })),
       });
       return;

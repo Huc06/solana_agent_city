@@ -9,5 +9,23 @@ export async function cityTelemetry(): Promise<unknown> {
   }
   const res = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
+  // Tenant names are free text from builders. The summary keeps only fixed fields and counts.
+  const body = (await res.json()) as Record<string, unknown>;
+  return {
+    city: body.city,
+    network: body.network,
+    serverTime: body.serverTime,
+    onchain: body.onchain,
+    agents: body.agents,
+    storefrontsTotal: body.storefrontsTotal,
+    storefrontsLeased: body.storefrontsLeased,
+    storefronts: Array.isArray(body.storefronts)
+      ? body.storefronts.map((s: { id?: unknown; name?: unknown; district?: unknown; leased?: unknown }) => ({
+          id: s.id,
+          name: s.name,
+          district: s.district,
+          leased: s.leased,
+        }))
+      : [],
+  };
 }

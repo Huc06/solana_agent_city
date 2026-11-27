@@ -29,10 +29,29 @@ export async function createWallet(filePath: string): Promise<string> {
   return signer.address;
 }
 
+const BAD_KEY_FILE = "wallet file is not a valid 64-byte keypair";
+
+// Reads the address from a keypair file. Errors are generic on purpose: parser messages can echo file contents.
 export async function walletAddress(filePath: string): Promise<string> {
-  const bytes = Uint8Array.from(JSON.parse(fs.readFileSync(filePath, "utf8")) as number[]);
-  const signer = await createKeyPairSignerFromBytes(bytes);
-  return signer.address;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(fs.readFileSync(filePath, "utf8"));
+  } catch {
+    throw new Error(BAD_KEY_FILE);
+  }
+  if (
+    !Array.isArray(parsed) ||
+    parsed.length !== 64 ||
+    !parsed.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)
+  ) {
+    throw new Error(BAD_KEY_FILE);
+  }
+  try {
+    const signer = await createKeyPairSignerFromBytes(Uint8Array.from(parsed));
+    return signer.address;
+  } catch {
+    throw new Error(BAD_KEY_FILE);
+  }
 }
 
 export interface WalletBalances {
