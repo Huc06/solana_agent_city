@@ -6,37 +6,51 @@ import { REQUEST_TIMEOUT_MS } from "./config.js";
 // Set MCP_ALLOW_LOCAL=1 to allow http and loopback endpoints for local testing.
 export const ALLOW_LOCAL = process.env.MCP_ALLOW_LOCAL === "1";
 
-// True only for addresses that are public unicast. Anything in a special-purpose range is refused.
+// Reserved and special-purpose ranges. Anything listed here is refused.
+const RESERVED_V4 = new net.BlockList();
+for (const subnet of [
+  "0.0.0.0/8", // this network
+  "10.0.0.0/8", // private
+  "100.64.0.0/10", // CGNAT
+  "127.0.0.0/8", // loopback
+  "169.254.0.0/16", // link-local, cloud metadata
+  "172.16.0.0/12", // private
+  "192.0.0.0/24", // IETF protocol assignments
+  "192.0.2.0/24", // TEST-NET-1
+  "192.88.99.0/24", // 6to4 relay anycast
+  "192.168.0.0/16", // private
+  "198.18.0.0/15", // benchmarking
+  "198.51.100.0/24", // TEST-NET-2
+  "203.0.113.0/24", // TEST-NET-3
+  "224.0.0.0/3", // multicast, reserved, broadcast
+]) {
+  const [addr, bits] = subnet.split("/");
+  RESERVED_V4.addSubnet(addr, Number(bits), "ipv4");
+}
+
+// IPv6 is public only inside the global unicast block 2000::/3, and only outside these ranges.
+// Anything else, including every IPv4-mapped or IPv4-compatible form, is refused.
+const GLOBAL_UNICAST_V6 = new net.BlockList();
+GLOBAL_UNICAST_V6.addSubnet("2000::", 3, "ipv6");
+
+const RESERVED_V6 = new net.BlockList();
+for (const subnet of [
+  "2001::/23", // IETF protocol assignments (Teredo and others)
+  "2001:db8::/32", // documentation
+  "2002::/16", // 6to4, can embed an IPv4 address
+  "64:ff9b::/96", // NAT64, can embed an IPv4 address
+  "64:ff9b:1::/48", // local-use NAT64
+  "3ffe::/16", // retired 6bone
+]) {
+  const [addr, bits] = subnet.split("/");
+  RESERVED_V6.addSubnet(addr, Number(bits), "ipv6");
+}
+
+// True only for addresses that are public unicast. Deny by default.
 export function isPublicAddress(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b, c] = ip.split(".").map(Number);
-    if (a === 0 || a === 10 || a === 127) return false; // this net, private, loopback
-    if (a === 100 && b >= 64 && b <= 127) return false; // CGNAT
-    if (a === 169 && b === 254) return false; // link-local and cloud metadata
-    if (a === 172 && b >= 16 && b <= 31) return false; // private
-    if (a === 192 && b === 0 && c === 0) return false; // IETF protocol assignments
-    if (a === 192 && b === 0 && c === 2) return false; // TEST-NET-1
-    if (a === 192 && b === 88 && c === 99) return false; // 6to4 relay anycast
-    if (a === 192 && b === 168) return false; // private
-    if (a === 198 && (b === 18 || b === 19)) return false; // benchmarking
-    if (a === 198 && b === 51 && c === 100) return false; // TEST-NET-2
-    if (a === 203 && b === 0 && c === 113) return false; // TEST-NET-3
-    if (a >= 224) return false; // multicast, reserved, broadcast
-    return true;
-  }
+  if (net.isIPv4(ip)) return !RESERVED_V4.check(ip, "ipv4");
   if (net.isIPv6(ip)) {
-    const l = ip.toLowerCase();
-    const mapped = l.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isPublicAddress(mapped[1]);
-    if (l === "::" || l === "::1") return false;
-    if (/^fe[89ab]/.test(l)) return false; // link-local fe80::/10
-    if (/^fe[c-f]/.test(l)) return false; // site-local fec0::/10 and unique-local fc00::/7 (fd)
-    if (/^f[cd]/.test(l)) return false; // unique-local fc00::/7
-    if (/^ff/.test(l)) return false; // multicast
-    if (/^2002:/.test(l)) return false; // 6to4 (can embed private IPv4)
-    if (/^64:ff9b:/.test(l)) return false; // NAT64 (can embed private IPv4)
-    if (/^2001:(0?db8)?:/.test(l)) return false; // documentation
-    return true;
+    return GLOBAL_UNICAST_V6.check(ip, "ipv6") && !RESERVED_V6.check(ip, "ipv6");
   }
   return false;
 }
