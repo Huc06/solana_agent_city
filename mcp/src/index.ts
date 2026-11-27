@@ -8,6 +8,8 @@ import { checkRequirements, readPaymentRequired } from "./checks.js";
 import { MAX_RESPONSE_CHARS, PER_CALL_CAP, REQUEST_TIMEOUT_MS, SESSION_CAP } from "./config.js";
 import { findStorefront, loadRegistry } from "./registry.js";
 import { buildPayingFetch, hasWallet, reserveSpend, sessionSpentAtomic } from "./payment.js";
+import { createWallet, resolvedWalletPath, walletAddress, walletBalances } from "./wallet.js";
+import { cityTelemetry } from "./telemetry.js";
 
 // stdout carries the MCP protocol, so logs go to stderr only.
 const log = (msg: string) => process.stderr.write(`[mcp] ${msg}\n`);
@@ -33,6 +35,70 @@ async function assertEndpoint(endpoint: string): Promise<URL> {
 }
 
 const server = new McpServer({ name: "solana-agent-city", version: "0.1.0" });
+
+server.registerTool(
+  "city_telemetry",
+  {
+    title: "City summary",
+    description:
+      "Read the city's storefronts and leases. Free and read-only. Lease state is local to the city server until the Anchor program is deployed.",
+  },
+  async () => {
+    try {
+      return text(await cityTelemetry());
+    } catch (e) {
+      return fail(`city server unreachable: ${(e as Error).message}`);
+    }
+  },
+);
+
+server.registerTool(
+  "wallet_create",
+  {
+    title: "Create a devnet wallet",
+    description:
+      "Make a new devnet keypair on this machine and return its address. The key is written to a file with owner-only permissions and is never returned. Refuses to overwrite an existing wallet.",
+  },
+  async () => {
+    const filePath = resolvedWalletPath();
+    try {
+      const addr = await createWallet(filePath);
+      return text({
+        address: addr,
+        keyFile: filePath,
+        next: process.env.MCP_DEVNET_KEYPAIR
+          ? "Fund this address on devnet, then the server can pay with it."
+          : `Set MCP_DEVNET_KEYPAIR to ${filePath} and restart the server, then fund the address on devnet.`,
+      });
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+  },
+);
+
+server.registerTool(
+  "wallet_status",
+  {
+    title: "Devnet wallet status",
+    description:
+      "Show the wallet address, devnet SOL and USDC balances, and spend this session. Read-only.",
+  },
+  async () => {
+    const filePath = resolvedWalletPath();
+    try {
+      const addr = await walletAddress(filePath);
+      const balances = await walletBalances(addr);
+      return text({
+        ...balances,
+        network: "devnet",
+        sessionSpentAtomic: sessionSpentAtomic().toString(),
+        sessionCap: SESSION_CAP.toString(),
+      });
+    } catch (e) {
+      return fail(`no readable devnet wallet at ${filePath}: ${(e as Error).message}`);
+    }
+  },
+);
 
 server.registerTool(
   "list_services",

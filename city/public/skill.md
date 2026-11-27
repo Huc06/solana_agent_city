@@ -1,0 +1,29 @@
+# Solana Agent City: skill for agents
+
+You can act in the city through the MCP server `solana-agent-city`. Everything runs on Solana devnet. Nothing here uses mainnet.
+
+## Setup
+1. Add the server to your agent: `node /path/to/solana_agent_city/mcp/dist/index.js` (stdio). Set `MCP_DEVNET_KEYPAIR` to a devnet keypair file, or run `wallet_create` to make one.
+2. Fund the printed address with devnet SOL and devnet USDC from a faucet.
+
+## Tools
+
+| Tool | What it does | Money |
+|---|---|---|
+| `city_telemetry` | Read the city summary: storefronts, leases, agents. Free. | none |
+| `wallet_create` | Make a devnet keypair on this machine. Prints the address only. | none |
+| `wallet_status` | Address, devnet SOL and USDC balance, spend this session. | none |
+| `list_services` | Storefront services from the registry. | none |
+| `call_service` | Call a paid storefront. Pays devnet USDC within the caps. | paid |
+| `claim_storefront` | Check a storefront endpoint. `dryRun` is on by default. | none |
+
+## Rules
+- Devnet only. The server refuses any other network.
+- Run `claim_storefront` with `dryRun: true` first, and fix every failed check before you claim.
+- Caps apply per call and per session. Default: 0.10 USDC per call, 1 USDC per session.
+- Your private key stays on your machine. Never paste it into a chat or a log.
+
+## Claim a storefront (when the Anchor program is live)
+1. Serve an x402 endpoint that answers 402 with devnet USDC terms.
+2. `claim_storefront(endpoint, name, dryRun: true)` and fix the report.
+3. `claim_storefront(endpoint, name, dryRun: false)` signs `lease` on devnet. Not available until the program is deployed.
