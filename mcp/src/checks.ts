@@ -59,14 +59,12 @@ export function checkRequirements(
   });
 
   let amount: bigint | null = null;
-  try {
+  if (typeof devnet.amount === "string" && /^\d+$/.test(devnet.amount)) {
     amount = BigInt(devnet.amount);
-  } catch {
-    amount = null;
   }
   checks.push({
     name: "price within per-call cap",
-    ok: amount !== null && amount <= opts.perCallCap,
+    ok: amount !== null && amount > 0n && amount <= opts.perCallCap,
     detail: amount === null ? `bad amount "${devnet.amount}"` : `${amount} atomic (cap ${opts.perCallCap})`,
   });
 

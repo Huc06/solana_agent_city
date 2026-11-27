@@ -10,6 +10,7 @@ Tools:
 Environment:
 - `MCP_DEVNET_KEYPAIR`: path to a Solana CLI keypair JSON (64 bytes). Never commit it.
 - `MCP_PER_CALL_CAP_ATOMIC` (default 100000 = 0.10 USDC), `MCP_SESSION_CAP_ATOMIC` (default 1000000 = 1 USDC).
+- `MCP_ALLOW_LOCAL=1`: allows http and localhost endpoints for local testing. Off by default.
 - `MCP_REGISTRY_PATH`: optional override for the registry file.
 
 Run: `pnpm install && pnpm build && node dist/index.js` (stdio transport).
