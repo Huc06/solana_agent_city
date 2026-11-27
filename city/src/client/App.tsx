@@ -6,6 +6,7 @@ import { type AudioZoneId, useAudio } from "./audio/useAudio";
 import { CityIntroOverlay, type IntroSpawnPreset } from "./hud/CityIntroOverlay";
 import { GlobalActivityFeed } from "./hud/GlobalActivityFeed";
 import { PropertyPanel } from "./hud/PropertyPanel";
+import { WorldMapModal } from "./hud/WorldMapModal";
 import { useCitySocket } from "./net/useCitySocket";
 import { type CameraFocusTarget, CityScene } from "./scene/CityScene";
 import { Minimap } from "./scene/Minimap";
@@ -83,6 +84,7 @@ export function App() {
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
   const [introOpen, setIntroOpen] = useState(true);
   const [introPreset, setIntroPreset] = useState<IntroSpawnPreset>("overview");
+  const [worldMapOpen, setWorldMapOpen] = useState(false);
   const closeTooltipTimerRef = useRef<number | null>(null);
 
   const cancelTooltipClose = useCallback(() => {
@@ -191,6 +193,19 @@ export function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  // M toggles the world map, unless the user is typing in a field.
+  useEffect(() => {
+    if (introOpen) return;
+    const onMapKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "m" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      setWorldMapOpen((open) => !open);
+    };
+    window.addEventListener("keydown", onMapKey);
+    return () => window.removeEventListener("keydown", onMapKey);
+  }, [introOpen]);
 
   const focusOnProperty = useCallback((prop: CityProperty) => {
     setSelectedPropertyId(prop.id);
@@ -306,7 +321,25 @@ export function App() {
         localClientId={clientId}
         onSelectAgent={focusOnAgent}
         onSelectDistrict={jumpToPreset}
+        onOpenWorldMap={() => setWorldMapOpen(true)}
       />
+
+      {worldMapOpen && (
+        <WorldMapModal
+          agents={agents}
+          agentsRef={agentsRef}
+          properties={properties}
+          weather={weather}
+          timeOfDay={timeOfDay}
+          onClose={() => setWorldMapOpen(false)}
+          onSelectPreset={jumpToPreset}
+          onSelectProperty={(prop) => {
+            focusOnProperty(prop);
+            setWorldMapOpen(false);
+          }}
+          onSelectAgent={focusOnAgent}
+        />
+      )}
 
       {/* Collapsible bottom-center navigation & agent roster */}
       <div className="dock-wrapper">

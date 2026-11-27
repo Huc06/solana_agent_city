@@ -1474,3 +1474,360 @@ body,
     transition: none;
   }
 }
+
+/* ============================================================================
+   Minimap actions (World Map + Hide)
+   ============================================================================ */
+.minimap-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ============================================================================
+   World Map modal: atlas tab + live city street tab
+   ============================================================================ */
+.worldmap-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+  background: rgba(3, 7, 14, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.worldmap-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(1180px, 100%);
+  max-height: calc(100vh - 48px);
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+.worldmap-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.worldmap-title-block {
+  min-width: 0;
+}
+
+.worldmap-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.worldmap-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.worldmap-header-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.worldmap-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.worldmap-tab-btn,
+.worldmap-close-btn,
+.worldmap-city-chip,
+.worldmap-primary-btn,
+.worldmap-secondary-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  padding: 6px 11px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.worldmap-tab-btn:hover,
+.worldmap-close-btn:hover,
+.worldmap-city-chip:hover,
+.worldmap-secondary-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.worldmap-tab-btn.is-active {
+  color: var(--text-primary);
+  background: rgba(20, 241, 149, 0.16);
+  border-color: rgba(20, 241, 149, 0.45);
+}
+
+.worldmap-tab-btn:focus-visible,
+.worldmap-close-btn:focus-visible,
+.worldmap-city-chip:focus-visible,
+.worldmap-primary-btn:focus-visible,
+.worldmap-secondary-btn:focus-visible {
+  outline: 2px solid var(--accent-solana);
+  outline-offset: 2px;
+}
+
+.worldmap-primary-btn {
+  color: #04140c;
+  background: var(--accent-solana);
+  border-color: transparent;
+}
+
+.worldmap-primary-btn:disabled {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.06);
+  cursor: not-allowed;
+}
+
+.worldmap-atlas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.worldmap-canvas-wrap {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.worldmap-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: #060d19;
+}
+
+.worldmap-city-pin {
+  cursor: pointer;
+}
+
+.worldmap-city-label {
+  font-size: 11px;
+  fill: var(--text-muted);
+  pointer-events: none;
+}
+
+.worldmap-city-label.is-highlighted {
+  fill: var(--text-primary);
+  font-weight: 600;
+}
+
+.worldmap-city-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.worldmap-city-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.worldmap-city-chip.is-selected {
+  color: var(--text-primary);
+  border-color: rgba(20, 241, 149, 0.45);
+}
+
+.worldmap-city-swatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.worldmap-live-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  color: #04140c;
+  background: var(--accent-solana);
+}
+
+.worldmap-dossier {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-subtle);
+}
+
+.worldmap-dossier-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.worldmap-dossier-title {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.worldmap-dossier-tagline {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.worldmap-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.worldmap-stat-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.worldmap-stat-label,
+.worldmap-section-title {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.worldmap-stat-val {
+  font-size: 0.8rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.worldmap-landmarks {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.worldmap-dossier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.worldmap-street-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.worldmap-street-toolbar {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.worldmap-street-canvas-wrap {
+  overflow: auto;
+  border-radius: 12px;
+}
+
+.worldmap-street-svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.street-clickable {
+  cursor: pointer;
+}
+
+.street-hill-label,
+.street-landmark-label,
+.street-district-label,
+.street-building-label,
+.street-agent-label {
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+.street-hill-label {
+  font-size: 15px;
+  fill: rgba(74, 222, 128, 0.55);
+}
+
+.street-landmark-label {
+  font-size: 12px;
+  fill: #e2e8f0;
+}
+
+.street-district-label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.street-building-label {
+  font-size: 9px;
+  fill: #e2e8f0;
+}
+
+.street-agent-label {
+  font-size: 11px;
+  fill: #f8fafc;
+}
+
+@media (max-width: 760px) {
+  .worldmap-atlas-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
