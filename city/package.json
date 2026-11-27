@@ -16,6 +16,8 @@
     "@react-three/fiber": "^9",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.1.1",
+    "@wallet-standard/app": "^1.1.1",
+    "@wallet-standard/base": "^1.1.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "three": "0.186.0",
