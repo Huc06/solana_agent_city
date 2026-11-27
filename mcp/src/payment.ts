@@ -4,6 +4,7 @@ import { createKeyPairSignerFromBytes } from "@solana/kit";
 import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
 import { registerExactSvmScheme } from "@x402/svm/exact/client";
 import { DEVNET_NETWORK, KEYPAIR_PATH, SESSION_CAP } from "./config.js";
+import { safeFetch } from "./net.js";
 
 // Session spend is counted in atomic USDC and lives only in this process.
 let sessionSpent = 0n;
@@ -47,5 +48,5 @@ export async function buildPayingFetch(expected: PaymentRequirements): Promise<t
         r.amount === expected.amount,
     ),
   );
-  return wrapFetchWithPayment(globalThis.fetch, client);
+  return wrapFetchWithPayment(safeFetch as unknown as typeof globalThis.fetch, client);
 }

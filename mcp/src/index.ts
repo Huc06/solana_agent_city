@@ -1,8 +1,8 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import dns from "node:dns/promises";
 import net from "node:net";
+import { ALLOW_LOCAL, isPublicAddress, safeFetch } from "./net.js";
 import type { PaymentRequirements } from "@x402/core/types";
 import { checkRequirements, readPaymentRequired } from "./checks.js";
 import { MAX_RESPONSE_CHARS, PER_CALL_CAP, REQUEST_TIMEOUT_MS, SESSION_CAP } from "./config.js";
@@ -21,47 +21,14 @@ function fail(message: string) {
   return { content: [{ type: "text" as const, text: message }], isError: true };
 }
 
-// Plain http and private addresses are allowed only when MCP_ALLOW_LOCAL=1, for local testing.
-const ALLOW_LOCAL = process.env.MCP_ALLOW_LOCAL === "1";
-
-function isPrivateIp(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split(".").map(Number);
-    return (
-      a === 0 ||
-      a === 10 ||
-      a === 127 ||
-      (a === 169 && b === 254) ||
-      (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && b === 168) ||
-      (a === 100 && b >= 64 && b <= 127) ||
-      a >= 224
-    );
-  }
-  if (net.isIPv6(ip)) {
-    const l = ip.toLowerCase();
-    if (l.startsWith("::ffff:")) return isPrivateIp(l.slice(7));
-    return (
-      l === "::" ||
-      l === "::1" ||
-      /^fe[89ab]/.test(l) ||
-      /^f[cd]/.test(l)
-    );
-  }
-  return true;
-}
-
-// Endpoints must be https and must resolve to public addresses. Redirects are never followed.
-// Residual risk: DNS can change between this check and the fetch.
+// Endpoints must be https and resolve to public addresses. Set MCP_ALLOW_LOCAL=1 to allow localhost http.
 async function assertEndpoint(endpoint: string): Promise<URL> {
   const url = new URL(endpoint);
   const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
   if (local && ALLOW_LOCAL && (url.protocol === "http:" || url.protocol === "https:")) return url;
   if (url.protocol !== "https:") throw new Error("endpoint must be https");
-  const addrs = await dns.lookup(url.hostname, { all: true });
-  if (addrs.length === 0 || addrs.some((a) => isPrivateIp(a.address))) {
-    throw new Error("endpoint resolves to a private or reserved address");
-  }
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  if (net.isIP(host) && !isPublicAddress(host)) throw new Error("endpoint is a private or reserved address");
   return url;
 }
 
@@ -104,7 +71,7 @@ server.registerTool(
       : { method: "GET", redirect: "error" };
 
     // Preflight: read the 402 without paying, check it, then reserve the amount.
-    const probe = await fetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    const probe = await safeFetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     if (probe.status !== 402) {
       return text({ status: probe.status, body: (await probe.text()).slice(0, MAX_RESPONSE_CHARS) });
     }
@@ -147,7 +114,7 @@ server.registerTool(
     } catch (e) {
       return fail((e as Error).message);
     }
-    const res = await fetch(url, { method: "GET", redirect: "error", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    const res = await safeFetch(url, { method: "GET", signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const report = checkRequirements(
       readPaymentRequired(res.headers.get("PAYMENT-REQUIRED")),
       { perCallCap: PER_CALL_CAP },
