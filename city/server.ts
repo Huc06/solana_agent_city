@@ -8,7 +8,7 @@ import { generateBillboardImage } from "./src/server/billboardGenerator";
 import { CitySyncServer } from "./src/server/syncServer";
 import { STOAFRONT_PROGRAM_ID, readOnchainPlots } from "./src/server/chainPlots";
 import { buyerStatus, callService, listedServices, recentCalls } from "./src/server/serviceCalls";
-import { sendStarterUsdc } from "./src/server/faucet";
+import { FaucetError, sendStarterUsdc } from "./src/server/faucet";
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3001;
@@ -173,10 +173,22 @@ export async function startServer(customPort?: number) {
             sendJsonResponse(res, 400, { error: "address must be a Solana address" });
             return;
           }
-          const sent = await sendStarterUsdc(to);
+          const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "unknown").split(",")[0].trim();
+          const sent = await sendStarterUsdc(to, ip);
           sendJsonResponse(res, 200, { ...sent, explorer: `https://explorer.solana.com/tx/${sent.signature}?cluster=devnet` });
         } catch (e) {
-          sendJsonResponse(res, 429, { error: (e as Error).message });
+          // Fixed messages only; details are logged on the server.
+          const code = e instanceof FaucetError ? e.code : "send_failed";
+          const messages: Record<string, [number, string]> = {
+            not_configured: [503, "The faucet is not available right now."],
+            already_served: [429, "This address already received starter USDC."],
+            ip_limit: [429, "Too many faucet requests from this network today."],
+            daily_limit: [429, "The faucet's daily limit is reached. Try tomorrow."],
+            send_failed: [502, "The faucet could not send. Try again in a minute."],
+          };
+          if (!(e instanceof FaucetError)) console.error("[faucet]", (e as Error).message);
+          const [status, error] = messages[code];
+          sendJsonResponse(res, status, { error });
         }
       })();
       return;
