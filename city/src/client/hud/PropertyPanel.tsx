@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { DISTRICTS } from "../../shared/cityLayout";
 import type { AgentId, CityProperty } from "../../shared/types";
 import { PlotOnchain } from "./PlotOnchain";
+import { LeaseWithWallet } from "./LeaseWithWallet";
 
 interface PropertyPanelProps {
   property: CityProperty;
@@ -95,6 +96,7 @@ export function PropertyPanel({
   const [generatingBillboard, setGeneratingBillboard] = useState(false);
   const [billboardError, setBillboardError] = useState<string | null>(null);
   const [invokedId, setInvokedId] = useState<string | null>(null);
+  const [plotRefreshKey, setPlotRefreshKey] = useState(0);
 
   useEffect(() => {
     setBrandColor(district?.accentColor ?? "#14f195");
@@ -276,7 +278,13 @@ export function PropertyPanel({
           <div className="property-vacant-banner">
             <span className="property-status-badge is-vacant">For Lease</span>
           </div>
-          <PlotOnchain plotId={property.plotId} />
+          <PlotOnchain plotId={property.plotId} refreshKey={plotRefreshKey} />
+          <LeaseWithWallet
+            plotId={property.plotId}
+            onConfirmed={async () => {
+              setPlotRefreshKey((key) => key + 1);
+            }}
+          />
         </div>
       )}
     </aside>

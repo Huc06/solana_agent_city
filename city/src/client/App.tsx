@@ -7,6 +7,7 @@ import { CityIntroOverlay, type IntroSpawnPreset } from "./hud/CityIntroOverlay"
 import { GlobalActivityFeed } from "./hud/GlobalActivityFeed";
 import { PropertyPanel } from "./hud/PropertyPanel";
 import { WalletButton } from "./wallet/WalletButton";
+import { WalletProvider } from "./wallet/WalletContext";
 import { ServiceCallPanel } from "./hud/ServiceCallPanel";
 import { WorldMapModal } from "./hud/WorldMapModal";
 import { useCitySocket } from "./net/useCitySocket";
@@ -45,6 +46,14 @@ function formatHour(hour: number): string {
 }
 
 export function App() {
+  return (
+    <WalletProvider>
+      <CityApp />
+    </WalletProvider>
+  );
+}
+
+function CityApp() {
   const {
     connected,
     clientId,
