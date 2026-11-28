@@ -1,0 +1,14 @@
+{
+  "name": "stoafront-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@solana/spl-token": "0.4.13",
+    "@solana/web3.js": "1.98.2",
+    "@types/chai": "4.3.20",
+    "chai": "4.5.0",
+    "ts-mocha": "10.0.0",
+    "typescript": "5.7.3"
+  }
+}

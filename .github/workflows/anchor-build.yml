@@ -1,0 +1,31 @@
+name: anchor-build
+
+# Builds the Stoafront Anchor program on a runner with enough disk, and keeps the .so as an artifact.
+# No secrets are used. Deploys run from a maintainer machine with the devnet keypair.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "programs/**"
+      - "Anchor.toml"
+      - "Cargo.toml"
+      - ".github/workflows/anchor-build.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Solana (Anza) toolchain with cargo-build-sbf
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/stable/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Install Anchor CLI 1.2.2
+        run: cargo install --locked anchor-cli --version 1.2.2
+      - name: Build program
+        run: anchor build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stoafront-program
+          path: target/deploy/stoafront.so
