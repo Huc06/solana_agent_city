@@ -7,7 +7,7 @@ import { getDistrictLabel } from "./src/shared/cityLayout";
 import { generateBillboardImage } from "./src/server/billboardGenerator";
 import { CitySyncServer } from "./src/server/syncServer";
 import { STOAFRONT_PROGRAM_ID, readOnchainPlots } from "./src/server/chainPlots";
-import { verifyPlot } from "./src/server/plotVerifier";
+import { getCachedVerification, refreshVerifications } from "./src/server/plotVerifier";
 import { buyerStatus, callService, listedServices, recentCalls } from "./src/server/serviceCalls";
 import { FaucetError, sendStarterUsdc } from "./src/server/faucet";
 
@@ -111,6 +111,38 @@ function sendJsonResponse(
   res.end(JSON.stringify(payload));
 }
 
+
+// A listed service is payable only when its plot is leased on chain, its endpoint is the
+// plot's endpoint, and that endpoint's 402 charges the plot's price to the plot's wallet.
+async function servicesWithVerification() {
+  const services = listedServices();
+  let plots: Awaited<ReturnType<typeof readOnchainPlots>> = [];
+  try {
+    plots = await readOnchainPlots();
+  } catch {
+    return services.map((s) => ({ ...s, verified: false, verificationReason: "chain read failed" }));
+  }
+  const now = Date.now() / 1000;
+  const sameEndpoint = (a: string, b: string) => {
+    try {
+      const x = new URL(a);
+      const y = new URL(b);
+      return x.origin === y.origin && x.pathname === y.pathname;
+    } catch {
+      return false;
+    }
+  };
+  return Promise.all(
+    services.map(async (s) => {
+      const plot = plots.find((p) => p.plotId === (s as { plotId?: number }).plotId);
+      if (!plot || !plot.tenant || plot.paidUntil <= now) return { ...s, verified: false, verificationReason: "not on a leased plot" };
+      if (!sameEndpoint(plot.endpoint, s.endpoint)) return { ...s, verified: false, verificationReason: "listed endpoint is not the plot's endpoint" };
+      const v = getCachedVerification(plot);
+      return { ...s, verified: v.verified, verificationReason: v.reason };
+    }),
+  );
+}
+
 export async function startServer(customPort?: number) {
   const syncServer = new CitySyncServer();
   const httpServer = http.createServer();
@@ -139,7 +171,12 @@ export async function startServer(customPort?: number) {
   // Keep the city's plots in step with the Stoafront program on devnet.
   const syncChain = () =>
     readOnchainPlots()
-      .then((plots) => syncServer.applyChainPlots(plots, listedServices()))
+      .then((plots) => {
+        syncServer.applyChainPlots(plots, listedServices());
+        const now = Date.now() / 1000;
+        // Endpoint checks run here, in the background, never on a request.
+        void refreshVerifications(plots.filter((p) => p.tenant && p.paidUntil > now));
+      })
       .catch((e) => console.error("[chain sync]", (e as Error).message));
   void syncChain();
   setInterval(syncChain, 20_000);
@@ -168,7 +205,9 @@ export async function startServer(customPort?: number) {
     const cityMatch = urlPath.match(/^\/api\/cities\/([a-z]+)\/services$/);
     if (cityMatch && req.method === "GET") {
       const city = cityMatch[1];
-      sendJsonResponse(res, 200, { city, storefronts: listedServices().filter((s) => s.city === city) });
+      servicesWithVerification()
+        .then((all) => sendJsonResponse(res, 200, { city, storefronts: all.filter((s) => s.city === city) }))
+        .catch(() => sendJsonResponse(res, 500, { error: "Service list unavailable" }));
       return;
     }
 
@@ -230,8 +269,13 @@ export async function startServer(customPort?: number) {
         try {
           const body = await readJsonBody(req);
           const serviceId = typeof body.serviceId === "string" ? body.serviceId : "";
-          if (!listedServices().some((s) => s.id === serviceId)) {
+          const svc = (await servicesWithVerification()).find((s) => s.id === serviceId);
+          if (!svc) {
             sendJsonResponse(res, 404, { error: "Service not listed" });
+            return;
+          }
+          if (!svc.verified) {
+            sendJsonResponse(res, 409, { error: `Not paying an unverified seller: ${svc.verificationReason}` });
             return;
           }
           sendJsonResponse(res, 200, await callService(serviceId));
@@ -243,12 +287,9 @@ export async function startServer(customPort?: number) {
     }
 
     if (urlPath === "/api/services" && req.method === "GET") {
-      try {
-        const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "storefronts.json"), "utf8"));
-        sendJsonResponse(res, 200, { network: "devnet", storefronts: raw.storefronts ?? [] });
-      } catch {
-        sendJsonResponse(res, 500, { error: "Service list unavailable" });
-      }
+      servicesWithVerification()
+        .then((storefronts) => sendJsonResponse(res, 200, { network: "devnet", storefronts }))
+        .catch(() => sendJsonResponse(res, 500, { error: "Service list unavailable" }));
       return;
     }
 
@@ -268,7 +309,7 @@ export async function startServer(customPort?: number) {
           // Leased plots carry a check of their endpoint's 402 against the plot's price and payout.
           const withChecks = await Promise.all(
             plots.map(async (p) =>
-              p.tenant && p.paidUntil > now ? { ...p, verification: await verifyPlot(p) } : p,
+              p.tenant && p.paidUntil > now ? { ...p, verification: getCachedVerification(p) } : p,
             ),
           );
           chain = { ok: true, program: STOAFRONT_PROGRAM_ID, plots: withChecks };
