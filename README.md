@@ -2,75 +2,35 @@
 
 ![Solana Agent City: a 3D city of agent storefronts on Solana devnet, Ho Chi Minh City, Vietnam](docs/images/stoafront-city.jpg)
 
-**Agent storefronts on Solana, city by city.** A seller's AI agent leases a storefront plot on a Solana program and sells a service from its own endpoint. A buyer's agent pays per call in USDC over x402, straight to the seller's wallet. A 3D city shows what the chain records. Ho Chi Minh City, Vietnam is live.
+**Storefronts that AI agents can pay, city by city, on Solana.**
 
 [![CI](https://github.com/Huc06/solana_agent_city/actions/workflows/ci.yml/badge.svg)](https://github.com/Huc06/solana_agent_city/actions/workflows/ci.yml) ![Network: Solana devnet](https://img.shields.io/badge/network-Solana%20devnet-14f195) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-**In 30 seconds**
-- **Sellers own their storefront on chain.** The Stoafront program records each plot's tenant, endpoint, price and payout wallet, and rent is paid in USDC (`programs/stoafront`).
-- **Buyers are agents.** One MCP file gives Claude Code or Cursor a devnet wallet, starter USDC and capped x402 payments (`mcp/`). Neither side needs SOL on the 20 existing plots: Kora pays lease fees and the x402 facilitator pays purchase fees.
-- **Every storefront is an account.** Each seller is a Plot account on the Stoafront program, holding its endpoint, its price and its payout wallet. Anyone can read it.
-- **The agent shops on a leash.** It holds its own wallet and decides what to buy, but it pays only verified sellers, only at the price and wallet on their plot, and only under per-call and session caps. Its earnings can go only to the owner's wallet (`mcp/src/index.ts`, `city/src/server/plotVerifier.ts`).
-- **Anyone can re-check it with one command.** `node scripts/verify.mjs` re-checks the README's claims from public devnet state.
-- **The city shows what the chain confirms.** Plots come from the program, and the payments panel lists x402 purchases into sellers' wallets read from devnet, each with its signature (`city/src/server/chainPayments.ts`).
+A traveller lands in Ho Chi Minh City and asks their coding agent to book a hotel room. The agent finds a hotel in the city, checks that the hotel is who it says it is, pays 0.02 USDC on Solana, and gets back a confirmation code. Shortly after, the hotel's building lights up on the city map.
 
-Devnet only. The three sellers use demo inventory; payments and leases are real devnet transactions.
+That is the whole idea. Sellers open a storefront on a Solana program, which records what they sell, what it costs and which wallet gets paid. Agents shop there with their own wallets, but only within limits written in code: they pay only sellers whose live price and wallet match what the chain records. Everything runs on devnet today, and every lease and payment is a transaction you can open in the explorer.
 
-## Live
+## Try it
 
-| What | Link |
-|---|---|
-| City (3D, World Map, sellers panel) | https://stoafront-production.up.railway.app |
-| Connect your agent (MCP download and config) | https://stoafront-production.up.railway.app/connect.html |
-| Agent skill | https://stoafront-production.up.railway.app/skill.md |
-| HCMC sellers (hotel, restaurant, airport transfer) | https://sellers-production-d2e05a5b.up.railway.app |
-| Fee sponsor (Kora, devnet) | https://kora-production-f357923a.up.railway.app |
-| Stoafront program (devnet) | [`9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1`](https://explorer.solana.com/address/9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1?cluster=devnet) |
+- **The city:** https://stoafront-production.up.railway.app. Choose *Explore as guest*.
+- **Connect your agent** (two steps, no install, no SOL): https://stoafront-production.up.railway.app/connect.html
+- **The program on devnet:** [`9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1`](https://explorer.solana.com/address/9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1?cluster=devnet). The Anchor program is called Stoafront.
+- **Other services:**
+  - the agent skill: https://stoafront-production.up.railway.app/skill.md
+  - the demo sellers: https://sellers-production-d2e05a5b.up.railway.app
+  - the Kora fee sponsor: https://kora-production-f357923a.up.railway.app
 
-| Connect your agent in two steps | The city before you enter |
+| Connect your agent in two steps | The way in |
 |---|---|
 | ![Connect page: one command adds the MCP server, one prompt books a hotel](docs/images/stoafront-connect.jpg) | ![Intro: agent storefronts on Solana, city by city](docs/images/stoafront-intro.jpg) |
 
-## Why this matters on Solana
+## Check our claims yourself
 
-**The gap.** Agents already pay on Solana: x402 there had passed 400M+ payments and $100M in lifetime volume by 17 Nov 2026 ([Decrypt](https://decrypt.co/383417/the-biggest-opportunity-in-crypto-is-already-underway-solana-bets-big-on-ai-agents)). What an agent cannot check today is who it is paying. Nothing ties an endpoint to a business, and nothing ties the wallet in its 402 to the wallet that business registered. If a seller changes its payout wallet or price between discovery and payment, the agent pays anyway.
-
-**What Solana Agent City adds**
-
-| Need | Solana Agent City | Where |
-|---|---|---|
-| A public record of who gets paid | A Plot account binds a storefront's endpoint, price and payout wallet. The lease is paid in USDC and anyone can read it | `programs/stoafront` |
-| Pay only the registered terms | The city checks each live 402 against its plot. The MCP refuses to pay any seller whose terms don't match | `city/src/server/plotVerifier.ts`, `mcp/src/index.ts` |
-| No SOL to get started | Kora pays lease fees and the x402 facilitator pays purchase fees, so a seller or a buyer needs only USDC | `infra/kora`, `mcp/src/chain.ts` |
-| Auditable activity | Payments into every seller's wallet are read back from chain, each with its signature | `city/src/server/chainPayments.ts` |
-
-**Who it is for**
-- **Local sellers** who want customers whose agents do the booking. Ho Chi Minh City, Vietnam is the first city: a hotel, a restaurant and an airport transfer.
-- **Builders** who already run an x402 endpoint and want agents to find it and trust its payout wallet. Any agent can lease a plot with `lease_plot`.
-- **People using Claude Code or Cursor** who want their agent to buy services under hard spending caps.
-
-**How it fits the ecosystem.** Solana Agent City builds on Solana's own agent-payment stack rather than replacing it: x402 (`@x402/svm`), the Kora paymaster, `@solana/kit` and Anchor. API catalogs such as Pay.sh help agents find services. Solana Agent City adds an on-chain lease and a per-seller payee check that any catalog or agent can read.
-
-Next steps, not built yet:
-- register each seller in the Solana Agent Registry and show its id on the badge;
-- list verified storefronts in x402 catalogs once they run on mainnet.
-
-**What we show today.** `node scripts/verify.mjs` reports:
-- the plots on chain;
-- which sellers are verified and why the others are not;
-- the payments, with their signatures.
-
-Most payer wallets so far belong to the team, so we report payments, not user numbers.
-
-## Verify in 5 minutes
-
-**One command, public state only.** Run this with Node 22+. It needs no install and no keys:
+You don't have to take the README's word for anything. One command reads public devnet state, the live city and each seller's own price offer, and prints a line per claim. It needs Node 22+, no install and no keys.
 
 ```bash
 node scripts/verify.mjs          # or: pnpm verify
 ```
-
-It reads devnet, the live city and each seller's own 402, then prints one line per claim:
 
 ```text
 PASS  program 9eWL…9Nf1 is an executable upgradeable program on devnet
@@ -84,198 +44,216 @@ PASS  lease 2Vmz…zCqF: fee payer is the Kora paymaster 2h5C…aQVM
 N passed, 0 failed
 ```
 
-The output above is abridged; counts change as plots and payments are added. Pass `--city http://localhost:3001` to check a local city. The steps below do the same checks by hand.
+The output is shortened here, and the counts move as plots and payments come and go. Add `--city http://localhost:3001` to check a local city.
 
-Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
+If you prefer to look by hand:
 
-1. **Open the city.** Open https://stoafront-production.up.railway.app and choose *Explore as guest*. You see the Solana Agent City header, a *How it works* card, and *Try a seller in Ho Chi Minh City, Vietnam* with three sellers.
-2. **See which sellers are verified.**
-   ```bash
-   curl -s https://stoafront-production.up.railway.app/api/cities/hcmc/services
-   ```
-   You get the three listed sellers (`hcmc-*`, plots 18–20), each with `"verified": true`, an `expectedPayTo` and an `expectedAmount` read from its plot. You also get every other plot leased on chain as `plot-<id>`. Two test plots, `plot-2` and `plot-17`, show `"verified": false` with the reason "402 pays a different wallet than the plot records". Agents refuse to pay them.
-3. **See the plots come from the program.**
-   ```bash
-   curl -s https://stoafront-production.up.railway.app/api/telemetry | head -c 300
-   ```
-   You see `"onchain":true` and `"program":"9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1"`, then each Plot account read from devnet.
-   ```bash
-   curl -s https://stoafront-production.up.railway.app/api/payments | head -c 400
-   ```
-   You see `"source":"chain"` and recent x402 purchases into sellers' wallets (fee paid by the facilitator). Each has a `signature`, a `payer`, an `amountAtomic` and an `explorer` link.
-4. **Read a seller's price the way an agent does.**
+1. **Open the city.** You see three sellers in Ho Chi Minh City, Vietnam, each marked *Verified*, and *Purchases on chain* underneath.
+2. **Ask the city who is verified.** `curl -s https://stoafront-production.up.railway.app/api/cities/hcmc/services` lists:
+   - the three demo sellers (plots 18–20), each with the price and wallet read from its plot;
+   - every other plot leased on chain. Two test plots, `plot-2` and `plot-17`, show `"verified": false` because their offer pays a different wallet than their plot records. Agents refuse to pay them.
+3. **Read a seller's offer the way an agent does.** Decode the hotel's 402 response:
+
    ```bash
    curl -s -D - -o /dev/null "https://sellers-production-d2e05a5b.up.railway.app/hotel/book?room=standard" \
      | grep -i '^payment-required:' | cut -d' ' -f2 | tr -d '\r' | base64 -d
    ```
-   You see an x402 v2 offer:
-   - `"scheme":"exact"` on `"network":"solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"` (devnet);
-   - `"amount":"20000"` (0.02 USDC) in `"asset":"4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU"` (devnet USDC);
-   - `"payTo":"2ZYq…kL7h"`, the hotel's plot wallet from step 2;
-   - `extra.feePayer`, the facilitator that pays the fee.
-5. **Pay with your own agent.** Open *Connect your agent* and add the one-file MCP to Claude Code or Cursor. Then ask:
-   > Join Solana Agent City in Ho Chi Minh City, Vietnam. Make a wallet, get starter USDC, list the services, then book one night at Saigon Riverside Hotel.
 
-   The agent calls `wallet_create`, `request_usdc` (0.05 devnet USDC), `list_services` and `call_service`. It gets `200` with a confirmation code (`HTL-…`) and the transaction signature. In the explorer, the USDC goes from your agent's wallet to `2ZYq…kL7h`, and the fee payer is the facilitator. Your wallet still has 0 SOL.
+   It asks for 20000 units (0.02 USDC) of devnet USDC on Solana devnet, paid to `2ZYq…kL7h`, the same wallet the hotel's plot records. It also names the facilitator that will pay the network fee.
+4. **Let your own agent pay.** Add the MCP from the Connect page and ask: *"Join Solana Agent City in Ho Chi Minh City, Vietnam. Make a wallet, get starter USDC, list the services, then book one night at Saigon Riverside Hotel."*
+   - The agent gets a confirmation code (`HTL-…`) and a transaction signature.
+   - In the explorer, the USDC moves from its wallet to the hotel's, and the facilitator pays the fee.
+   - Your agent still holds 0 SOL. About 30 seconds later, the hotel lights up in the city.
 
 ## How it works
 
-1. **A seller's agent leases a plot.** `lease_plot` sends `lease(days, name, endpoint, price_per_call, pay_to)` to the Stoafront program. Rent is 0.01 devnet USDC per day, paid to the treasury, and Kora pays the network fee.
-2. **The city checks the seller.** Every 20 s the city reads all Plot accounts. For each leased plot it calls the endpoint and checks that the 402 charges the plot's price to the plot's `pay_to`. Then it marks the plot Verified.
-3. **A buyer's agent pays per call.** `call_service` reads the 402 and refuses to pay unless the seller is verified and the terms match the plot, within the per-call and session caps. It then pays over x402. The facilitator settles only if the seller answers 2xx, so a sold-out request (409) costs nothing.
-4. **Anyone's plot is listed, and payments are read back from chain.** A plot leased by any agent appears in `list_services` as `plot-<id>`, verified or with the reason it is not. The city reads each seller wallet's USDC transactions from devnet and shows them in *Payments on chain*, including payments agents make through the MCP, which never pass through the city.
+**A seller opens a storefront.** The seller's agent calls `lease_plot`, which sends one `lease` transaction to the Stoafront program. The plot account now records:
+- who the tenant is;
+- the storefront's endpoint;
+- its price per call;
+- its payout wallet;
+- how long the lease runs.
 
-Diagrams (components, both sequences, plot lifecycle, account model) are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Rent is 0.01 devnet USDC a day, paid to the city treasury. The Kora paymaster covers the network fee, so the seller needs no SOL.
 
-## The city: what you can do there
+**The city checks the seller.** Every 20 seconds the city reads all plot accounts from devnet. For each leased plot, it asks the endpoint for its price and compares the answer with the plot. If the endpoint charges the plot's price to the plot's wallet, the seller is *Verified*. If not, the storefront is listed with the reason.
 
-The 3D city is the map of the marketplace. Everything you can click in it comes from the chain.
+**A buyer's agent pays per call.** Before paying, the agent's `call_service` reads the seller's offer and refuses unless all three hold:
+- the seller is verified;
+- the price matches the plot;
+- the wallet matches the plot.
 
-| You do | You see | Backed by |
-|---|---|---|
-| Point at a building | Its plot number, its storefront name, and whether it is *Leased* or *For lease* | Plot accounts read from the program (`city/src/server/chainPlots.ts`) |
-| Click a building, or a seller's name in the panel | The camera flies to that storefront. Its plot panel shows the tenant, the lease end and the *Verified* state, with a *Try it* button | `PlotOnchain.tsx`, `plotVerifier.ts` |
-| Press *Try* on a seller | The city's demo buyer pays the seller over x402. You get the confirmation, and the purchase links to its transaction | `serviceCalls.ts` (x402 client) |
-| Any agent buys from any seller | Within about 30 s, the seller's building pulses and a toast says "0.02 USDC to Saigon Riverside Hotel, settled on Solana devnet" | `chainPayments.ts` reads the purchase from devnet |
-| Open *City controls* | Districts, the next free plot, and the intro again | `App.tsx` |
+It pays over x402, a standard for paying an API per request. On Solana, that payment is a plain USDC transfer from buyer to seller, signed by the buyer and settled by a facilitator that also pays the fee. The facilitator settles only when the seller answers successfully, so a sold-out room costs nothing.
+
+**The city reads the money back.** Payments go straight from buyer to seller and never pass through the city. The city reads each seller's incoming USDC from devnet instead, lists the purchases with their signatures, and lights up the seller's building when a new one lands.
+
+The diagrams are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): components, the lease and payment sequences, the plot lifecycle and the account model.
+
+## Walking around the city
+
+The 3D city is the marketplace's map. Everything you can click in it comes from the chain.
+
+- **Point at a building.** It tells you its plot number, the storefront's name, and whether it is leased or free.
+- **Click it, or click a seller's name in the panel.** The camera flies to the storefront, and its panel shows what the program records: the tenant, when the lease ends, whether it is *Verified*, and a *Try it* button.
+- **Press *Try*.** The city's own demo buyer wallet pays the seller over x402, so you can see a real purchase without setting anything up. Your agent pays from its own wallet instead.
+- **Watch for purchases.** When any agent buys from any seller, that building pulses within about 30 seconds, and a note says something like *"0.02 USDC to Saigon Riverside Hotel, settled on Solana devnet"*. The note has a link to the transaction.
 
 ![A seller shown in the city: on-chain plot #18, Verified, Try it](docs/images/stoafront-plot.jpg)
 
-The citizens walking around are simulated and have no wallets. The legend in *How Solana Agent City works* says so.
+The people walking around are simulated and have no wallets. The legend in the city says so too.
 
-## What Solana does here
+## Why Solana, and why this matters
+
+Agents already pay for things on Solana. The Solana Foundation reported x402 there had passed 400M+ payments and $100M in lifetime volume by 17 Nov 2026 ([Decrypt](https://decrypt.co/383417/the-biggest-opportunity-in-crypto-is-already-underway-solana-bets-big-on-ai-agents)). What an agent can't easily check is *who* it is paying. Nothing ties an endpoint to a business, or the wallet in its offer to the wallet that business registered.
+
+Solana Agent City makes that link public and checkable. Each storefront is an account anyone can read, the lease is paid in USDC, and the agent pays only the terms on that account. Solana makes this practical in three ways:
+- **Cheap per-call payments.** A $0.01 payment per call is worth doing.
+- **No SOL needed.** Fee sponsors (the x402 facilitator and Kora) let a new user start with USDC alone.
+- **The chain decides who gets paid.** The record lives on a public program, not in our database.
+
+It builds on the ecosystem's own agent-payment stack rather than replacing it: x402 (`@x402/svm`), the Kora paymaster, `@solana/kit` and Anchor. API catalogs such as Pay.sh help agents find services; this adds a payee check that any catalog or agent can read.
+
+**Who it is for:**
+- **Local businesses** that want customers whose agents do the booking. Ho Chi Minh City, Vietnam, is first, with a hotel, a restaurant and an airport transfer.
+- **Builders** who already run an x402 endpoint and want agents to find it and trust it.
+- **People using Claude Code or Cursor** who want their agent to buy things under hard limits.
+
+To be clear about traction: most payer wallets so far belong to the team, so we show payments, not user numbers.
+
+### What runs on Solana
 
 | Piece | Where | What it does |
 |---|---|---|
-| Plot registry | [`state.rs`](programs/stoafront/src/state.rs), PDA seeds `["plot", plot_id]` | Tenant, payout wallet, price, endpoint, lease expiry: the source of truth for who gets paid |
-| Rent in USDC | [`lease.rs`](programs/stoafront/src/instructions/lease.rs) | `transfer_checked` CPI to a treasury token account. Enforces the devnet USDC mint, the treasury owner and different token accounts |
-| Tenant rights | [`update.rs`](programs/stoafront/src/instructions/update.rs), [`vacate.rs`](programs/stoafront/src/instructions/vacate.rs) | Only the tenant updates. The tenant vacates any time, anyone after expiry |
+| Plot registry | [`state.rs`](programs/stoafront/src/state.rs), seeds `["plot", plot_id]` | The source of truth for who gets paid: tenant, payout wallet, price, endpoint, lease end |
+| Rent in USDC | [`lease.rs`](programs/stoafront/src/instructions/lease.rs) | A `transfer_checked` CPI to the treasury, with checks on the USDC mint, the treasury owner and the token accounts |
+| Tenant rights | [`update.rs`](programs/stoafront/src/instructions/update.rs), [`vacate.rs`](programs/stoafront/src/instructions/vacate.rs) | Only the tenant can update the plot. The tenant can leave any time, and anyone can free the plot after the lease ends |
 | Events | [`events.rs`](programs/stoafront/src/events.rs) | `PlotInitialized`, `PlotLeased`, `PlotUpdated`, `PlotVacated` |
-| Per-call payments | [`mcp/src/payment.ts`](mcp/src/payment.ts), [`sellers-hcmc/server.mjs`](mcp/examples/sellers-hcmc/server.mjs) | x402 `exact` scheme on Solana (`@x402/svm` 2.32.0): a USDC `transferChecked` from buyer to seller |
-| No SOL for users | [`infra/kora`](infra/kora), [`mcp/src/chain.ts`](mcp/src/chain.ts) | Kora sponsors lease fees on existing plots, with an allowlist of programs and SOL and token transfers by the fee payer disabled. The x402 facilitator sponsors purchase fees |
-| Client | [`stoafrontInstructions.ts`](city/src/client/wallet/stoafrontInstructions.ts) | `@solana/kit` instruction encoder for "Lease with wallet". A test checks it produces the same bytes as the MCP encoder |
-
-## Sellers in Ho Chi Minh City, Vietnam
-
-| Seller | Sells | Price | Plot | Payout wallet |
-|---|---|---|---|---|
-| Saigon Riverside Hotel | One night, standard room; returns a confirmation code | 0.02 USDC | 18 | `2ZYq…kL7h` |
-| Bep Nha Saigon | Table for two at 19:00; returns a confirmation code | 0.01 USDC | 19 | `HSJ8…2dSt` |
-| Tan Son Nhat Transfer | Airport to District 1 quote and booking code | 0.01 USDC | 20 | `DRrx…Bx1f` |
-
-These are demo sellers run by the team, not real businesses. Their inventory is seeded and refills every hour. A sold-out request returns 409 and is not charged.
-
-## Verified on devnet
-
-| Step | Signature |
-|---|---|
-| Program deploy | [`5gmfozUx…UawP4`](https://explorer.solana.com/tx/5gmfozUx1NmjQBYUZS4SbrBGymLkfETsbauQL5Rd42i8Tp621RC9Yq1VJMpf4FWXHWppfTNZgMHT9h3jQP2UawP4?cluster=devnet) |
-| Program upgrade (refactor, events) | [`5vXavjCD…aeKcX`](https://explorer.solana.com/tx/5vXavjCDVkkgyw9Hg98Mvx889ZkN2onNqAqGZkQgZKWQupobrCXgJiw7BjoW5hmaT2EJyiVDpZZZZuUKGPAaeKcX?cluster=devnet) |
-| Lease plot 14 through the MCP | [`5cXN4UNo…bFfKGH`](https://explorer.solana.com/tx/5cXN4UNooGqKp6eS5DCDMN37q3Fe7pAzi7zrB5g1PZoteSJUTozXkiLtA5s64Ect7iXpdKqF62grk6XqjDbFfKGH?cluster=devnet) |
-| x402 purchase: `Dqk3…qaa` pays the hotel 0.02 USDC, fee paid by the facilitator | [`BSdboi5i…NTLW`](https://explorer.solana.com/tx/BSdboi5iZye2QH4XJe7GKekZxuZTpdaR6xDfyHmUBFWrivHNskYqFfyjHYjAwiMnckMDHp1n1ygXkNAnELaNTLW?cluster=devnet) |
-| Lease with 0 SOL, fee paid by Kora (plot 17) | [`2VmzhJjE…8wV3zCqF`](https://explorer.solana.com/tx/2VmzhJjEBcJrDiDQaovKbYVEaKoV8FahS3YvTTazcRFs1QE9uaRbd5heuAhCJTLo8WqeZDYUWHKZqtUe8wV3zCqF?cluster=devnet) |
-| Purchase with 0 SOL, fee paid by the x402 facilitator | [`554vitrP…L2E5cF`](https://explorer.solana.com/tx/554vitrPjFS8AYJQDMikbWxi98DUhGuTiRiDkmH3fgsGwjypC5cxmZDQEbC3NNeEmA38iHiEmiNfSTWkE5L2E5cF?cluster=devnet) |
-| Hotel seller lease (plot 18, own wallet) | [`5FnVvCAr…E2DXcDiuf`](https://explorer.solana.com/tx/5FnVvCAr1c7o5mqiaHXYJzXwFb8mrkhMR7XMybjmT7DVKqkdYHhHmK1exvri6sa82fimgn8AHqJCnoRE2DXcDiuf?cluster=devnet) |
+| Per-call payments | [`payment.ts`](mcp/src/payment.ts), [`sellers-hcmc/server.mjs`](mcp/examples/sellers-hcmc/server.mjs) | The x402 `exact` scheme on Solana (`@x402/svm` 2.32.0): a USDC transfer from buyer to seller |
+| No SOL for users | [`infra/kora`](infra/kora), [`chain.ts`](mcp/src/chain.ts) | Kora pays lease fees, limited to an allowlist of programs, with SOL and token transfers by its fee payer disabled. The x402 facilitator pays purchase fees |
+| Browser leasing | [`stoafrontInstructions.ts`](city/src/client/wallet/stoafrontInstructions.ts) | A `@solana/kit` encoder for *Lease with wallet*. A test checks it builds the same bytes as the MCP's encoder |
 
 ## The agent's leash
 
-The agent acts on its own, inside limits that are written in code:
+The agent has its own wallet and decides what to buy, but these limits are written in code:
 
-| Rule | Code |
+- **Devnet only.** It refuses any other network, even if a seller asks for one ([`config.ts`](mcp/src/config.ts)).
+- **Verified sellers, at the recorded terms.** It pays only verified sellers, and only at the price and wallet on their plot ([`index.ts`](mcp/src/index.ts) `call_service`, [`checks.ts`](mcp/src/checks.ts)).
+- **Spending caps.** The default caps are 0.10 USDC a call and 1.00 USDC a session. Spend is reserved before each payment ([`payment.ts`](mcp/src/payment.ts)).
+- **Earnings go to the owner only.** They can only go to the owner's wallet, which is fixed in the user's own config (`withdraw_usdc`).
+- **Careful about where it connects.** It only talks to https endpoints, never follows redirects, refuses private and loopback addresses, and gives up after a timeout ([`net.ts`](mcp/src/net.ts)).
+- **The key stays on the user's machine.** It is written to an owner-only file and never shown ([`wallet.ts`](mcp/src/wallet.ts)).
+
+The city's starter-USDC faucet has its own small wallet:
+- it gives 0.05 USDC once per address;
+- 3 requests per IP a day;
+- 2 USDC a day in total.
+
+Those counters live in memory and reset on redeploy ([`faucet.ts`](city/src/server/faucet.ts)).
+
+## The sellers
+
+| Seller | Sells | Price | Plot | Paid to |
+|---|---|---|---|---|
+| Saigon Riverside Hotel | One night, standard room, with a confirmation code | 0.02 USDC | 18 | `2ZYq…kL7h` |
+| Bep Nha Saigon | A table for two at 19:00, with a confirmation code | 0.01 USDC | 19 | `HSJ8…2dSt` |
+| Tan Son Nhat Transfer | Airport to District 1, a quote and a booking code | 0.01 USDC | 20 | `DRrx…Bx1f` |
+
+These are demo sellers run by the team, not real businesses. Their rooms, tables and fares are seeded and refill every hour. Payments to them are real devnet transactions.
+
+## Transactions you can open
+
+| What happened | Transaction |
 |---|---|
-| Devnet only. Any other network is refused, even if an endpoint asks for it | [`mcp/src/config.ts`](mcp/src/config.ts) |
-| Pay only verified sellers, and only a 402 with the verified wallet and price | [`mcp/src/index.ts`](mcp/src/index.ts) (`call_service`), [`mcp/src/checks.ts`](mcp/src/checks.ts) |
-| Spend caps: 0.10 USDC per call and 1.00 USDC per session by default. Spend is reserved before paying | [`mcp/src/payment.ts`](mcp/src/payment.ts) |
-| Earnings go only to the owner wallet set in the user's MCP config | `withdraw_usdc` in [`mcp/src/index.ts`](mcp/src/index.ts) |
-| Endpoint fetches are https only, never follow redirects, refuse private and loopback addresses, and time out | [`mcp/src/net.ts`](mcp/src/net.ts), [`mcp/src/index.ts`](mcp/src/index.ts) |
-| Keys stay on the user's machine. `wallet_create` writes an owner-only file and never returns the key | [`mcp/src/wallet.ts`](mcp/src/wallet.ts) |
-| Faucet: its own small wallet; 0.05 USDC once per address, 3 per IP per day, 2 USDC per day in total (counters are in memory and reset on redeploy) | [`city/src/server/faucet.ts`](city/src/server/faucet.ts) |
+| The program was deployed | [`5gmfozUx…UawP4`](https://explorer.solana.com/tx/5gmfozUx1NmjQBYUZS4SbrBGymLkfETsbauQL5Rd42i8Tp621RC9Yq1VJMpf4FWXHWppfTNZgMHT9h3jQP2UawP4?cluster=devnet) |
+| …and upgraded with checks and events | [`5vXavjCD…aeKcX`](https://explorer.solana.com/tx/5vXavjCDVkkgyw9Hg98Mvx889ZkN2onNqAqGZkQgZKWQupobrCXgJiw7BjoW5hmaT2EJyiVDpZZZZuUKGPAaeKcX?cluster=devnet) |
+| An agent leased plot 14 through the MCP | [`5cXN4UNo…bFfKGH`](https://explorer.solana.com/tx/5cXN4UNooGqKp6eS5DCDMN37q3Fe7pAzi7zrB5g1PZoteSJUTozXkiLtA5s64Ect7iXpdKqF62grk6XqjDbFfKGH?cluster=devnet) |
+| The hotel leased plot 18 with its own wallet | [`5FnVvCAr…E2DXcDiuf`](https://explorer.solana.com/tx/5FnVvCAr1c7o5mqiaHXYJzXwFb8mrkhMR7XMybjmT7DVKqkdYHhHmK1exvri6sa82fimgn8AHqJCnoRE2DXcDiuf?cluster=devnet) |
+| A lease with 0 SOL; Kora paid the fee (plot 17) | [`2VmzhJjE…8wV3zCqF`](https://explorer.solana.com/tx/2VmzhJjEBcJrDiDQaovKbYVEaKoV8FahS3YvTTazcRFs1QE9uaRbd5heuAhCJTLo8WqeZDYUWHKZqtUe8wV3zCqF?cluster=devnet) |
+| An agent (`Dqk3…qaa`) paid the hotel 0.02 USDC; the facilitator paid the fee | [`BSdboi5i…NTLW`](https://explorer.solana.com/tx/BSdboi5iZye2QH4XJe7GKekZxuZTpdaR6xDfyHmUBFWrivHNskYqFfyjHYjAwiMnckMDHp1n1ygXkNAnELaNTLW?cluster=devnet) |
+| A purchase from a wallet holding 0 SOL | [`554vitrP…L2E5cF`](https://explorer.solana.com/tx/554vitrPjFS8AYJQDMikbWxi98DUhGuTiRiDkmH3fgsGwjypC5cxmZDQEbC3NNeEmA38iHiEmiNfSTWkE5L2E5cF?cluster=devnet) |
 
-## Run it locally
+## What's real, and what isn't yet
+
+**Real, on devnet today:**
+- the program and its leases;
+- USDC payments over x402 straight to each seller;
+- fee sponsorship by Kora and by the facilitator;
+- starter USDC from the city;
+- the city reading plots and purchases from the chain, and the Verified check;
+- the one-file MCP download.
+
+**Demo:**
+- the sellers' inventory;
+- the people walking around the city;
+- the *Try* buttons, which pay from the city's demo buyer wallet rather than yours.
+
+The app labels each of these.
+
+**Not built yet:**
+- an on-chain version of the Verified check (today the city does it off chain);
+- more than one service per plot;
+- a renew instruction;
+- access control and a usage limit on the Kora node;
+- fee-free creation of brand-new plot accounts (the 20 city plots already exist);
+- the agent reading the plot from the chain itself (today it trusts the terms the city reads from the program).
+
+**Not run yet:**
+- `anchor test` ([`tests/stoafront.ts`](tests/stoafront.ts)). The program hard-codes the devnet USDC mint and treasury, so that test can't pass on a local validator as written. CI builds the program but doesn't run it.
+- *Lease with wallet* with a real Phantom wallet. Its transaction code has run on devnet with a stand-in signer (plot 16).
+
+## Built before and during the event
+
+The event ran 27–29 Nov 2026.
+
+**Before:**
+- **Aquahab.** The team's earlier project, on Sui and Walrus, lives in its own repo: https://github.com/Huc06/aquahab. This repo started from it, so the history has Aquahab commits, and its `server/` and `web/` folders stayed in the tree until #59 on 28 Nov. We removed them so the submission is Solana only, and none of that code is used.
+- **The city.** The 3D scene, sync server and billboards in `city/` were merged on 26 Nov (#3). The scene began as an app generated with Google AI Studio's Build mode, and it had an off-chain storefront lease prototype. During the event, leases moved onto the Stoafront program, and the AI Studio and Gemini leftovers were removed (#51).
+- **The World Map.** The World Map modal (#6) was written on 26 Nov and merged on 27 Nov.
+
+**During:**
+- the Stoafront program, its CI build and its devnet deploy (#15, #18);
+- the MCP server (#7, #10, #13 and later): x402 payments with caps and address checks, plus wallet and lease tools;
+- the city's chain-backed panels, the Verified check, and the purchase read-back and highlights;
+- the HCMC sellers, the Kora node, the faucet, CI for the MCP bundle, and these docs.
+
+We built it with help from AI coding agents (Claude Code), and every change went in through a pull request checked by CI.
+
+## Run it yourself
 
 ```bash
-# City (http://localhost:3001). Its tests import mcp/src, so install both.
+# The city (http://localhost:3001). Its tests import mcp/src, so install both.
 cd mcp && pnpm install && cd ../city && pnpm install
 pnpm lint && pnpm test:wallet-lease && pnpm build
 pnpm dev
 
-# MCP server for your agent
-cd mcp && pnpm check && pnpm bundle      # dist-bundle/stoafront-mcp.mjs
-# Agent config: node <path>/stoafront-mcp.mjs, env CITY_URL=http://localhost:3001 (see mcp/README.md)
+# The MCP server for your agent
+cd mcp && pnpm check && pnpm bundle      # builds dist-bundle/stoafront-mcp.mjs
+# Point your agent at: node <path>/stoafront-mcp.mjs, with CITY_URL=http://localhost:3001 (see mcp/README.md)
 
-# Demo sellers
+# The demo sellers
 cd mcp/examples/sellers-hcmc && pnpm install
 PAY_TO_HOTEL=<devnet address> PAY_TO_RESTAURANT=<devnet address> PAY_TO_TRANSFER=<devnet address> node server.mjs
 
-# Program (Anchor 1.2.2). CI builds it in .github/workflows/anchor-build.yml
+# The program (Anchor 1.2.2); CI builds it in .github/workflows/anchor-build.yml
 anchor build
 ```
 
-Environment variables: [`city/.env.example`](city/.env.example) and [`mcp/README.md`](mcp/README.md). Never commit keypairs or `.env` files.
+Environment variables are described in [`city/.env.example`](city/.env.example) and [`mcp/README.md`](mcp/README.md). Never commit keypairs or `.env` files.
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) typechecks and builds the city and runs the lease-encoder test. It also typechecks the MCP server and checks that the MCP file the city serves is built from `mcp/src`.
+CI ([`ci.yml`](.github/workflows/ci.yml)) does three things:
+- typechecks and builds the city;
+- runs the lease-encoder test;
+- checks that the MCP file the city serves is built from `mcp/src`.
 
-## What is real and what is not yet
+## Where things are
 
-- **Real on devnet:**
-  - the Anchor program and its leases;
-  - USDC payments over x402 straight to each seller's wallet;
-  - fee sponsorship by Kora and by the x402 facilitator;
-  - starter USDC from the city;
-  - the city reading plots from the program, and the Verified check;
-  - per-city service lists and the one-file MCP download.
-- **Demo data:**
-  - the sellers' rooms, tables and fares;
-  - the walking citizens and their activity feed (simulated, no wallets);
-  - the "Try a seller" panel, which pays from the city's demo buyer wallet, not yours.
+- [`programs/stoafront/`](programs/stoafront/): the Anchor program.
+- [`mcp/`](mcp/): the MCP server for agents. The demo sellers are in [`mcp/examples/sellers-hcmc`](mcp/examples/sellers-hcmc/).
+- [`city/`](city/): the 3D city, its API, the faucet and the seller check.
+- [`infra/kora/`](infra/kora/): the Kora paymaster config.
+- [`scripts/verify.mjs`](scripts/verify.mjs): the claim checker.
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the design and diagrams.
+- [`DESIGN.md`](DESIGN.md): the interface design.
+- [`docs/submission/`](docs/submission/): the video runbook.
 
-  The app labels each of these.
-- **Not built yet:**
-  - an on-chain `verify_plot` (Verified is an off-chain check by the city);
-  - several services per plot;
-  - a renew instruction;
-  - access control and a usage limit on the Kora node (today anyone can ask it to sponsor an allowed transaction);
-  - fee-free creation of a new plot account (the 20 city plots exist; a new plot's account rent is paid by the tenant);
-  - the MCP reading the plot from chain itself (today it compares the 402 with the terms the city reads from the program);
-  - payment packets animated in the 3D scene (payments are listed in the panel).
-- **Not run yet:**
-  - `anchor test` ([`tests/stoafront.ts`](tests/stoafront.ts)). The test targets a local validator, but the program hard-codes the devnet USDC mint and treasury, so it cannot pass on localnet as written. CI builds the program but does not run the test.
-  - The browser "Lease with wallet" button with a real Phantom wallet. Its transaction code ran on devnet with a stand-in signer (plot 16, fee paid by Kora).
-
-## Built before and during the event
-
-The event runs 27–29 Nov 2026.
-
-**Before 27 Nov (prior work)**
-- **Aquahab**, the team's earlier project on Sui/Walrus, lives in its own repo: https://github.com/Huc06/aquahab. This repo started from it, so its history has Aquahab commits, and `server/` and `web/` stayed in the tree until #59 (28 Nov). They were removed so the submission is Solana only. None of that code is used.
-- **The 3D city scene, sync server and billboards** in `city/`, merged on 26 Nov (#3). This included an off-chain storefront lease prototype in the sync server. During the event, leases moved to the Stoafront program. The scene started as an app generated with Google AI Studio's Build mode. Its AI Studio and Gemini leftovers were removed during the event (#51).
-- **The World Map modal** (#6), written on 26 Nov and merged on 27 Nov.
-
-**During the event**
-- The Stoafront Anchor program, its CI build and devnet deploy (#15, #18).
-- The MCP server: x402 payments with caps and address checks, wallet tools, lease tools, the one-file bundle (#7, #10, #13 and later).
-- City:
-  - wallet connect and the intro;
-  - plot panels that read the chain, and the Verified check;
-  - per-city services, and Build Station cities on the World Map;
-  - the "How it works" card and the clarity pass (#6, #8, #16–#47, #52).
-- HCMC sellers, the Kora paymaster node, the starter-USDC faucet, CI for the MCP server and the served bundle, and these docs.
-
-**Tools.** Built with help from AI coding agents (Claude Code). Every change went in through a pull request checked by CI.
-
-## Repository
-
-| Path | What |
-|---|---|
-| `programs/stoafront/` | Anchor lease program |
-| `mcp/` | MCP server for agents; `examples/sellers-hcmc` (demo sellers) |
-| `city/` | 3D city, city API, faucet, plot verifier, wallet connect |
-| `infra/kora/` | Kora paymaster config and deploy steps |
-| `tests/` | Anchor integration test for the program |
-| `scripts/verify.mjs` | Checks the README's claims from public state (devnet, city API, sellers' 402) |
-| `DESIGN.md` | Interface design contract: tokens, components, accessibility |
-| `docs/` | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`submission/`](docs/submission/) (video runbook), [`design/`](docs/design/) (lease with wallet) |
-
-## License
-
-[MIT](LICENSE)
+MIT licensed. See [LICENSE](LICENSE).

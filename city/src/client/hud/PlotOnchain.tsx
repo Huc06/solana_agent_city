@@ -95,7 +95,28 @@ export function PlotOnchain({
   useEffect(() => {
     if (plot !== undefined) onStatus?.(leased);
   }, [plot, leased, onStatus]);
-  const command = `lease_plot({ plotId: ${plotId}, name: "My service", endpoint: "https://your-endpoint", pricePerCallAtomic: "10000", payTo: "<your own wallet>", days: 1, dryRun: false })`;
+  const prompt = `Use the stoafront tools. Lease plot ${plotId} in Solana Agent City for 1 day for my shop "My shop". My x402 endpoint is https://your-endpoint; use its price, and pay to the wallet in its 402. Make a devnet wallet and get starter USDC first if you have none. Do a dry run and show me the plan before you sign.`;
+  const command = [
+    "lease_plot({",
+    `  plotId: ${plotId},`,
+    '  name: "My shop",',
+    '  endpoint: "https://your-endpoint",',
+    '  pricePerCallAtomic: "10000",   // 0.01 USDC per call',
+    '  payTo: "<your wallet>",        // where sales are paid',
+    "  days: 1,                        // 0.01 USDC rent per day",
+    "  dryRun: false",
+    "})",
+  ].join("\n");
+  const [copied, setCopied] = useState(false);
+  const copyPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
 
   return (
     <div className="property-section">
@@ -105,16 +126,24 @@ export function PlotOnchain({
       {plot !== undefined && !error && (
         leased ? (
           <>
-          <p>
-            Leased on devnet by <code>{short(plot!.tenant!)}</code> until{" "}
-            {new Date(plot!.paidUntil * 1000).toLocaleString()}.{" "}
-            <a href={`https://explorer.solana.com/address/${plot!.address}?cluster=devnet`} target="_blank" rel="noreferrer">
-              view account
-            </a>
-          </p>
+          <dl className="plot-facts">
+            <dt>Tenant</dt>
+            <dd><code>{short(plot!.tenant!)}</code></dd>
+            <dt>Lease ends</dt>
+            <dd>{new Date(plot!.paidUntil * 1000).toLocaleString()}</dd>
+            <dt>Account</dt>
+            <dd>
+              <a href={`https://explorer.solana.com/address/${plot!.address}?cluster=devnet`} target="_blank" rel="noreferrer">
+                Open in Solana Explorer
+              </a>
+            </dd>
+          </dl>
           {plot!.verification && (
-            <p className={plot!.verification.verified ? "plot-verified" : "plot-unverified"}>
-              {plot!.verification.verified ? "Verified" : "Not verified"}: {plot!.verification.reason}.
+            <p className="plot-status">
+              <span className={plot!.verification.verified ? "chip chip-success" : "chip chip-warning"}>
+                {plot!.verification.verified ? "Verified" : "Not verified"}
+              </span>
+              <span className="plot-status-reason">{plot!.verification.reason}</span>
             </p>
           )}
           {service && (
@@ -132,21 +161,39 @@ export function PlotOnchain({
           )}
           </>
         ) : (
-          <p>Not leased on devnet. Rent is 0.01 USDC per day.</p>
+          <p className="plot-free">This plot is free. Rent is 0.01 USDC a day, and your agent can lease it in two steps.</p>
         )
       )}
       {!leased && plot !== undefined && !error && (
-        <ol className="plot-steps">
-          <li>
-            Connect your agent: open <a href="/connect.html" target="_blank" rel="noreferrer">Connect your agent</a> and add the tool.
-          </li>
-          <li>Ask your agent to create a devnet wallet (<code>wallet_create</code>) and fund it with USDC devnet.</li>
-          <li>
-            Ask your agent to lease this plot:
-            <pre className="plot-command">{command}</pre>
-          </li>
-          <li>Reopen this panel. It reads the lease from devnet.</li>
-        </ol>
+        <div className="lease-steps">
+          <div className="lease-step">
+            <span className="lease-step-num">1</span>
+            <div>
+              <div className="lease-step-title">Connect your agent</div>
+              <div className="lease-step-body">
+                One command adds the tools to Claude Code or Cursor.{" "}
+                <a href="/connect.html" target="_blank" rel="noreferrer">Open the Connect page</a>
+              </div>
+            </div>
+          </div>
+          <div className="lease-step">
+            <span className="lease-step-num">2</span>
+            <div className="lease-step-main">
+              <div className="lease-step-title">Paste this into your agent</div>
+              <div className="prompt-card">
+                <p className="prompt-text">{prompt}</p>
+                <button type="button" className="btn-primary-soft prompt-copy" onClick={() => void copyPrompt()}>
+                  {copied ? "Copied" : "Copy"}
+                </button>
+              </div>
+              <details className="raw-call">
+                <summary>Or call the tool directly</summary>
+                <pre className="plot-command">{command}</pre>
+              </details>
+            </div>
+          </div>
+          <p className="lease-step-foot">This panel updates by itself when the lease lands on devnet.</p>
+        </div>
       )}
     </div>
   );
