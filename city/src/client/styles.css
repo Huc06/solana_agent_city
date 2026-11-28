@@ -2694,3 +2694,35 @@ body,
   .purchase-toast { top: 150px; flex-wrap: wrap; }
 }
 .property-panel a { color: var(--hx-accent); }
+
+/* What the pointer is on: a building or kiosk */
+.hover-label {
+  position: fixed;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--hx-radius-2xl);
+  background: var(--hx-surface);
+  border: 1px solid var(--hx-border);
+  box-shadow: var(--hx-shadow-overlay);
+  font-size: 0.8rem;
+  color: var(--hx-fg);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.hover-label-plot { color: var(--hx-muted); font-variant-numeric: tabular-nums; }
+.hover-label-name { font-weight: 650; }
+.hover-label-hint { color: var(--hx-muted); }
+
+/* Legend: what the shapes in the city mean */
+.how-legend { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid var(--hx-separator); display: grid; gap: 6px; }
+.how-legend li { display: flex; align-items: center; gap: 8px; font-size: 0.74rem; color: var(--hx-muted); line-height: 1.35; }
+.legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend-leased { background: var(--hx-accent); box-shadow: 0 0 8px rgba(20, 241, 149, 0.6); }
+.legend-free { background: #38bdf8; }
+.legend-citizen { background: #f472b6; border-radius: 50%; }

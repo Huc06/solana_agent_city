@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import { setHoveredProperty } from "./hoverStore";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
@@ -247,9 +248,11 @@ function KioskLot({
       onPointerOver={(e) => {
         e.stopPropagation();
         document.body.style.cursor = "pointer";
+        setHoveredProperty(property);
       }}
       onPointerOut={() => {
         document.body.style.cursor = "auto";
+        setHoveredProperty(null);
       }}
     >
       {/* Avenue concrete foundation pad */}

@@ -461,8 +461,8 @@ export function LightingAndSky({
         intensity={2.1}
         color="#fff3de"
         castShadow={!isSoftwareGl}
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
         shadow-camera-near={10}
         shadow-camera-far={220}
         shadow-camera-left={-72}

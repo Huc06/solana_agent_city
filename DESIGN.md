@@ -32,6 +32,9 @@ Spacing follows a 4 px rhythm. Panels use 16 px padding and sit 24 px from the v
 | How Stoafront works | `hud/HowItWorks.tsx` | Three steps, each tied to code. Folds to a pill on phones and when the controls open |
 | Sellers panel | `hud/ServiceCallPanel.tsx` | Header with Hide/Show, then sellers with *Plot n* and *Verified* chips and a *Try* button. Purchases on chain appear as receipts; each row opens its transaction |
 | City controls | `App.tsx` (`.dock-panel`) | Districts, next free plot, replay intro. Nothing decorative |
+| Hover label | `App.tsx` (`.hover-label`), `scene/hoverStore.ts` | The plot number, the name, and *Leased* or *For lease* for the building under the pointer |
+| Purchase toast | `App.tsx` (`.purchase-toast`) | A new on-chain purchase pulses its building and shows the amount, the seller, *Show in city* and *View tx* |
+| Legend | `hud/HowItWorks.tsx` (`.how-legend`) | What lit signs, "For lease" signs and walking people mean |
 | Plot panel | `hud/PropertyPanel.tsx`, `hud/PlotOnchain.tsx` | The plot as the program records it, and *Lease with wallet* |
 | Connect page | `public/connect.html` | Two steps: one command, one prompt. Same tokens |
 

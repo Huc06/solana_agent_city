@@ -11,8 +11,8 @@ const VOLUME_SPAN = 126;
 const HALF_SPAN = VOLUME_SPAN / 2;
 const MAX_HEIGHT = 48;
 
-const RAIN_COUNT = 850;
-const SNOW_COUNT = 950;
+const RAIN_COUNT = 420;
+const SNOW_COUNT = 460;
 
 function createSnowflakeTexture(): THREE.CanvasTexture {
   const size = 64;

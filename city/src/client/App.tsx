@@ -13,6 +13,7 @@ import { WorldMapModal } from "./hud/WorldMapModal";
 import { useCitySocket } from "./net/useCitySocket";
 import { type CameraFocusTarget, CityScene } from "./scene/CityScene";
 import { Minimap } from "./scene/Minimap";
+import { useHoveredProperty } from "./scene/hoverStore";
 
 type CameraPresetKey = "overview" | "plaza" | DistrictId;
 
@@ -283,6 +284,7 @@ function CityApp() {
     return () => window.clearTimeout(timer);
   }, [purchaseToast]);
 
+  const hoveredProperty = useHoveredProperty();
   const leasedCount = properties.filter((p) => Boolean(p.tenant)).length;
   const vacantCount = properties.length - leasedCount;
 
@@ -312,6 +314,19 @@ function CityApp() {
 
       {!introOpen && (
         <ServiceCallPanel dockOpen={!dockCollapsed} onLocate={locatePlot} onNewPurchase={onNewPurchase} />
+      )}
+
+      {!introOpen && hoveredProperty && !selectedProperty && (
+        <div className="hover-label" aria-hidden="true">
+          <span className="hover-label-plot">Plot {hoveredProperty.plotId}</span>
+          <span className="hover-label-name">
+            {hoveredProperty.tenant ? hoveredProperty.tenant.projectName : hoveredProperty.name}
+          </span>
+          <span className={hoveredProperty.tenant ? "chip chip-success" : "chip"}>
+            {hoveredProperty.tenant ? "Leased" : "For lease"}
+          </span>
+          <span className="hover-label-hint">Click to open</span>
+        </div>
       )}
 
       {!introOpen && purchaseToast && (
