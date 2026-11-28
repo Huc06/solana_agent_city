@@ -70718,8 +70718,15 @@ var checkedLookup = (hostname3, options, callback) => {
 };
 var publicAgent = new import_undici.Agent({ connect: { lookup: checkedLookup, timeout: REQUEST_TIMEOUT_MS } });
 var localAgent = new import_undici.Agent({ connect: { timeout: REQUEST_TIMEOUT_MS } });
-function safeFetch(input2, init = {}) {
-  const url2 = new URL(String(input2));
+async function safeFetch(input2, init = {}) {
+  if (input2 instanceof Request) {
+    const body = input2.method === "GET" || input2.method === "HEAD" ? void 0 : await input2.arrayBuffer();
+    return safeFetchUrl(input2.url, { method: input2.method, headers: input2.headers, body, ...init });
+  }
+  return safeFetchUrl(String(input2), init);
+}
+function safeFetchUrl(input2, init) {
+  const url2 = new URL(input2);
   const isLocal = url2.hostname === "localhost" || url2.hostname === "127.0.0.1";
   const host = url2.hostname.replace(/^\[|\]$/g, "");
   if (net.isIP(host) && !isPublicAddress(host) && !(ALLOW_LOCAL && isLocal)) {
