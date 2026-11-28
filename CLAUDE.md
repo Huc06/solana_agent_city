@@ -12,6 +12,7 @@ Stoafront: agent storefronts on Solana, city by city. Devnet only. The product o
 | `mcp/examples/sellers-hcmc/` | Three demo sellers (x402 endpoints) |
 | `infra/kora/` | Kora paymaster config |
 | `tests/` | Anchor integration tests for the program |
+| `DESIGN.md` | Interface tokens and components (HeroUI v3 dark values, one accent) |
 
 ## Commands
 

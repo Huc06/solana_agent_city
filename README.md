@@ -253,6 +253,7 @@ The event runs 27–29 Nov 2026.
 | `infra/kora/` | Kora paymaster config and deploy steps |
 | `tests/` | Anchor integration test for the program |
 | `scripts/verify.mjs` | Checks the README's claims from public state (devnet, city API, sellers' 402) |
+| `DESIGN.md` | Interface design contract: tokens, components, accessibility |
 | `docs/` | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`submission/`](docs/submission/) (video runbook), [`design/`](docs/design/) (lease with wallet) |
 
 ## License

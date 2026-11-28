@@ -6,6 +6,8 @@ interface ListedService {
   description: string;
   endpoint: string;
   priceLabel?: string;
+  plotId?: number;
+  verified?: boolean;
   source?: "plot";
 }
 
@@ -20,18 +22,16 @@ interface ChainPayment {
 }
 
 const short = (a: string | null) => (a ? `${a.slice(0, 4)}…${a.slice(-4)}` : "unknown");
-const usdc = (atomic: string) => `${(Number(atomic) / 1e6).toFixed(2)} USDC`;
+const usdc = (atomic: string) => `${(Number(atomic) / 1e6).toFixed(2)}`;
 function ago(blockTime: number | null): string {
   if (!blockTime) return "";
   const s = Math.max(0, Math.round(Date.now() / 1000 - blockTime));
-  if (s < 60) return `${s}s ago`;
-  if (s < 3600) return `${Math.round(s / 60)}m ago`;
-  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
-  return `${Math.round(s / 86400)}d ago`;
+  if (s < 60) return `${s}s`;
+  if (s < 3600) return `${Math.round(s / 60)}m`;
+  if (s < 86400) return `${Math.round(s / 3600)}h`;
+  return `${Math.round(s / 86400)}d`;
 }
 
-// Lists the services the city serves, pays one with the server's buyer wallet, and shows each
-// payment with its devnet explorer link. Everything shown comes from the server's response.
 // Shows the seller's confirmation code or quote in one line, if the answer has one.
 function summarize(body?: string): string {
   try {
@@ -43,12 +43,19 @@ function summarize(body?: string): string {
   }
 }
 
-export function ServiceCallPanel() {
+// Sellers in the city and the x402 purchases the chain recorded for them. The panel collapses to
+// its header, and it collapses on its own while the city controls are open so the two never overlap.
+export function ServiceCallPanel({ dockOpen = false }: { dockOpen?: boolean }) {
+  const [open, setOpen] = useState(true);
   const [services, setServices] = useState<ListedService[]>([]);
   const [payments, setPayments] = useState<ChainPayment[]>([]);
   const [distinctPayers, setDistinctPayers] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (dockOpen) setOpen(false);
+  }, [dockOpen]);
 
   const refresh = useCallback(async () => {
     try {
@@ -87,7 +94,7 @@ export function ServiceCallPanel() {
       if (!res.ok || data.error) {
         setMessage(data.error ?? "Call failed");
       } else if (data.signature) {
-        setMessage(`Paid. Status ${data.status}. ${summarize((data as { body?: string }).body)}`);
+        setMessage(`Paid. Status ${data.status}. ${summarize(data.body)}`);
       } else {
         setMessage(`No payment settled. Status ${data.status}.`);
       }
@@ -100,47 +107,90 @@ export function ServiceCallPanel() {
   }
 
   return (
-    <aside className="service-call-panel" aria-label="Live storefront services">
-      <div className="service-call-heading">Try a seller in Ho Chi Minh City, Vietnam</div>
-      <p className="service-call-sub">Each call pays the seller on devnet from the city&apos;s demo buyer wallet. Your agent pays from its own.</p>
-      {services.map((svc) => (
-        <div key={svc.id} className="service-call-row">
-          <div className="service-call-info">
-            <div className="service-call-name">{svc.name}</div>
-            <div className="service-call-desc">{svc.description}</div>
-          </div>
-          <button
-            type="button"
-            className="property-run-btn service-call-btn"
-            disabled={busy !== null}
-            onClick={() => void call(svc.id)}
-          >
-            {busy === svc.id ? "Paying…" : `Try · ${svc.priceLabel ?? "paid"}`}
-          </button>
+    <aside className={`service-call-panel${open ? "" : " is-collapsed"}`} aria-label="Sellers and on-chain purchases">
+      <div className="panel-head">
+        <div className="panel-head-text">
+          <div className="service-call-heading">Sellers in Ho Chi Minh City, Vietnam</div>
+          {!open && (
+            <div className="panel-head-meta">
+              {services.length} sellers · {payments.length} purchases on chain
+            </div>
+          )}
         </div>
-      ))}
-      {message && <p className="service-call-msg" role="status">{message}</p>}
-      <div className="service-call-title">Payments on chain</div>
-      <p className="service-call-sub">
-        Every x402 purchase from a seller, read from Solana devnet (the facilitator paid the fee), including purchases agents make
-        through the MCP.{" "}
-        {distinctPayers > 0 && <>Distinct payer wallets: {distinctPayers} (the city&apos;s demo buyer and faucet not counted).</>}
-      </p>
-      {payments.length === 0 && <p className="service-call-desc">No payments yet.</p>}
-      <ul className="service-call-feed">
-        {payments.map((p) => (
-          <li key={p.signature}>
-            <span className="pay-amount">{usdc(p.amountAtomic)}</span>
-            <span className="pay-route">
-              {short(p.payer)} → {p.seller}
-            </span>
-            <span className="pay-time">{ago(p.blockTime)}</span>
-            <a href={p.explorer} target="_blank" rel="noreferrer">
-              tx
-            </a>
-          </li>
-        ))}
-      </ul>
+        <button
+          type="button"
+          className="panel-toggle"
+          aria-expanded={open}
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? "Hide" : "Show"}
+        </button>
+      </div>
+
+      {open && (
+        <div className="panel-body">
+          <p className="service-call-sub">
+            Try one here: the city&apos;s demo buyer pays on devnet. Your own agent pays from its wallet.
+          </p>
+          <ul className="seller-list">
+            {services.map((svc) => (
+              <li key={svc.id} className="seller-row">
+                <div className="seller-info">
+                  <div className="seller-name">{svc.name}</div>
+                  <div className="seller-chips">
+                    {svc.plotId != null && <span className="chip">Plot {svc.plotId}</span>}
+                    {svc.verified === true ? (
+                      <span className="chip chip-success">
+                        <svg viewBox="0 0 16 16" aria-hidden="true" className="chip-icon">
+                          <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        Verified
+                      </span>
+                    ) : (
+                      <span className="chip chip-warning">Not verified</span>
+                    )}
+                  </div>
+                  <div className="seller-desc">{svc.description}</div>
+                </div>
+                <button
+                  type="button"
+                  className="btn-primary-soft"
+                  disabled={busy !== null}
+                  onClick={() => void call(svc.id)}
+                >
+                  {busy === svc.id ? "Paying…" : `Try · ${svc.priceLabel ?? "paid"}`}
+                </button>
+              </li>
+            ))}
+          </ul>
+          {message && <p className="service-call-msg" role="status">{message}</p>}
+
+          <div className="section-title">Purchases on chain</div>
+          <p className="service-call-sub">
+            x402 purchases read from Solana devnet, including ones agents make through the MCP. Each links to its
+            transaction.
+            {distinctPayers > 0 && <> {distinctPayers} distinct payer wallets (the city&apos;s demo buyer and faucet not counted).</>}
+          </p>
+          {payments.length === 0 && <p className="seller-desc">No purchases yet.</p>}
+          <ul className="receipt-list">
+            {payments.map((p) => (
+              <li key={p.signature}>
+                <a className="receipt" href={p.explorer} target="_blank" rel="noreferrer" title="Open the transaction in Solana Explorer (devnet)">
+                  <span className="receipt-amount">
+                    {usdc(p.amountAtomic)}
+                    <span className="receipt-unit">USDC</span>
+                  </span>
+                  <span className="receipt-route">
+                    <span className="receipt-seller">{p.seller}</span>
+                    <span className="receipt-payer">from {short(p.payer)}</span>
+                  </span>
+                  <span className="receipt-time">{ago(p.blockTime)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </aside>
   );
 }
