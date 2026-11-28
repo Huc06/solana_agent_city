@@ -1,24 +1,167 @@
 {
   "cities": [
-    { "id": "hcmc", "name": "Ho Chi Minh City", "country": "Vietnam", "live": true, "venue": "Dev3pack Build Station, Hung Vuong University" },
-    { "id": "danang", "name": "Da Nang", "country": "Vietnam", "live": false },
-    { "id": "mumbai", "name": "Mumbai", "country": "India", "live": false },
-    { "id": "jakarta", "name": "Jakarta", "country": "Indonesia", "live": false },
-    { "id": "bangkok", "name": "Bangkok", "country": "Thailand", "live": false },
-    { "id": "tokyo", "name": "Tokyo", "country": "Japan", "live": false },
-    { "id": "taipei", "name": "Taipei", "country": "Taiwan", "live": false },
-    { "id": "shanghai", "name": "Shanghai", "country": "China", "live": false },
-    { "id": "lagos", "name": "Lagos", "country": "Nigeria", "live": false },
-    { "id": "nairobi", "name": "Nairobi", "country": "Kenya", "live": false },
-    { "id": "cairo", "name": "Cairo", "country": "Egypt", "live": false },
-    { "id": "johannesburg", "name": "Johannesburg", "country": "South Africa", "live": false },
-    { "id": "paris", "name": "Paris", "country": "France", "live": false },
-    { "id": "kyiv", "name": "Kyiv", "country": "Ukraine", "live": false },
-    { "id": "belgrade", "name": "Belgrade", "country": "Serbia", "live": false },
-    { "id": "saopaulo", "name": "Sao Paulo", "country": "Brazil", "live": false },
-    { "id": "buenosaires", "name": "Buenos Aires", "country": "Argentina", "live": false },
-    { "id": "lima", "name": "Lima", "country": "Peru", "live": false },
-    { "id": "caracas", "name": "Caracas", "country": "Venezuela", "live": false },
-    { "id": "sanjuan", "name": "San Juan", "country": "Puerto Rico", "live": false }
+    {
+      "id": "hcmc",
+      "name": "Ho Chi Minh City",
+      "country": "Vietnam",
+      "live": true,
+      "venue": "Dev3pack Build Station, Hung Vuong University"
+    },
+    {
+      "id": "danang",
+      "name": "Da Nang",
+      "country": "Vietnam",
+      "live": false
+    },
+    {
+      "id": "bangkok",
+      "name": "Bangkok",
+      "country": "Thailand",
+      "live": false
+    },
+    {
+      "id": "jakarta",
+      "name": "Jakarta",
+      "country": "Indonesia",
+      "live": false
+    },
+    {
+      "id": "semarang",
+      "name": "Semarang",
+      "country": "Indonesia",
+      "live": false
+    },
+    {
+      "id": "mumbai",
+      "name": "Mumbai",
+      "country": "India",
+      "live": false
+    },
+    {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "country": "Japan",
+      "live": false
+    },
+    {
+      "id": "taipei",
+      "name": "Taipei",
+      "country": "Taiwan",
+      "live": false
+    },
+    {
+      "id": "shanghai",
+      "name": "Shanghai",
+      "country": "China",
+      "live": false
+    },
+    {
+      "id": "buenosaires",
+      "name": "Buenos Aires",
+      "country": "Argentina",
+      "live": false
+    },
+    {
+      "id": "saopaulo",
+      "name": "São Paulo",
+      "country": "Brazil",
+      "live": false
+    },
+    {
+      "id": "lima",
+      "name": "Lima",
+      "country": "Peru",
+      "live": false
+    },
+    {
+      "id": "santacruz",
+      "name": "Santa Cruz",
+      "country": "Bolivia",
+      "live": false
+    },
+    {
+      "id": "cuenca",
+      "name": "Cuenca",
+      "country": "Ecuador",
+      "live": false
+    },
+    {
+      "id": "caracas",
+      "name": "Caracas",
+      "country": "Venezuela",
+      "live": false
+    },
+    {
+      "id": "cartago",
+      "name": "Cartago",
+      "country": "Costa Rica",
+      "live": false
+    },
+    {
+      "id": "sanjuan",
+      "name": "San Juan",
+      "country": "Puerto Rico",
+      "live": false
+    },
+    {
+      "id": "lagos",
+      "name": "Lagos",
+      "country": "Nigeria",
+      "live": false
+    },
+    {
+      "id": "enugu",
+      "name": "Enugu",
+      "country": "Nigeria",
+      "live": false
+    },
+    {
+      "id": "minna",
+      "name": "Minna",
+      "country": "Nigeria",
+      "live": false
+    },
+    {
+      "id": "uyo",
+      "name": "Uyo",
+      "country": "Nigeria",
+      "live": false
+    },
+    {
+      "id": "nairobi",
+      "name": "Nairobi",
+      "country": "Kenya",
+      "live": false
+    },
+    {
+      "id": "cairo",
+      "name": "Cairo",
+      "country": "Egypt",
+      "live": false
+    },
+    {
+      "id": "johannesburg",
+      "name": "Johannesburg",
+      "country": "South Africa",
+      "live": false
+    },
+    {
+      "id": "paris",
+      "name": "Paris",
+      "country": "France",
+      "live": false
+    },
+    {
+      "id": "belgrade",
+      "name": "Belgrade",
+      "country": "Serbia",
+      "live": false
+    },
+    {
+      "id": "kyiv",
+      "name": "Kyiv",
+      "country": "Ukraine",
+      "live": false
+    }
   ]
 }

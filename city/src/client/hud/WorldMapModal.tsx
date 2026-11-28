@@ -190,14 +190,15 @@ const WORLD_LANDMASSES: { id: string; coords: [number, number][] }[] = [
 
 // Label offsets so closely clustered European / East-Asian cities never collide
 const CITY_LABEL_OFFSET: Record<string, { dx: number; dy: number; anchor: "start" | "end" | "middle" }> = {
-  "solana-agent-city": { dx: 0, dy: -16, anchor: "middle" },
-  "manhattan-terminal": { dx: 12, dy: 4, anchor: "start" },
-  "sao-paulo-commons": { dx: 12, dy: 4, anchor: "start" },
-  "zurich-citadel": { dx: -12, dy: 12, anchor: "end" },
-  "berlin-lofi": { dx: 12, dy: -10, anchor: "start" },
-  "dubai-oasis": { dx: 12, dy: 4, anchor: "start" },
-  "singapore-port": { dx: 12, dy: 4, anchor: "start" },
-  "neon-tokyo": { dx: -12, dy: -12, anchor: "end" },
+  hcmc: { dx: 0, dy: -16, anchor: "middle" },
+  danang: { dx: 12, dy: -8, anchor: "start" },
+  bangkok: { dx: -12, dy: 4, anchor: "end" },
+  semarang: { dx: 12, dy: 10, anchor: "start" },
+  enugu: { dx: 12, dy: 4, anchor: "start" },
+  minna: { dx: 12, dy: -8, anchor: "start" },
+  uyo: { dx: 12, dy: 12, anchor: "start" },
+  taipei: { dx: 12, dy: 4, anchor: "start" },
+  shanghai: { dx: -12, dy: -8, anchor: "end" },
 };
 
 function formatHour(hour: number): string {
