@@ -1,8 +1,10 @@
 # Solana Agent City
 
-![Solana Agent City: a 3D city of agent storefronts on Solana devnet, Ho Chi Minh City, Vietnam](docs/images/stoafront-city.jpg)
+[![Watch the demo: an AI agent pays storefronts in Ho Chi Minh City, Vietnam, on Solana devnet](docs/images/demo-video.jpg)](https://youtu.be/aO0nFFisECw)
 
 **Storefronts that AI agents can pay, city by city, on Solana.**
+
+**Watch the demo (2:16):** https://youtu.be/aO0nFFisECw. It is one recorded devnet run: a brand-new agent holding 0 SOL pays three sellers, refuses a fourth whose payment request doesn't match its plot, and the closing check passes 12 of 12.
 
 [![CI](https://github.com/Huc06/solana_agent_city/actions/workflows/ci.yml/badge.svg)](https://github.com/Huc06/solana_agent_city/actions/workflows/ci.yml) ![Network: Solana devnet](https://img.shields.io/badge/network-Solana%20devnet-14f195) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -12,6 +14,7 @@ That is the whole idea. Sellers open a storefront on a Solana program, which rec
 
 ## Try it
 
+- **The demo video (2:16):** https://youtu.be/aO0nFFisECw
 - **The city:** https://stoafront-production.up.railway.app. Choose *Explore as guest*.
 - **Connect your agent** (two steps, no install, no SOL): https://stoafront-production.up.railway.app/connect.html
 - **The program on devnet:** [`9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1`](https://explorer.solana.com/address/9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1?cluster=devnet). The Anchor program is called Stoafront.
@@ -93,8 +96,10 @@ The diagrams are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): components, 
 
 The 3D city is the marketplace's map. Everything you can click in it comes from the chain.
 
+![The city: storefronts on leased plots in Ho Chi Minh City, Vietnam, on Solana devnet](docs/images/stoafront-city.jpg)
+
 - **Point at a building.** It tells you its plot number, the storefront's name, and whether it is leased or free.
-- **Click it, or click a seller's name in the panel.** The camera flies to the storefront, and its panel shows what the program records: the tenant, when the lease ends, whether it is *Verified*, and a *Try it* button.
+- **Click it, or click a seller's name in the panel.** The camera flies to the storefront, and its panel shows what the program records: the tenant, when the lease ends, and whether it is *Verified*. An unverified storefront says why agents won't pay it.
 - **Press *Try*.** The city's own demo buyer wallet pays the seller over x402, so you can see a real purchase without setting anything up. Your agent pays from its own wallet instead.
 - **See who is selling.** *Top sellers right now* ranks storefronts by their recent purchases on chain: count, USDC and distinct payers. Each storefront's panel shows the same numbers for that seller.
 - **Watch for purchases.** When any agent buys from any seller, that building pulses within about 30 seconds, and a note says something like *"0.02 USDC to Saigon Riverside Hotel, settled on Solana devnet"*. The note has a link to the transaction.
@@ -132,6 +137,14 @@ To be clear about traction: most payer wallets so far belong to the team, so we 
 | Per-call payments | [`payment.ts`](mcp/src/payment.ts), [`sellers-hcmc/server.mjs`](mcp/examples/sellers-hcmc/server.mjs) | The x402 `exact` scheme on Solana (`@x402/svm` 2.32.0): a USDC transfer from buyer to seller |
 | No SOL for users | [`infra/kora`](infra/kora), [`chain.ts`](mcp/src/chain.ts) | Kora pays lease fees, limited to an allowlist of programs, with SOL and token transfers by its fee payer disabled. The x402 facilitator pays purchase fees |
 | Browser leasing | [`stoafrontInstructions.ts`](city/src/client/wallet/stoafrontInstructions.ts) | A `@solana/kit` encoder for *Lease with wallet*. A test checks it builds the same bytes as the MCP's encoder |
+
+## The business
+
+![We earn from storefronts, never from payments: plot rent is live on devnet; prime plots, partner cities and data over x402 come next](docs/pitch/pitch-2.jpg)
+
+Solana Agent City earns from storefronts, not from payments. Buyers' agents pay sellers directly over x402, so the city never holds anyone's money and takes no cut of a sale. Sellers pay rent for the plot that puts them in front of agents that are allowed to spend: 0.01 USDC a day on devnet today, paid on chain to the city treasury when they lease ([`lease.rs`](programs/stoafront/src/instructions/lease.rs)). Prime plots priced by district, partner cities run by local organisations, and storefront data sold over x402 come next.
+
+The problem, the product and the proof are on one more slide: [`docs/pitch/pitch-1.jpg`](docs/pitch/pitch-1.jpg). Both slides as a PDF: [`docs/pitch/pitch.pdf`](docs/pitch/pitch.pdf).
 
 ## The agent's leash
 
@@ -171,6 +184,9 @@ These are demo sellers run by the team, not real businesses. Their rooms, tables
 | The hotel leased plot 18 with its own wallet | [`5FnVvCAr…E2DXcDiuf`](https://explorer.solana.com/tx/5FnVvCAr1c7o5mqiaHXYJzXwFb8mrkhMR7XMybjmT7DVKqkdYHhHmK1exvri6sa82fimgn8AHqJCnoRE2DXcDiuf?cluster=devnet) |
 | A lease with 0 SOL; Kora paid the fee (plot 17) | [`2VmzhJjE…8wV3zCqF`](https://explorer.solana.com/tx/2VmzhJjEBcJrDiDQaovKbYVEaKoV8FahS3YvTTazcRFs1QE9uaRbd5heuAhCJTLo8WqeZDYUWHKZqtUe8wV3zCqF?cluster=devnet) |
 | An agent (`Dqk3…qaa`) paid the hotel 0.02 USDC; the facilitator paid the fee | [`BSdboi5i…NTLW`](https://explorer.solana.com/tx/BSdboi5iZye2QH4XJe7GKekZxuZTpdaR6xDfyHmUBFWrivHNskYqFfyjHYjAwiMnckMDHp1n1ygXkNAnELaNTLW?cluster=devnet) |
+| From the demo video: a brand-new agent (`CVip…Besv`, 0 SOL) paid the hotel | [`4UapNjmy…Cog73jv8`](https://explorer.solana.com/tx/4UapNjmymwj3Z6hDfHjjuTuwUy8iju5Pyi6KGTxcnvq2KMjdTz4NLWzVuxB8uhoHTfp4nPEWv6Hu9oUqCog73jv8?cluster=devnet) |
+| …then the restaurant | [`5WkB3vvE…eriNC6U`](https://explorer.solana.com/tx/5WkB3vvEAEtAGXNQifwFwXsSCbBdVxuxj8aVK3MUi5GEpum4aVGfRe4i6XLu8JP2uhcqcMDP9GEnAWZHeeriNC6U?cluster=devnet) |
+| …and the airport transfer | [`4PTJJBkH…TmoJWLe`](https://explorer.solana.com/tx/4PTJJBkH3CKHXWMbPUbBwjruBjx16xwbyhJHNDSP1vfPgdGMWJTWTcQ2VYM9pPMn48SmwvrqccPfTkvHRTmoJWLe?cluster=devnet) |
 | A purchase from a wallet holding 0 SOL | [`554vitrP…L2E5cF`](https://explorer.solana.com/tx/554vitrPjFS8AYJQDMikbWxi98DUhGuTiRiDkmH3fgsGwjypC5cxmZDQEbC3NNeEmA38iHiEmiNfSTWkE5L2E5cF?cluster=devnet) |
 
 ## What's real, and what isn't yet
@@ -263,6 +279,7 @@ CI ([`ci.yml`](.github/workflows/ci.yml)) does three things:
 - [`scripts/verify.mjs`](scripts/verify.mjs): the claim checker.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the design and diagrams.
 - [`DESIGN.md`](DESIGN.md): the interface design.
+- [`docs/pitch/`](docs/pitch/): the two pitch slides, as images and a PDF.
 - [`docs/submission/`](docs/submission/): the video runbook.
 
 MIT licensed. See [LICENSE](LICENSE).

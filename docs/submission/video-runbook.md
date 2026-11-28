@@ -1,5 +1,7 @@
 # Video runbook: an agent pays a seller in Ho Chi Minh City, Vietnam
 
+**The submitted video:** https://youtu.be/aO0nFFisECw (2:16). It shows one devnet run recorded on 28 Nov 2026: a fresh agent wallet paid the hotel, the restaurant and the transfer (the transactions are in the README), and was refused by plot 17. This runbook is for recording a demo by hand.
+
 Target length **2:45**. The Dev3pack limit is under 3:00, and it is strict: a longer video loses prize eligibility. The video must show the real product, not slides. Everything is on Solana devnet.
 
 The first 20 seconds show the core: an agent pays a seller over x402, and the transaction is open in the explorer.
