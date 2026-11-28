@@ -8,6 +8,7 @@ import { generateBillboardImage } from "./src/server/billboardGenerator";
 import { CitySyncServer } from "./src/server/syncServer";
 import { STOAFRONT_PROGRAM_ID, readOnchainPlots } from "./src/server/chainPlots";
 import { buyerStatus, callService, listedServices, recentCalls } from "./src/server/serviceCalls";
+import { sendStarterUsdc } from "./src/server/faucet";
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3001;
@@ -159,6 +160,25 @@ export async function startServer(customPort?: number) {
     if (cityMatch && req.method === "GET") {
       const city = cityMatch[1];
       sendJsonResponse(res, 200, { city, storefronts: listedServices().filter((s) => s.city === city) });
+      return;
+    }
+
+    // Starter USDC devnet for a new wallet. Once per address, daily cap on the server.
+    if (urlPath === "/api/faucet" && req.method === "POST") {
+      void (async () => {
+        try {
+          const body = await readJsonBody(req);
+          const to = typeof body.address === "string" ? body.address.trim() : "";
+          if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(to)) {
+            sendJsonResponse(res, 400, { error: "address must be a Solana address" });
+            return;
+          }
+          const sent = await sendStarterUsdc(to);
+          sendJsonResponse(res, 200, { ...sent, explorer: `https://explorer.solana.com/tx/${sent.signature}?cluster=devnet` });
+        } catch (e) {
+          sendJsonResponse(res, 429, { error: (e as Error).message });
+        }
+      })();
       return;
     }
 

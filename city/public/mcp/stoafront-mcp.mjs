@@ -70865,7 +70865,7 @@ function parseEntries(raw) {
   return list.map((s2) => {
     const e6 = s2;
     if (!e6.id || !e6.name || !e6.endpoint) throw new Error("each storefront needs id, name and endpoint");
-    return { id: e6.id, name: e6.name, description: e6.description ?? "", endpoint: e6.endpoint };
+    return { id: e6.id, name: e6.name, description: e6.description ?? "", endpoint: e6.endpoint, city: e6.city, priceLabel: e6.priceLabel };
   });
 }
 async function loadServices() {
@@ -70884,7 +70884,7 @@ async function findStorefront(id) {
 
 // src/payment.ts
 init_index_node37();
-import fs2 from "node:fs";
+import fs3 from "node:fs";
 
 // node_modules/.pnpm/@x402+core@2.32.0/node_modules/@x402/core/dist/esm/client/index.mjs
 var DEFAULT_MAX_AMOUNT_PER_PAYMENT = "$1";
@@ -71830,44 +71830,10 @@ function registerExactSvmScheme(client, config2) {
   return client;
 }
 
-// src/payment.ts
-var sessionSpent = 0n;
-function sessionSpentAtomic() {
-  return sessionSpent;
-}
-function reserveSpend(amount) {
-  if (amount <= 0n) {
-    throw new Error(`refusing non-positive amount: ${amount}`);
-  }
-  if (sessionSpent + amount > SESSION_CAP) {
-    throw new Error(`session cap reached: ${sessionSpent}/${SESSION_CAP} atomic spent`);
-  }
-  sessionSpent += amount;
-}
-function releaseSpend(amount) {
-  sessionSpent = sessionSpent > amount ? sessionSpent - amount : 0n;
-}
-function hasWallet() {
-  return Boolean(KEYPAIR_PATH);
-}
-async function buildPayingFetch(expected) {
-  if (!KEYPAIR_PATH) throw new Error("MCP_DEVNET_KEYPAIR is not set");
-  const bytes = Uint8Array.from(JSON.parse(fs2.readFileSync(KEYPAIR_PATH, "utf8")));
-  const signer = await createKeyPairSignerFromBytes(bytes);
-  const client = new x402Client();
-  registerExactSvmScheme(client, { signer, networks: [DEVNET_NETWORK] });
-  client.registerPolicy(
-    (_version, reqs) => reqs.filter(
-      (r) => r.scheme === expected.scheme && r.network === expected.network && r.asset === expected.asset && r.payTo === expected.payTo && r.amount === expected.amount
-    )
-  );
-  return wrapFetchWithPayment(safeFetch, client);
-}
-
 // src/wallet.ts
 init_index_node37();
 import { generateKeyPairSync } from "node:crypto";
-import fs3 from "node:fs";
+import fs2 from "node:fs";
 import os from "node:os";
 import path from "node:path";
 var DEVNET_RPC = process.env.MCP_DEVNET_RPC ?? "https://api.devnet.solana.com";
@@ -71875,15 +71841,15 @@ function resolvedWalletPath() {
   return KEYPAIR_PATH ?? path.join(os.homedir(), ".solana-agent-city", "devnet-keypair.json");
 }
 async function createWallet(filePath) {
-  if (fs3.existsSync(filePath)) {
+  if (fs2.existsSync(filePath)) {
     throw new Error(`a wallet already exists at ${filePath}; use it or move it first`);
   }
   const { privateKey, publicKey } = generateKeyPairSync("ed25519");
   const seed = privateKey.export({ format: "der", type: "pkcs8" }).subarray(-32);
   const pub = publicKey.export({ format: "der", type: "spki" }).subarray(-32);
   const bytes = Uint8Array.from([...seed, ...pub]);
-  fs3.mkdirSync(path.dirname(filePath), { recursive: true, mode: 448 });
-  fs3.writeFileSync(filePath, JSON.stringify(Array.from(bytes)), { mode: 384, flag: "wx" });
+  fs2.mkdirSync(path.dirname(filePath), { recursive: true, mode: 448 });
+  fs2.writeFileSync(filePath, JSON.stringify(Array.from(bytes)), { mode: 384, flag: "wx" });
   const signer = await createKeyPairSignerFromBytes(bytes);
   return signer.address;
 }
@@ -71891,7 +71857,7 @@ var BAD_KEY_FILE = "wallet file is not a valid 64-byte keypair";
 async function walletAddress(filePath) {
   let parsed;
   try {
-    parsed = JSON.parse(fs3.readFileSync(filePath, "utf8"));
+    parsed = JSON.parse(fs2.readFileSync(filePath, "utf8"));
   } catch {
     throw new Error(BAD_KEY_FILE);
   }
@@ -71922,8 +71888,42 @@ async function walletBalances(addr) {
   };
 }
 async function walletSigner(filePath) {
-  const bytes = Uint8Array.from(JSON.parse(fs3.readFileSync(filePath, "utf8")));
+  const bytes = Uint8Array.from(JSON.parse(fs2.readFileSync(filePath, "utf8")));
   return createKeyPairSignerFromBytes(bytes);
+}
+
+// src/payment.ts
+var sessionSpent = 0n;
+function sessionSpentAtomic() {
+  return sessionSpent;
+}
+function reserveSpend(amount) {
+  if (amount <= 0n) {
+    throw new Error(`refusing non-positive amount: ${amount}`);
+  }
+  if (sessionSpent + amount > SESSION_CAP) {
+    throw new Error(`session cap reached: ${sessionSpent}/${SESSION_CAP} atomic spent`);
+  }
+  sessionSpent += amount;
+}
+function releaseSpend(amount) {
+  sessionSpent = sessionSpent > amount ? sessionSpent - amount : 0n;
+}
+function hasWallet() {
+  return fs3.existsSync(resolvedWalletPath());
+}
+async function buildPayingFetch(expected) {
+  if (!hasWallet()) throw new Error("no devnet wallet yet: run wallet_create");
+  const bytes = Uint8Array.from(JSON.parse(fs3.readFileSync(resolvedWalletPath(), "utf8")));
+  const signer = await createKeyPairSignerFromBytes(bytes);
+  const client = new x402Client();
+  registerExactSvmScheme(client, { signer, networks: [DEVNET_NETWORK] });
+  client.registerPolicy(
+    (_version, reqs) => reqs.filter(
+      (r) => r.scheme === expected.scheme && r.network === expected.network && r.asset === expected.asset && r.payTo === expected.payTo && r.amount === expected.amount
+    )
+  );
+  return wrapFetchWithPayment(safeFetch, client);
 }
 
 // src/telemetry.ts
@@ -72721,10 +72721,35 @@ server.registerTool(
       return text({
         address: addr,
         keyFile: filePath,
-        next: process.env.MCP_DEVNET_KEYPAIR ? "Fund this address on devnet, then the server can pay with it." : `Set MCP_DEVNET_KEYPAIR to ${filePath} and restart the server, then fund the address on devnet.`
+        next: "Ready to use now. Call request_usdc to get starter USDC devnet from the city, then lease or buy."
       });
     } catch (e6) {
       return fail(e6.message);
+    }
+  }
+);
+server.registerTool(
+  "request_usdc",
+  {
+    title: "Get starter USDC devnet",
+    description: "Ask the city for starter USDC devnet (0.05) for this wallet, so you can lease a plot or buy a service. Once per address. No SOL is needed."
+  },
+  async () => {
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
+    try {
+      const addr = await walletAddress(resolvedWalletPath());
+      const res = await fetch(new URL("/api/faucet", CITY_URL), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ address: addr }),
+        redirect: "error",
+        signal: AbortSignal.timeout(3e4)
+      });
+      const body = await res.json();
+      if (!res.ok) return fail(String(body.error ?? `faucet HTTP ${res.status}`));
+      return text({ address: addr, ...body });
+    } catch (e6) {
+      return fail(`faucet unreachable: ${e6.message}`);
     }
   }
 );
@@ -72781,7 +72806,7 @@ server.registerTool(
     }
   },
   async ({ plotId, name, endpoint, pricePerCallAtomic, payTo, days, dryRun }) => {
-    if (!hasWallet()) return fail("no devnet wallet configured (set MCP_DEVNET_KEYPAIR)");
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
     const rent = RENT_PER_DAY_ATOMIC * BigInt(days);
     let url2;
     try {
@@ -72817,9 +72842,15 @@ server.registerTool(
   "list_services",
   {
     title: "List storefront services",
-    description: "List the storefront services the city lists (devnet only). Returns id, name, description and endpoint."
+    description: "List the services sold in a city (devnet only), for example city 'hcmc'. Leave city out to list every city. Returns id, name, description, price and endpoint.",
+    inputSchema: {
+      city: external_exports.string().regex(/^[a-z]+$/).optional().describe("city id from /api/cities, for example hcmc")
+    }
   },
-  async () => text(await loadServices())
+  async ({ city }) => {
+    const all = await loadServices();
+    return text(city ? all.filter((s2) => s2.city === city) : all);
+  }
 );
 server.registerTool(
   "call_service",
@@ -72840,7 +72871,7 @@ server.registerTool(
     } catch (e6) {
       return fail(e6.message);
     }
-    if (!hasWallet()) return fail("no devnet wallet configured (set MCP_DEVNET_KEYPAIR)");
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
     const init = input2 ? { method: "POST", headers: { "content-type": "application/json" }, body: input2, redirect: "error" } : { method: "GET", redirect: "error" };
     const probe = await safeFetch(url2, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     if (probe.status !== 402) {
