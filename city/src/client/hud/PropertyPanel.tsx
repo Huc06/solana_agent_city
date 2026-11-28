@@ -96,6 +96,9 @@ export function PropertyPanel({
   const [generatingBillboard, setGeneratingBillboard] = useState(false);
   const [billboardError, setBillboardError] = useState<string | null>(null);
   const [invokedId, setInvokedId] = useState<string | null>(null);
+  // Lease state read from the program: undefined while loading, then true or false.
+  const [chainLeased, setChainLeased] = useState<boolean | undefined>(undefined);
+  useEffect(() => setChainLeased(undefined), [property.plotId]);
   const [plotRefreshKey, setPlotRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -276,15 +279,21 @@ export function PropertyPanel({
       ) : (
         <div className="property-panel-body">
           <div className="property-vacant-banner">
-            <span className="property-status-badge is-vacant">For Lease</span>
+            {chainLeased === true ? (
+              <span className="property-status-badge is-leased">Leased on devnet</span>
+            ) : (
+              <span className="property-status-badge is-vacant">For Lease</span>
+            )}
           </div>
-          <PlotOnchain plotId={property.plotId} refreshKey={plotRefreshKey} />
-          <LeaseWithWallet
-            plotId={property.plotId}
-            onConfirmed={async () => {
-              setPlotRefreshKey((key) => key + 1);
-            }}
-          />
+          <PlotOnchain plotId={property.plotId} refreshKey={plotRefreshKey} onStatus={setChainLeased} />
+          {chainLeased === false && (
+            <LeaseWithWallet
+              plotId={property.plotId}
+              onConfirmed={async () => {
+                setPlotRefreshKey((key) => key + 1);
+              }}
+            />
+          )}
         </div>
       )}
     </aside>

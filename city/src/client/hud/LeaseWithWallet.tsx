@@ -54,6 +54,24 @@ export function LeaseWithWallet({ plotId, onConfirmed }: LeaseWithWalletProps) {
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [signature, setSignature] = useState<string | null>(null);
+  const [faucetNote, setFaucetNote] = useState<string | null>(null);
+
+  // Starter USDC devnet from the city's faucet, for a browser wallet with no USDC yet.
+  const getStarterUsdc = async () => {
+    if (!connectedWallet) return;
+    setFaucetNote("Requesting starter USDC…");
+    try {
+      const res = await fetch("/api/faucet", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ address: connectedWallet.address }),
+      });
+      const body = (await res.json()) as { error?: string; amountAtomic?: string };
+      setFaucetNote(res.ok ? "0.05 USDC devnet sent to your wallet. It can take a few seconds to show." : (body.error ?? "Faucet failed."));
+    } catch {
+      setFaucetNote("Faucet unreachable.");
+    }
+  };
 
   useEffect(() => {
     if (!payTo && connectedWallet) setPayTo(connectedWallet.address);
@@ -201,7 +219,14 @@ export function LeaseWithWallet({ plotId, onConfirmed }: LeaseWithWalletProps) {
               <dt>Pay to</dt><dd><code>{payTo || "Connect wallet"}</code></dd>
             </dl>
           </div>
-          <p className="service-call-desc">Your wallet signs one devnet transaction. It may include plot initialization and lease.</p>
+          <p className="service-call-desc">Your wallet signs one devnet transaction. The city's fee sponsor pays the network fee, so you need USDC devnet but no SOL.</p>
+          <p className="service-call-desc">
+            No USDC devnet yet?{" "}
+            <button type="button" className="wallet-btn" onClick={() => void getStarterUsdc()}>
+              Get 0.05 starter USDC
+            </button>
+          </p>
+          {faucetNote && <p className="service-call-desc" role="status">{faucetNote}</p>}
           <button type="button" className="property-submit-btn" disabled={submitting} onClick={() => void signLease()}>
             {submitting ? "Signing…" : "Sign lease"}
           </button>
