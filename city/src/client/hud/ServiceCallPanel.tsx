@@ -5,6 +5,7 @@ interface ListedService {
   name: string;
   description: string;
   endpoint: string;
+  priceLabel?: string;
 }
 
 interface CallRecord {
@@ -19,6 +20,17 @@ interface CallRecord {
 
 // Lists the services the city serves, pays one with the server's buyer wallet, and shows each
 // payment with its devnet explorer link. Everything shown comes from the server's response.
+// Shows the seller's confirmation code or quote in one line, if the answer has one.
+function summarize(body?: string): string {
+  try {
+    const j = JSON.parse(body ?? "{}") as Record<string, unknown>;
+    const ref = j.confirmation ?? j.booking;
+    return ref ? `${String(j.seller ?? "")}: ${String(ref)}` : "";
+  } catch {
+    return "";
+  }
+}
+
 export function ServiceCallPanel() {
   const [services, setServices] = useState<ListedService[]>([]);
   const [calls, setCalls] = useState<CallRecord[]>([]);
@@ -55,7 +67,7 @@ export function ServiceCallPanel() {
       if (!res.ok || data.error) {
         setMessage(data.error ?? "Call failed");
       } else if (data.signature) {
-        setMessage(`Paid. Status ${data.status}.`);
+        setMessage(`Paid. Status ${data.status}. ${summarize((data as { body?: string }).body)}`);
       } else {
         setMessage(`No payment settled. Status ${data.status}.`);
       }
@@ -82,7 +94,7 @@ export function ServiceCallPanel() {
             disabled={busy !== null}
             onClick={() => void call(svc.id)}
           >
-            {busy === svc.id ? "Paying…" : "Call (0.01 USDC)"}
+            {busy === svc.id ? "Paying…" : `Call (${svc.priceLabel ?? "paid"})`}
           </button>
         </div>
       ))}

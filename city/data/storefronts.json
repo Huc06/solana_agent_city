@@ -5,7 +5,39 @@
       "name": "Demo tx check",
       "description": "Demo storefront on devnet. One paid call, 0.01 USDC.",
       "endpoint": "https://storefront-production-3fa8abbb.up.railway.app/tx-check",
-      "city": "hcmc"
+      "city": "hcmc",
+      "priceLabel": "0.01 USDC",
+      "plotId": 14
+    },
+    {
+      "id": "hcmc-hotel",
+      "city": "hcmc",
+      "name": "Saigon Riverside Hotel",
+      "description": "Book one night, standard room. Returns a confirmation code. Demo inventory.",
+      "endpoint": "https://sellers-production-d2e05a5b.up.railway.app/hotel/book?room=standard",
+      "priceLabel": "0.02 USDC",
+      "plotId": 18,
+      "payTo": "2ZYqHMX8FRGaBwu9LSFzzhnr1nAXcSDtuPb7EtyhkL7h"
+    },
+    {
+      "id": "hcmc-restaurant",
+      "city": "hcmc",
+      "name": "Bep Nha Saigon",
+      "description": "Reserve a table for two at 19:00. Returns a confirmation code. Demo inventory.",
+      "endpoint": "https://sellers-production-d2e05a5b.up.railway.app/restaurant/reserve?time=19:00&party=2",
+      "priceLabel": "0.01 USDC",
+      "plotId": 19,
+      "payTo": "HSJ8hNWwmgTymWVPvLSwqkyTJECimQn5ESgyvkMZ2dSt"
+    },
+    {
+      "id": "hcmc-transfer",
+      "city": "hcmc",
+      "name": "Tan Son Nhat Transfer",
+      "description": "Airport to District 1: fare quote and a booking code. Demo.",
+      "endpoint": "https://sellers-production-d2e05a5b.up.railway.app/transfer/quote",
+      "priceLabel": "0.01 USDC",
+      "plotId": 20,
+      "payTo": "DRrxUAcmTg1Co9yiKVgxsw2k8J8srPQDtT7eJju7Bx1f"
     }
   ]
 }
