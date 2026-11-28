@@ -19,3 +19,30 @@ Environment:
 - `MCP_REGISTRY_PATH`: optional override for the registry file.
 
 Run: `pnpm install && pnpm build && node dist/index.js` (stdio transport).
+
+## Fund a devnet wallet (Solana CLI)
+
+Use a separate devnet wallet for the agent. Do not reuse a wallet that holds mainnet funds.
+
+1. **Create the keypair.** Pick a new file path so you do not overwrite an existing wallet:
+   ```bash
+   solana-keygen new --outfile ~/.config/solana/stoafront-devnet.json
+   ```
+   The command prints the public address. The file is the private key: keep it on this machine and never paste it into a chat or a log.
+
+2. **Point the MCP server at it.** Set the variable in your MCP config, then restart the server:
+   ```bash
+   export MCP_DEVNET_KEYPAIR="$HOME/.config/solana/stoafront-devnet.json"
+   ```
+
+3. **Get devnet SOL.** Use the address from step 1. Pass `--url devnet` so your CLI default stays unchanged:
+   ```bash
+   solana airdrop 2 <ADDRESS> --url devnet
+   ```
+   Devnet airdrops are rate limited. If one fails, wait a few minutes and try again, or use a web faucet.
+
+4. **Get devnet USDC.** `solana airdrop` gives SOL only. Get devnet USDC from a USDC devnet faucet, sent to the same address.
+
+5. **Check the balance.** Ask the agent to call `wallet_status`. It shows SOL and USDC on devnet.
+
+If `wallet_status` reports "no readable devnet wallet", check that `MCP_DEVNET_KEYPAIR` points to the file from step 1.

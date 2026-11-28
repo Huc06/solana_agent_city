@@ -1876,3 +1876,13 @@ body,
 .service-call-feed { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
 .service-call-feed li { display: flex; gap: 8px; align-items: center; font-size: 12px; }
 .service-call-feed a { color: var(--accent-solana); }
+/* Intro: wallet connect slot sits beside the guest button, same height. */
+.intro-wallet-slot {
+  display: inline-flex;
+  align-items: center;
+}
+.intro-wallet-slot .wallet-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  font-size: 0.95rem;
+}
