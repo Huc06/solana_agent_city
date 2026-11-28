@@ -1,0 +1,10 @@
+{
+  "storefronts": [
+    {
+      "id": "tx-doctor",
+      "name": "Tx Doctor",
+      "description": "Explains a failed devnet transaction from its logs.",
+      "endpoint": "https://example.invalid/tx-doctor"
+    }
+  ]
+}
