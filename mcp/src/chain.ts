@@ -180,16 +180,26 @@ async function sendAndConfirm(ixs: Instruction[], user: TransactionSigner): Prom
       lastValidBlockHeight: BigInt(Number.MAX_SAFE_INTEGER),
     });
     const userSigned = await partiallySignTransactionMessageWithSigners(msg);
-    let signature: string;
+    // The signature is known before sending, so an unclear Kora error can be checked on chain.
+    const localSig = getSignatureFromTransaction(userSigned);
     try {
-      ({ signature } = await kora.signAndSendTransaction({
+      const { signature } = await kora.signAndSendTransaction({
         signer_key: koraFeePayer.address,
         transaction: getBase64EncodedWireTransaction(userSigned),
-      }));
+      });
+      return waitConfirmed(signature);
     } catch (e) {
-      throw new NotSentError((e as Error).message);
+      // Not sent only when the chain has no trace of the transaction after a short wait.
+      // Otherwise keep the spend reserved: the transaction may have landed.
+      for (let i = 0; i < 8; i++) {
+        const { value } = await rpc.getSignatureStatuses([localSig as never]).send();
+        if (value[0]) return waitConfirmed(localSig);
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      const rejected = /validation|not allowed|invalid|insufficient|simulation/i.test((e as Error).message);
+      if (rejected) throw new NotSentError((e as Error).message);
+      throw new Error(`Kora send unclear, spend kept reserved: ${(e as Error).message}`);
     }
-    return waitConfirmed(signature);
   }
 
   const { value: blockhash } = await rpc.getLatestBlockhash().send();
