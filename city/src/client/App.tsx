@@ -7,7 +7,7 @@ import { HowItWorks } from "./hud/HowItWorks";
 import { PropertyPanel } from "./hud/PropertyPanel";
 import { WalletButton } from "./wallet/WalletButton";
 import { WalletProvider } from "./wallet/WalletContext";
-import { ServiceCallPanel } from "./hud/ServiceCallPanel";
+import { type ChainPayment, ServiceCallPanel } from "./hud/ServiceCallPanel";
 import { YourEarnings } from "./hud/YourEarnings";
 import { WorldMapModal } from "./hud/WorldMapModal";
 import { useCitySocket } from "./net/useCitySocket";
@@ -239,6 +239,50 @@ function CityApp() {
     focusOnProperty(next);
   }, [properties, selectedPropertyId, focusOnProperty]);
 
+  // Show a seller's building: fly the camera there and open its plot panel.
+  const locatePlot = useCallback(
+    (plotId: number) => {
+      const prop = properties.find((p) => p.plotId === plotId);
+      if (prop) focusOnProperty(prop);
+    },
+    [properties, focusOnProperty],
+  );
+
+  // A purchase the chain just recorded: light up the seller's building and say so, with the tx link.
+  const [purchaseToast, setPurchaseToast] = useState<ChainPayment | null>(null);
+  const propertiesRef = useRef(properties);
+  propertiesRef.current = properties;
+  const onNewPurchase = useCallback(
+    (payment: ChainPayment) => {
+      const prop = propertiesRef.current.find((p) => p.plotId === payment.plotId);
+      if (prop) {
+        buildingImpactsRef.current.set(prop.id, {
+          impact: {
+            id: `purchase-${payment.signature}`,
+            propertyId: prop.id,
+            districtId: prop.districtId,
+            buildingIndex: prop.buildingIndex,
+            effect: "glitch",
+            agentId: "one",
+            agentName: "x402 buyer",
+            accentColor: "#14f195",
+            summary: `${(Number(payment.amountAtomic) / 1e6).toFixed(2)} USDC to ${payment.seller}`,
+            triggeredAt: Date.now(),
+            durationMs: 4500,
+          },
+          localStartedAt: performance.now(),
+        });
+      }
+      setPurchaseToast(payment);
+    },
+    [buildingImpactsRef],
+  );
+  useEffect(() => {
+    if (!purchaseToast) return;
+    const timer = window.setTimeout(() => setPurchaseToast(null), 9000);
+    return () => window.clearTimeout(timer);
+  }, [purchaseToast]);
+
   const leasedCount = properties.filter((p) => Boolean(p.tenant)).length;
   const vacantCount = properties.length - leasedCount;
 
@@ -266,7 +310,24 @@ function CityApp() {
         onUpdateAudioListener={updateSpatialListener}
       />
 
-      {!introOpen && <ServiceCallPanel dockOpen={!dockCollapsed} />}
+      {!introOpen && (
+        <ServiceCallPanel dockOpen={!dockCollapsed} onLocate={locatePlot} onNewPurchase={onNewPurchase} />
+      )}
+
+      {!introOpen && purchaseToast && (
+        <div className="purchase-toast" role="status" aria-live="polite">
+          <span className="purchase-toast-dot" aria-hidden="true" />
+          <span className="purchase-toast-text">
+            <strong>{(Number(purchaseToast.amountAtomic) / 1e6).toFixed(2)} USDC</strong> to {purchaseToast.seller}, settled on Solana devnet
+          </span>
+          <button type="button" className="purchase-toast-btn" onClick={() => locatePlot(purchaseToast.plotId)}>
+            Show in city
+          </button>
+          <a className="purchase-toast-btn" href={purchaseToast.explorer} target="_blank" rel="noreferrer">
+            View tx
+          </a>
+        </div>
+      )}
       {!introOpen && <YourEarnings />}
 
       {introOpen && (
@@ -314,7 +375,8 @@ function CityApp() {
         </div>
       </header>
 
-      <HowItWorks dockOpen={!dockCollapsed} />
+      {/* The plot panel opens in the same corner, so the card steps aside while it is open. */}
+      {!selectedProperty && <HowItWorks dockOpen={!dockCollapsed} />}
 
       {dockCollapsed && (
         <p className="hud-hint" aria-hidden="true">

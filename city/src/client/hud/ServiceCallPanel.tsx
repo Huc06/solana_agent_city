@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface ListedService {
   id: string;
@@ -11,7 +11,7 @@ interface ListedService {
   source?: "plot";
 }
 
-interface ChainPayment {
+export interface ChainPayment {
   signature: string;
   plotId: number;
   seller: string;
@@ -45,7 +45,17 @@ function summarize(body?: string): string {
 
 // Sellers in the city and the x402 purchases the chain recorded for them. The panel collapses to
 // its header, and it collapses on its own while the city controls are open so the two never overlap.
-export function ServiceCallPanel({ dockOpen = false }: { dockOpen?: boolean }) {
+export function ServiceCallPanel({
+  dockOpen = false,
+  onLocate,
+  onNewPurchase,
+}: {
+  dockOpen?: boolean;
+  onLocate?: (plotId: number) => void;
+  onNewPurchase?: (payment: ChainPayment) => void;
+}) {
+  // Signatures already shown, so only purchases that land while the page is open light up the city.
+  const seenRef = useRef<Set<string> | null>(null);
   const [open, setOpen] = useState(true);
   const [services, setServices] = useState<ListedService[]>([]);
   const [payments, setPayments] = useState<ChainPayment[]>([]);
@@ -67,12 +77,23 @@ export function ServiceCallPanel({ dockOpen = false }: { dockOpen?: boolean }) {
       // Sellers who leased a plot themselves are listed for agents, which pay from their own wallets.
       setServices(((s as { storefronts: ListedService[] }).storefronts ?? []).filter((x) => x.source !== "plot"));
       const pay = c as { payments?: ChainPayment[]; distinctPayers?: number };
-      setPayments(pay.payments ?? []);
+      const list = pay.payments ?? [];
+      if (seenRef.current === null) {
+        seenRef.current = new Set(list.map((x) => x.signature));
+      } else {
+        for (const x of list) {
+          if (!seenRef.current.has(x.signature)) {
+            seenRef.current.add(x.signature);
+            onNewPurchase?.(x);
+          }
+        }
+      }
+      setPayments(list);
       setDistinctPayers(pay.distinctPayers ?? 0);
     } catch {
       setMessage("City server unreachable");
     }
-  }, []);
+  }, [onNewPurchase]);
 
   useEffect(() => {
     void refresh();
@@ -136,7 +157,16 @@ export function ServiceCallPanel({ dockOpen = false }: { dockOpen?: boolean }) {
             {services.map((svc) => (
               <li key={svc.id} className="seller-row">
                 <div className="seller-info">
-                  <div className="seller-name">{svc.name}</div>
+                  {svc.plotId != null && onLocate ? (
+                    <button type="button" className="seller-name seller-locate" onClick={() => onLocate(svc.plotId!)} title="Show this storefront in the city">
+                      {svc.name}
+                      <svg viewBox="0 0 16 16" aria-hidden="true" className="chip-icon">
+                        <path d="M8 1.8a4.4 4.4 0 0 0-4.4 4.4c0 3.3 4.4 8 4.4 8s4.4-4.7 4.4-8A4.4 4.4 0 0 0 8 1.8zm0 6a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  ) : (
+                    <div className="seller-name">{svc.name}</div>
+                  )}
                   <div className="seller-chips">
                     {svc.plotId != null && <span className="chip">Plot {svc.plotId}</span>}
                     {svc.verified === true ? (
