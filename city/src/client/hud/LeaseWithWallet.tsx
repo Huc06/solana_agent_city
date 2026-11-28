@@ -137,7 +137,7 @@ export function LeaseWithWallet({ plotId, onConfirmed }: LeaseWithWalletProps) {
       await submission.confirmed;
       await readPlot(plotId);
       await onConfirmed();
-      setMessage("Lease finalized on devnet.");
+      setMessage(submission.sponsored ? "Lease finalized on devnet. Network fee paid by Kora." : "Lease finalized on devnet.");
     } catch (error) {
       if (error instanceof WalletRejectedError) {
         setMessage("Signature cancelled. Nothing was sent.");
