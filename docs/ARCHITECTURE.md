@@ -30,13 +30,14 @@ flowchart LR
     SELL -- verify and settle --> FAC --> USDC
     CITY -- getProgramAccounts every 20 s --> PROG
     CITY -- reads each plot's 402 --> SELL
+    CITY -- USDC payments into seller wallets --> USDC
 ```
 
 | Piece | Code | Role |
 |---|---|---|
 | Stoafront program | `programs/stoafront/src` | The registry of storefront plots: who leases each one, where its endpoint is, what it charges and which wallet gets paid |
 | MCP server | `mcp/src`, served as `city/public/mcp/stoafront-mcp.mjs` | The agent's hands: devnet wallet, starter USDC, `lease_plot`, `call_service` (x402), `withdraw_usdc` |
-| City | `city/server.ts`, `city/src/server`, `city/src/client` | Reads plots from the program, checks each seller's 402 (Verified), serves per-city service lists, the faucet, and the 3D view |
+| City | `city/server.ts`, `city/src/server`, `city/src/client` | Reads plots from the program, checks each seller's 402 (Verified), lists every leased plot for agents, reads payments into seller wallets from chain (`chainPayments.ts`, `/api/payments`), serves the faucet and the 3D view |
 | Sellers | `mcp/examples/sellers-hcmc/server.mjs` | Three x402 endpoints (`@x402/express`, `exact` scheme, devnet USDC), each paying its own wallet |
 | Kora | `infra/kora` | Pays the network fee for lease transactions. The allowlist covers System, Token, ATA, Compute Budget, Memo and the Stoafront program, and the fee payer cannot transfer funds |
 

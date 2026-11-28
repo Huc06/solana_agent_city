@@ -8,7 +8,8 @@ import { CitySyncServer } from "./src/server/syncServer";
 import { STOAFRONT_PROGRAM_ID, readOnchainPlots } from "./src/server/chainPlots";
 import { getCachedVerification, refreshVerifications } from "./src/server/plotVerifier";
 import { buyerStatus, callService, listedServices, recentCalls } from "./src/server/serviceCalls";
-import { FaucetError, sendStarterUsdc } from "./src/server/faucet";
+import { FaucetError, faucetAddress, sendStarterUsdc } from "./src/server/faucet";
+import { recentPayments, refreshPayments } from "./src/server/chainPayments";
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3001;
@@ -131,7 +132,7 @@ async function servicesWithVerification() {
       return false;
     }
   };
-  return Promise.all(
+  const listed = await Promise.all(
     services.map(async (s) => {
       const plot = plots.find((p) => p.plotId === (s as { plotId?: number }).plotId);
       if (!plot || !plot.tenant || plot.paidUntil <= now) return { ...s, verified: false, verificationReason: "not on a leased plot" };
@@ -142,6 +143,31 @@ async function servicesWithVerification() {
         : { ...s, verified: false, verificationReason: v.reason };
     }),
   );
+
+  // Any builder's agent can open a storefront with lease_plot. A plot leased on chain with an
+  // endpoint is listed for agents too, with the same check. Unverified ones stay in the list with
+  // the reason, so an agent can see why it will not pay. The 20 plots are the Ho Chi Minh City map.
+  const listedPlotIds = new Set(services.map((s) => (s as { plotId?: number }).plotId));
+  const fromPlots = plots
+    .filter((p) => p.tenant && p.paidUntil > now && p.endpoint && !listedPlotIds.has(p.plotId))
+    .map((p) => {
+      const v = getCachedVerification(p);
+      const name = (p.name || `Plot ${p.plotId}`).replace(/[\u0000-\u001f]/g, "").slice(0, 32);
+      const base = {
+        id: `plot-${p.plotId}`,
+        city: "hcmc",
+        name,
+        description: `Storefront leased on chain on plot ${p.plotId}. Listed from the Stoafront program.`,
+        endpoint: p.endpoint,
+        priceLabel: `${Number(BigInt(p.pricePerCall)) / 1e6} USDC`,
+        plotId: p.plotId,
+        source: "plot" as const,
+      };
+      return v.verified
+        ? { ...base, verified: true, verificationReason: v.reason, expectedPayTo: p.payTo, expectedAmount: p.pricePerCall }
+        : { ...base, verified: false, verificationReason: v.reason };
+    });
+  return [...listed, ...fromPlots];
 }
 
 export async function startServer(customPort?: number) {
@@ -177,6 +203,11 @@ export async function startServer(customPort?: number) {
         const now = Date.now() / 1000;
         // Endpoint checks run here, in the background, never on a request.
         void refreshVerifications(plots.filter((p) => p.tenant && p.paidUntil > now));
+        // Payments into each seller's wallet, read from chain (MCP payments never pass through here).
+        void (async () => {
+          const faucet = await faucetAddress().catch(() => null);
+          await refreshPayments(plots, faucet ? [faucet] : []);
+        })();
       })
       .catch((e) => console.error("[chain sync]", (e as Error).message));
   void syncChain();
@@ -254,6 +285,18 @@ export async function startServer(customPort?: number) {
       return;
     }
 
+    // Payments to sellers as the chain records them, newest first, each with its signature.
+    if (urlPath === "/api/payments" && req.method === "GET") {
+      void (async () => {
+        const own = [
+          (await buyerStatus().catch(() => ({ address: null }))).address,
+          await faucetAddress().catch(() => null),
+        ].filter((a): a is string => Boolean(a));
+        sendJsonResponse(res, 200, { network: "devnet", source: "chain", ...recentPayments(own) });
+      })();
+      return;
+    }
+
     if (urlPath === "/api/services/calls" && req.method === "GET") {
       sendJsonResponse(res, 200, { calls: recentCalls() });
       return;
@@ -299,8 +342,8 @@ export async function startServer(customPort?: number) {
       return;
     }
 
-    // Free, read-only city summary. Lease state comes from the local sync server, not the chain,
-    // until the Anchor program is deployed. Say so wherever this is shown.
+    // Free, read-only city summary. `chain.plots` is read from the Stoafront program on devnet;
+    // the 3D scene state (citizens, weather) comes from the local sync server.
     if (urlPath === "/api/telemetry" && req.method === "GET") {
       const props = syncServer.getPropertySnapshots();
       void (async () => {

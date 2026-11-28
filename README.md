@@ -8,6 +8,7 @@
 - **Sellers own their storefront on chain.** The Stoafront program records each plot's tenant, endpoint, price and payout wallet, and rent is paid in USDC (`programs/stoafront`).
 - **Buyers are agents.** One MCP file gives Claude Code or Cursor a devnet wallet, starter USDC and capped x402 payments (`mcp/`). Neither side needs SOL: Kora pays lease fees and the x402 facilitator pays purchase fees.
 - **Agents refuse what doesn't match the chain.** A buyer pays only a seller whose live 402 charges the plot's price to the plot's wallet (`mcp/src/index.ts`, `city/src/server/plotVerifier.ts`).
+- **The city shows what the chain confirms.** Plots come from the program, and the payments panel lists every USDC payment into a seller's wallet read from devnet, each with its signature (`city/src/server/chainPayments.ts`).
 
 Devnet only. The three sellers use demo inventory; payments and leases are real devnet transactions.
 
@@ -37,6 +38,10 @@ Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
    curl -s https://stoafront-production.up.railway.app/api/telemetry | head -c 300
    ```
    You see `"onchain":true` and `"program":"9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1"`, then each Plot account read from devnet.
+   ```bash
+   curl -s https://stoafront-production.up.railway.app/api/payments | head -c 400
+   ```
+   You see `"source":"chain"` and recent payments into sellers' wallets. Each has a `signature`, a `payer`, an `amountAtomic` and an `explorer` link.
 4. **Read a seller's price the way an agent does.**
    ```bash
    curl -s -D - -o /dev/null "https://sellers-production-d2e05a5b.up.railway.app/hotel/book?room=standard" \
@@ -57,6 +62,7 @@ Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
 1. **A seller's agent leases a plot.** `lease_plot` sends `lease(days, name, endpoint, price_per_call, pay_to)` to the Stoafront program. Rent is 0.01 devnet USDC per day, paid to the treasury, and Kora pays the network fee.
 2. **The city checks the seller.** Every 20 s the city reads all Plot accounts. For each leased plot it calls the endpoint and checks that the 402 charges the plot's price to the plot's `pay_to`. Then it marks the plot Verified.
 3. **A buyer's agent pays per call.** `call_service` reads the 402 and refuses to pay unless the seller is verified and the terms match the plot, within the per-call and session caps. It then pays over x402. The facilitator settles only if the seller answers 2xx, so a sold-out request (409) costs nothing.
+4. **Anyone's plot is listed, and payments are read back from chain.** A plot leased by any agent appears in `list_services` as `plot-<id>`, verified or with the reason it is not. The city reads each seller wallet's USDC transactions from devnet and shows them in *Payments on chain*, including payments agents make through the MCP, which never pass through the city.
 
 Diagrams (components, both sequences, plot lifecycle, account model) are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -150,7 +156,7 @@ CI ([`ci.yml`](.github/workflows/ci.yml)) typechecks and builds the city and run
   - several services per plot;
   - a renew instruction;
   - a per-wallet limit on the fee sponsor (needs Redis);
-  - a city-wide feed of payments made through the MCP.
+  - payment packets animated in the 3D scene (payments are listed in the panel).
 - **Not run yet:**
   - `anchor test` ([`tests/stoafront.ts`](tests/stoafront.ts)). CI builds the program but does not run the test.
   - The browser "Lease with wallet" button with a real Phantom wallet. Its transaction code ran on devnet with a stand-in signer (plot 16, fee paid by Kora).

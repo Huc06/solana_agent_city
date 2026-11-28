@@ -42,6 +42,12 @@ function signer() {
   return faucetSigner;
 }
 
+// The faucet wallet address, so other modules can tell starter USDC apart from sales.
+export async function faucetAddress(): Promise<string | null> {
+  if (!process.env.FAUCET_KEYPAIR) return null;
+  return (await signer()).address;
+}
+
 export class FaucetError extends Error {
   constructor(public readonly code: "not_configured" | "already_served" | "ip_limit" | "daily_limit" | "send_failed") {
     super(code);
