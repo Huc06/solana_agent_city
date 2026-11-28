@@ -6,6 +6,7 @@ import { type AudioZoneId, useAudio } from "./audio/useAudio";
 import { CityIntroOverlay, type IntroSpawnPreset } from "./hud/CityIntroOverlay";
 import { GlobalActivityFeed } from "./hud/GlobalActivityFeed";
 import { PropertyPanel } from "./hud/PropertyPanel";
+import { WalletButton } from "./wallet/WalletButton";
 import { WorldMapModal } from "./hud/WorldMapModal";
 import { useCitySocket } from "./net/useCitySocket";
 import { type CameraFocusTarget, CityScene } from "./scene/CityScene";
@@ -310,6 +311,8 @@ export function App() {
           </span>
           <span aria-hidden="true">/</span>
           <span>Drag to orbit, scroll to zoom</span>
+          <span aria-hidden="true">/</span>
+          <WalletButton />
         </div>
       </header>
 
