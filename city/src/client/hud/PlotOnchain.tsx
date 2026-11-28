@@ -50,7 +50,7 @@ export function PlotOnchain({
   useEffect(() => {
     if (plot !== undefined) onStatus?.(leased);
   }, [plot, leased, onStatus]);
-  const command = `lease_plot({ plotId: ${plotId}, name: "My service", endpoint: "https://your-endpoint", pricePerCallAtomic: "10000", days: 1, dryRun: false })`;
+  const command = `lease_plot({ plotId: ${plotId}, name: "My service", endpoint: "https://your-endpoint", pricePerCallAtomic: "10000", payTo: "<your own wallet>", days: 1, dryRun: false })`;
 
   return (
     <div className="property-section">

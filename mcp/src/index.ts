@@ -11,7 +11,7 @@ import { buildPayingFetch, hasWallet, reserveSpend, sessionSpentAtomic } from ".
 import { createWallet, resolvedWalletPath, walletAddress, walletBalances } from "./wallet.js";
 import { cityTelemetry } from "./telemetry.js";
 import { CITY_URL } from "./config.js";
-import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, koraSponsorshipEnabled, leasePlot, readPlots } from "./chain.js";
+import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, koraSponsorshipEnabled, leasePlot, readPlots, withdrawUsdc } from "./chain.js";
 import { address } from "@solana/kit";
 import { walletSigner, walletAddress as addrOf } from "./wallet.js";
 import { releaseSpend, reserveSpend as reserve } from "./payment.js";
@@ -158,7 +158,7 @@ server.registerTool(
       name: z.string().min(1).max(32),
       endpoint: z.string().url().max(200),
       pricePerCallAtomic: z.string().regex(/^\d+$/),
-      payTo: z.string().min(32).max(44).optional().describe("devnet address that receives calls; defaults to the wallet"),
+      payTo: z.string().min(32).max(44).optional().describe("address that receives each sale. Set it to the owner's own wallet so earnings go straight to them; defaults to this agent's wallet"),
       days: z.number().int().min(1).max(100).default(1),
       dryRun: z.boolean().default(true),
     },
@@ -195,6 +195,43 @@ server.registerTool(
       // A transaction the network refused was never sent, so its reservation is returned.
       if (e instanceof NotSentError) releaseSpend(rent);
       return fail(`lease failed: ${(e as Error).message}`);
+    }
+  },
+);
+
+server.registerTool(
+  "withdraw_usdc",
+  {
+    title: "Send earnings to the owner",
+    description:
+      "Move USDC devnet from this agent's wallet to the owner's wallet. dryRun (the default) shows the plan. The amount counts against the session cap. The destination must already hold USDC.",
+    inputSchema: {
+      to: z.string().min(32).max(44).describe("owner's devnet wallet address"),
+      amountAtomic: z.string().regex(/^\d+$/).describe("USDC in base units (1 USDC = 1000000)"),
+      dryRun: z.boolean().default(true),
+    },
+  },
+  async ({ to, amountAtomic, dryRun }) => {
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
+    try {
+      address(to);
+    } catch {
+      return fail("to is not a valid Solana address");
+    }
+    const amount = BigInt(amountAtomic);
+    if (amount <= 0n) return fail("amount must be positive");
+    if (dryRun) return text({ dryRun: true, to, amountAtomic, network: "devnet", note: "Run again with dryRun false to send." });
+    try {
+      reserve(amount);
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+    try {
+      const signature = await withdrawUsdc(await walletSigner(resolvedWalletPath()), to, amount);
+      return text({ to, amountAtomic, signature, explorer: `https://explorer.solana.com/tx/${signature}?cluster=devnet` });
+    } catch (e) {
+      if (e instanceof NotSentError) releaseSpend(amount);
+      return fail(`withdraw failed: ${(e as Error).message}`);
     }
   },
 );

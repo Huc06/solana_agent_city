@@ -9,6 +9,7 @@ import { PropertyPanel } from "./hud/PropertyPanel";
 import { WalletButton } from "./wallet/WalletButton";
 import { WalletProvider } from "./wallet/WalletContext";
 import { ServiceCallPanel } from "./hud/ServiceCallPanel";
+import { YourEarnings } from "./hud/YourEarnings";
 import { WorldMapModal } from "./hud/WorldMapModal";
 import { useCitySocket } from "./net/useCitySocket";
 import { type CameraFocusTarget, CityScene } from "./scene/CityScene";
@@ -270,6 +271,7 @@ function CityApp() {
       />
 
       {!introOpen && <ServiceCallPanel />}
+      {!introOpen && <YourEarnings />}
 
       {introOpen && (
         <CityIntroOverlay
