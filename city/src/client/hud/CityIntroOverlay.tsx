@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CAMERA_PRESETS, DISTRICTS } from "../../shared/cityLayout";
+import { WalletButton } from "../wallet/WalletButton";
 import type { DistrictId } from "../../shared/types";
 
 export type IntroSpawnPreset = "overview" | "plaza" | DistrictId;
@@ -9,10 +10,9 @@ interface CityIntroOverlayProps {
   agentCount: number;
   leasedCount: number;
   totalProperties: number;
-  audioEnabled: boolean;
   selectedPreset: IntroSpawnPreset;
   onSelectPreset: (preset: IntroSpawnPreset) => void;
-  onEnterCity: (withAudio: boolean) => void;
+  onEnterCity: () => void;
 }
 
 const ARRIVAL_OPTIONS: { id: IntroSpawnPreset; label: string }[] = [
@@ -26,7 +26,6 @@ export function CityIntroOverlay({
   agentCount,
   leasedCount,
   totalProperties,
-  audioEnabled,
   selectedPreset,
   onSelectPreset,
   onEnterCity,
@@ -35,13 +34,14 @@ export function CityIntroOverlay({
   const exitingRef = useRef(false);
   const timerRef = useRef<number | null>(null);
 
+  // Leaves the intro for the city. Used by "Continue as guest", Skip, Enter, and a connected wallet.
   const handleEnter = useCallback(
-    (withAudio: boolean) => {
+    () => {
       if (exitingRef.current) return;
       exitingRef.current = true;
       setExiting(true);
       timerRef.current = window.setTimeout(() => {
-        onEnterCity(withAudio);
+        onEnterCity();
       }, 280);
     },
     [onEnterCity],
@@ -59,7 +59,7 @@ export function CityIntroOverlay({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === "Escape") {
         e.preventDefault();
-        handleEnter(false);
+        handleEnter();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -79,7 +79,7 @@ export function CityIntroOverlay({
         <button
           type="button"
           className="intro-skip-btn"
-          onClick={() => handleEnter(false)}
+          onClick={() => handleEnter()}
         >
           Skip Intro
         </button>
@@ -131,22 +131,18 @@ export function CityIntroOverlay({
           </div>
 
           <div className="intro-actions">
+            <div className="intro-wallet-slot">
+              <WalletButton onConnected={() => handleEnter()} />
+            </div>
             <button
               type="button"
               className="intro-primary-btn"
-              onClick={() => handleEnter(false)}
+              onClick={() => handleEnter()}
             >
-              Enter City
-            </button>
-            <button
-              type="button"
-              className="intro-secondary-btn"
-              onClick={() => handleEnter(true)}
-            >
-              {audioEnabled ? "Enter City (Sound On)" : "Enter with Sound"}
+              Continue as guest
             </button>
             <span className="intro-key-hint">
-              Press Enter to drop in · Drag to orbit, scroll to zoom
+              Press Enter to continue as guest · Drag to orbit, scroll to zoom
             </span>
           </div>
         </div>
