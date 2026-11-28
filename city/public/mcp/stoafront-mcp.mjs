@@ -39688,7 +39688,7 @@ var init_program_client_core_node = __esm({
   }
 });
 
-// node_modules/.pnpm/@solana-program+token-2022@_80e3a230623dea2e376898d200a56ef3/node_modules/@solana-program/token-2022/dist/src/chunk-HS45TARA.mjs
+// node_modules/.pnpm/@solana-program+token-2022@0.16.1_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2_/node_modules/@solana-program/token-2022/dist/src/chunk-HS45TARA.mjs
 function getAccountStateDecoder() {
   return getEnumDecoder(AccountState);
 }
@@ -40042,7 +40042,7 @@ function getTransferCheckedInstruction(input2, config2) {
 }
 var AccountState, EMIT_TOKEN_METADATA_DISCRIMINATOR, INITIALIZE_TOKEN_GROUP_DISCRIMINATOR, INITIALIZE_TOKEN_GROUP_MEMBER_DISCRIMINATOR, INITIALIZE_TOKEN_METADATA_DISCRIMINATOR, REMOVE_TOKEN_METADATA_KEY_DISCRIMINATOR, TRANSFER_CHECKED_DISCRIMINATOR, UPDATE_TOKEN_GROUP_MAX_SIZE_DISCRIMINATOR, UPDATE_TOKEN_GROUP_UPDATE_AUTHORITY_DISCRIMINATOR, UPDATE_TOKEN_METADATA_FIELD_DISCRIMINATOR, UPDATE_TOKEN_METADATA_UPDATE_AUTHORITY_DISCRIMINATOR, TOKEN_2022_PROGRAM_ADDRESS;
 var init_chunk_HS45TARA = __esm({
-  "node_modules/.pnpm/@solana-program+token-2022@_80e3a230623dea2e376898d200a56ef3/node_modules/@solana-program/token-2022/dist/src/chunk-HS45TARA.mjs"() {
+  "node_modules/.pnpm/@solana-program+token-2022@0.16.1_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2_/node_modules/@solana-program/token-2022/dist/src/chunk-HS45TARA.mjs"() {
     init_index_node37();
     init_program_client_core_node();
     AccountState = /* @__PURE__ */ ((AccountState2) => {
@@ -40146,10 +40146,10 @@ var init_chunk_HS45TARA = __esm({
   }
 });
 
-// node_modules/.pnpm/@solana-program+token-2022@_80e3a230623dea2e376898d200a56ef3/node_modules/@solana-program/token-2022/dist/src/index.mjs
+// node_modules/.pnpm/@solana-program+token-2022@0.16.1_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2_/node_modules/@solana-program/token-2022/dist/src/index.mjs
 var ASSOCIATED_TOKEN_ERROR__INVALID_OWNER2, associatedTokenErrorMessages2, TOKEN_2022_ERROR__NOT_RENT_EXEMPT, TOKEN_2022_ERROR__INSUFFICIENT_FUNDS, TOKEN_2022_ERROR__INVALID_MINT, TOKEN_2022_ERROR__MINT_MISMATCH, TOKEN_2022_ERROR__OWNER_MISMATCH, TOKEN_2022_ERROR__FIXED_SUPPLY, TOKEN_2022_ERROR__ALREADY_IN_USE, TOKEN_2022_ERROR__INVALID_NUMBER_OF_PROVIDED_SIGNERS, TOKEN_2022_ERROR__INVALID_NUMBER_OF_REQUIRED_SIGNERS, TOKEN_2022_ERROR__UNINITIALIZED_STATE, TOKEN_2022_ERROR__NATIVE_NOT_SUPPORTED, TOKEN_2022_ERROR__NON_NATIVE_HAS_BALANCE, TOKEN_2022_ERROR__INVALID_INSTRUCTION, TOKEN_2022_ERROR__INVALID_STATE, TOKEN_2022_ERROR__OVERFLOW, TOKEN_2022_ERROR__AUTHORITY_TYPE_NOT_SUPPORTED, TOKEN_2022_ERROR__MINT_CANNOT_FREEZE, TOKEN_2022_ERROR__ACCOUNT_FROZEN, TOKEN_2022_ERROR__MINT_DECIMALS_MISMATCH, TOKEN_2022_ERROR__NON_NATIVE_NOT_SUPPORTED, token2022ErrorMessages, ACCOUNT_PDA_DISCRIMINATOR_OFFSET, EXTRA_ACCOUNT_METAS_ACCOUNT_DATA_PREFIX_SIZE, EXECUTE_INSTRUCTION_DISCRIMINATOR, INITIALIZE_EXTRA_ACCOUNT_META_LIST_DISCRIMINATOR, UPDATE_EXTRA_ACCOUNT_META_LIST_DISCRIMINATOR, SECONDS_PER_YEAR;
 var init_src = __esm({
-  "node_modules/.pnpm/@solana-program+token-2022@_80e3a230623dea2e376898d200a56ef3/node_modules/@solana-program/token-2022/dist/src/index.mjs"() {
+  "node_modules/.pnpm/@solana-program+token-2022@0.16.1_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2_/node_modules/@solana-program/token-2022/dist/src/index.mjs"() {
     init_chunk_HS45TARA();
     ASSOCIATED_TOKEN_ERROR__INVALID_OWNER2 = 0;
     if (process.env["NODE_ENV"] !== "production") {
@@ -69618,10 +69618,10 @@ var import_undici = __toESM(require_undici(), 1);
 import dns from "node:dns/promises";
 import net from "node:net";
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-DAIKIZVB.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-DAIKIZVB.mjs
 init_index_node37();
 
-// node_modules/.pnpm/@solana-program+token@0.16._569b869fba4d3f96af360741c4863057/node_modules/@solana-program/token/dist/src/index.mjs
+// node_modules/.pnpm/@solana-program+token@0.16.1_@solana+kit@8.6.0_typescript@7.0.2_/node_modules/@solana-program/token/dist/src/index.mjs
 var TOKEN_PROGRAM_ADDRESS = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 var ASSOCIATED_TOKEN_ERROR__INVALID_OWNER = 0;
 var associatedTokenErrorMessages;
@@ -69817,7 +69817,7 @@ var ADDITIVE_ARRAY_INFO_FIELDS = {
   "builder-code": /* @__PURE__ */ new Set(["s"])
 };
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-DAIKIZVB.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-DAIKIZVB.mjs
 var TOKEN_PROGRAM_ADDRESS2 = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 var TOKEN_2022_PROGRAM_ADDRESS2 = "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb";
 var MEMO_PROGRAM_ADDRESS = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
@@ -70014,10 +70014,10 @@ async function resolveBlockhash(rpc2, requirements) {
   return value;
 }
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-RZ6M7L3U.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-RZ6M7L3U.mjs
 init_index_node37();
 
-// node_modules/.pnpm/@solana-program+compute-bud_4e1eef20cd1def050cbb1c55a314c308/node_modules/@solana-program/compute-budget/dist/src/index.mjs
+// node_modules/.pnpm/@solana-program+compute-budget@0.18.1_@solana+kit@8.6.0_typescript@7.0.2_/node_modules/@solana-program/compute-budget/dist/src/index.mjs
 init_index_node37();
 var COMPUTE_BUDGET_PROGRAM_ADDRESS = "ComputeBudget111111111111111111111111111111";
 var SET_COMPUTE_UNIT_LIMIT_DISCRIMINATOR = 2;
@@ -70057,7 +70057,7 @@ function getSetComputeUnitPriceInstruction(input2, config2) {
   });
 }
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-RZ6M7L3U.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-RZ6M7L3U.mjs
 var DEFAULT_LOADED_ACCOUNTS_DATA_SIZE_LIMIT = 4194304;
 function priorityFeeLamports(computeUnitLimit, microLamports) {
   if (microLamports <= 0) return 0n;
@@ -70086,7 +70086,7 @@ function applyTransactionV1Config(version2, budget, message) {
   );
 }
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-DP3B4MQJ.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-DP3B4MQJ.mjs
 init_index_node37();
 var MAINNET_TREASURY_OWNER_BYTES = new Uint8Array([
   176,
@@ -70125,7 +70125,7 @@ var MAINNET_TREASURY_OWNER_BYTES = new Uint8Array([
 var MAINNET_TREASURY_OWNER = getBase58Decoder().decode(MAINNET_TREASURY_OWNER_BYTES);
 var U64_MAX = (1n << 64n) - 1n;
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-CJ2GGI22.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-CJ2GGI22.mjs
 var AUTHORIZATION_DOMAIN = new TextEncoder().encode("x402-batch-authorization-v2");
 var CLOSE_DOMAIN = new TextEncoder().encode("x402:batch-settlement:svm:close:v1");
 var PREFIX = "invalid_batch_settlement_svm_";
@@ -70550,7 +70550,7 @@ function decodePaymentResponseHeader(paymentResponseHeader) {
   );
 }
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-WIPN332D.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-WIPN332D.mjs
 init_src();
 async function getCachedMintMetadata(rpc2, network, asset, cache) {
   const key = `${network}:${asset}`;
@@ -70572,7 +70572,7 @@ async function getCachedMintMetadata(rpc2, network, asset, cache) {
   }
 }
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-2P7IHAQJ.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-2P7IHAQJ.mjs
 init_src();
 init_index_node37();
 var ExactSvmScheme = class {
@@ -70683,7 +70683,7 @@ var ExactSvmScheme = class {
   }
 };
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-7TSGYOB2.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-7TSGYOB2.mjs
 init_src();
 var TOKEN_PROGRAMS = /* @__PURE__ */ new Set([
   TOKEN_PROGRAM_ADDRESS.toString(),
@@ -71673,10 +71673,10 @@ function wrapFetchWithPayment(fetch2, client) {
   };
 }
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-WWACQNRQ.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-WWACQNRQ.mjs
 var NETWORKS = ["solana", "solana-devnet", "solana-testnet"];
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-PQ2KWLVO.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-PQ2KWLVO.mjs
 init_src();
 init_index_node37();
 var ExactSvmSchemeV1 = class {
@@ -71790,20 +71790,20 @@ var ExactSvmSchemeV1 = class {
   }
 };
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-RCDWMK2L.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-RCDWMK2L.mjs
 init_index_node37();
 
 // node_modules/.pnpm/@x402+core@2.32.0/node_modules/@x402/core/dist/esm/facilitator/index.mjs
 var PENDING_SETTLEMENT_TTL_MS = 5 * 60 * 1e3;
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/chunk-RCDWMK2L.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-RCDWMK2L.mjs
 init_index_node37();
 init_index_node37();
 var addressEncoder = getAddressEncoder();
 var compiledMessageDecoder = getCompiledTransactionMessageDecoder();
 var compiledMessageDecoder2 = getCompiledTransactionMessageDecoder();
 
-// node_modules/.pnpm/@x402+svm@2.32.0_@solana+ki_3e062c3283c96c84f6a78825710dc089/node_modules/@x402/svm/dist/esm/exact/client/index.mjs
+// node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/exact/client/index.mjs
 function registerExactSvmScheme(client, config2) {
   if (config2.networks && config2.networks.length > 0) {
     config2.networks.forEach((network) => {
@@ -71957,7 +71957,7 @@ async function cityTelemetry() {
 init_index_node37();
 import { createHash } from "node:crypto";
 
-// node_modules/.pnpm/@solana+kora@0.3.0_@solana-_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/error.js
+// node_modules/.pnpm/@solana+kora@0.3.0_@solana-program+token@0.18.0_@solana+kit@8.6.0_typescript@7.0.2___@s_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/error.js
 var KoraErrorCode;
 (function(KoraErrorCode2) {
   KoraErrorCode2[KoraErrorCode2["InvalidTransaction"] = -32e3] = "InvalidTransaction";
@@ -71999,10 +71999,10 @@ var KoraError = class _KoraError extends Error {
   }
 };
 
-// node_modules/.pnpm/@solana+kora@0.3.0_@solana-_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/client.js
+// node_modules/.pnpm/@solana+kora@0.3.0_@solana-program+token@0.18.0_@solana+kit@8.6.0_typescript@7.0.2___@s_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/client.js
 import crypto2 from "crypto";
 
-// node_modules/.pnpm/@solana-program+token@0.18._8a858bb383fab5cf685a0eae46a26683/node_modules/@solana-program/token/dist/src/index.mjs
+// node_modules/.pnpm/@solana-program+token@0.18.0_@solana+kit@8.6.0_typescript@7.0.2_/node_modules/@solana-program/token/dist/src/index.mjs
 init_index_node37();
 init_program_client_core_node();
 async function findAssociatedTokenPda2(seeds, config2 = {}) {
@@ -72111,7 +72111,7 @@ if (process.env["NODE_ENV"] !== "production") {
   };
 }
 
-// node_modules/.pnpm/@solana+kora@0.3.0_@solana-_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/client.js
+// node_modules/.pnpm/@solana+kora@0.3.0_@solana-program+token@0.18.0_@solana+kit@8.6.0_typescript@7.0.2___@s_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/client.js
 init_index_node37();
 var KoraClient = class {
   rpcUrl;
@@ -72512,6 +72512,9 @@ function encodeLeaseData(args) {
     addrEnc.encode(args.payTo)
   );
 }
+function encodeRenewData(days) {
+  return concat(disc("global:renew"), u32(days));
+}
 function initPlotIx(plot, payer, plotId) {
   return {
     programAddress: PROGRAM_ID,
@@ -72541,6 +72544,20 @@ function leaseIx(plot, tenant, tenantUsdc, treasuryUsdc, args) {
       pricePerCall: args.pricePerCall,
       payTo: args.payTo
     })
+  };
+}
+function renewIx(plot, tenant, tenantUsdc, treasuryUsdc, days) {
+  return {
+    programAddress: PROGRAM_ID,
+    accounts: [
+      { address: plot, role: 1 },
+      { address: tenant.address, role: 3, signer: tenant },
+      { address: tenantUsdc, role: 1 },
+      { address: treasuryUsdc, role: 1 },
+      { address: address(DEVNET_USDC_MINT), role: 0 },
+      { address: TOKEN_PROGRAM, role: 0 }
+    ],
+    data: encodeRenewData(days)
   };
 }
 var NotSentError = class extends Error {
@@ -72671,6 +72688,13 @@ async function leasePlot(tenant, plotId, args) {
   );
   const leaseSig = await sendAndConfirm(ixs, tenant);
   return { initSig, leaseSig };
+}
+async function renewPlot(tenant, plotId, days) {
+  const plot = await plotPda(plotId);
+  const tenantUsdc = await associatedTokenAddress(tenant.address);
+  const treasuryUsdc = await associatedTokenAddress(address(TREASURY_OWNER));
+  const renewSig = await sendAndConfirm([renewIx(plot, tenant, tenantUsdc, treasuryUsdc, days)], tenant);
+  return { renewSig };
 }
 async function withdrawUsdc(user, to, amountAtomic) {
   const dest = address(to);
@@ -72857,6 +72881,36 @@ server.registerTool(
     } catch (e6) {
       if (e6 instanceof NotSentError) releaseSpend(rent);
       return fail(`lease failed: ${e6.message}`);
+    }
+  }
+);
+server.registerTool(
+  "renew_plot",
+  {
+    title: "Renew a plot lease on devnet",
+    description: "Extend an existing live plot lease with the session wallet. Rent is devnet USDC, 0.01 per day, paid to the treasury. dryRun (the default) shows the plan and changes nothing.",
+    inputSchema: {
+      plotId: external_exports.number().int().min(0).max(4294967295),
+      days: external_exports.number().int().min(1).max(365).default(1),
+      dryRun: external_exports.boolean().default(true)
+    }
+  },
+  async ({ plotId, days, dryRun }) => {
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
+    const rent = RENT_PER_DAY_ATOMIC * BigInt(days);
+    const plan = { plotId, days, rentAtomic: rent.toString(), network: "devnet" };
+    if (dryRun) return text({ dryRun: true, plan, note: "Run again with dryRun false to sign the renewal." });
+    try {
+      reserveSpend(rent);
+    } catch (e6) {
+      return fail(e6.message);
+    }
+    try {
+      const result = await renewPlot(await walletSigner(resolvedWalletPath()), plotId, days);
+      return text({ ...plan, ...result, sessionSpentAtomic: sessionSpentAtomic().toString() });
+    } catch (e6) {
+      if (e6 instanceof NotSentError) releaseSpend(rent);
+      return fail(`renewal failed: ${e6.message}`);
     }
   }
 );

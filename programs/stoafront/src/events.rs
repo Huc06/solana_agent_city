@@ -20,6 +20,15 @@ pub struct PlotLeased {
 }
 
 #[event]
+pub struct PlotRenewed {
+    pub plot_id: u32,
+    pub plot: Pubkey,
+    pub tenant: Pubkey,
+    pub paid_until: i64,
+    pub rent_paid: u64,
+}
+
+#[event]
 pub struct PlotUpdated {
     pub plot_id: u32,
     pub plot: Pubkey,
