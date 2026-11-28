@@ -35,7 +35,10 @@ async function check(endpoint: string, payTo: string, price: string): Promise<Ve
   }
   if (url.protocol !== "https:") return done(false, "endpoint is not https");
   try {
-    const addrs = await lookup(url.hostname, { all: true });
+    const addrs = await Promise.race([
+      lookup(url.hostname, { all: true }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("dns timeout")), 3_000)),
+    ]);
     if (addrs.length === 0 || addrs.some((a) => isPrivate(a.address))) return done(false, "endpoint is not a public host");
   } catch {
     return done(false, "endpoint host does not resolve");
@@ -60,11 +63,29 @@ async function check(endpoint: string, payTo: string, price: string): Promise<Ve
   return done(true, "endpoint charges the plot's price and pays the plot's wallet");
 }
 
-export async function verifyPlot(plot: { plotId: number; endpoint: string; payTo: string; pricePerCall: string }): Promise<Verification> {
-  const key = `${plot.plotId}|${plot.endpoint}|${plot.payTo}|${plot.pricePerCall}`;
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.checkedAt < TTL_MS) return hit;
-  const v = await check(plot.endpoint, plot.payTo, plot.pricePerCall);
-  cache.set(key, v);
-  return v;
+type PlotKeyed = { plotId: number; endpoint: string; payTo: string; pricePerCall: string };
+const keyOf = (p: PlotKeyed) => `${p.plotId}|${p.endpoint}|${p.payTo}|${p.pricePerCall}`;
+
+/** Cached result only. Request handlers use this and never trigger a network check. */
+export function getCachedVerification(plot: PlotKeyed): Verification {
+  return cache.get(keyOf(plot)) ?? { verified: false, reason: "not checked yet", checkedAt: 0 };
+}
+
+let running = false;
+/**
+ * Background refresh: one check at a time, skipped while a run is in progress, and only for
+ * plots whose cached result is older than the TTL. Called from the chain sync timer.
+ */
+export async function refreshVerifications(plots: PlotKeyed[]): Promise<void> {
+  if (running) return;
+  running = true;
+  try {
+    for (const plot of plots) {
+      const hit = cache.get(keyOf(plot));
+      if (hit && Date.now() - hit.checkedAt < TTL_MS) continue;
+      cache.set(keyOf(plot), await check(plot.endpoint, plot.payTo, plot.pricePerCall));
+    }
+  } finally {
+    running = false;
+  }
 }

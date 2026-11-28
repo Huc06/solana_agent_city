@@ -70865,7 +70865,7 @@ function parseEntries(raw) {
   return list.map((s2) => {
     const e6 = s2;
     if (!e6.id || !e6.name || !e6.endpoint) throw new Error("each storefront needs id, name and endpoint");
-    return { id: e6.id, name: e6.name, description: e6.description ?? "", endpoint: e6.endpoint, city: e6.city, priceLabel: e6.priceLabel };
+    return { id: e6.id, name: e6.name, description: e6.description ?? "", endpoint: e6.endpoint, city: e6.city, priceLabel: e6.priceLabel, verified: e6.verified === true, verificationReason: e6.verificationReason };
   });
 }
 async function loadServices() {
@@ -72923,6 +72923,7 @@ server.registerTool(
   async ({ serviceId, input: input2 }) => {
     const entry = await findStorefront(serviceId);
     if (!entry) return fail(`unknown service: ${serviceId}`);
+    if (entry.verified !== true) return fail(`not paying an unverified seller: ${entry.verificationReason ?? "no verification from the city"}`);
     let url2;
     try {
       url2 = await assertEndpoint(entry.endpoint);
@@ -72949,6 +72950,11 @@ server.registerTool(
     }
     const res = await payingFetch(url2, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const body = (await res.text()).slice(0, MAX_RESPONSE_CHARS);
+    if (res.status === 402) {
+      releaseSpend(BigInt(report.requirement.amount));
+      log(`call ${serviceId} payment not accepted`);
+      return fail(`payment not accepted by the seller (often: not enough USDC devnet). Details: ${body.slice(0, 300)}`);
+    }
     log(`call ${serviceId} status=${res.status} spent=${sessionSpentAtomic()} atomic`);
     return text({ status: res.status, body, sessionSpentAtomic: sessionSpentAtomic().toString(), sessionCap: SESSION_CAP.toString() });
   }

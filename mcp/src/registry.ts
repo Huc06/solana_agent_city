@@ -8,6 +8,9 @@ export interface StorefrontEntry {
   endpoint: string;
   city?: string;
   priceLabel?: string;
+  /** Set by the city: the plot is leased and its endpoint's 402 matches the plot. */
+  verified?: boolean;
+  verificationReason?: string;
 }
 
 function parseEntries(raw: unknown): StorefrontEntry[] {
@@ -16,7 +19,7 @@ function parseEntries(raw: unknown): StorefrontEntry[] {
   return list.map((s) => {
     const e = s as Partial<StorefrontEntry>;
     if (!e.id || !e.name || !e.endpoint) throw new Error("each storefront needs id, name and endpoint");
-    return { id: e.id, name: e.name, description: e.description ?? "", endpoint: e.endpoint, city: e.city, priceLabel: e.priceLabel };
+    return { id: e.id, name: e.name, description: e.description ?? "", endpoint: e.endpoint, city: e.city, priceLabel: e.priceLabel, verified: e.verified === true, verificationReason: e.verificationReason };
   });
 }
 

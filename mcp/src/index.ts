@@ -269,6 +269,9 @@ server.registerTool(
   async ({ serviceId, input }) => {
     const entry = await findStorefront(serviceId);
     if (!entry) return fail(`unknown service: ${serviceId}`);
+    // Pay only sellers the city has verified: their endpoint charges the plot's price to the
+    // plot's wallet. A local registry (MCP_REGISTRY_PATH) has no verification and is refused too.
+    if (entry.verified !== true) return fail(`not paying an unverified seller: ${entry.verificationReason ?? "no verification from the city"}`);
     let url: URL;
     try {
       url = await assertEndpoint(entry.endpoint);
@@ -303,6 +306,12 @@ server.registerTool(
 
     const res = await payingFetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const body = (await res.text()).slice(0, MAX_RESPONSE_CHARS);
+    // Still 402 after paying means the payment was not accepted, so nothing settled.
+    if (res.status === 402) {
+      releaseSpend(BigInt(report.requirement.amount));
+      log(`call ${serviceId} payment not accepted`);
+      return fail(`payment not accepted by the seller (often: not enough USDC devnet). Details: ${body.slice(0, 300)}`);
+    }
     log(`call ${serviceId} status=${res.status} spent=${sessionSpentAtomic()} atomic`);
     return text({ status: res.status, body, sessionSpentAtomic: sessionSpentAtomic().toString(), sessionCap: SESSION_CAP.toString() });
   },
