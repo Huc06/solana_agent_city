@@ -271,84 +271,15 @@ export function PropertyPanel({
           </div>
         </div>
       ) : (
-        <form className="property-panel-body" onSubmit={handleSubmit}>
+        <div className="property-panel-body">
           <div className="property-vacant-banner">
             <span className="property-status-badge is-vacant">For Lease</span>
             <span>
-              Claim this {property.kind === "kiosk" ? "boulevard pad" : "tower"} to
-              deploy a 3D billboard &amp; storefront live for all viewers.
+              Free plot. Rent is 0.01 USDC devnet per day. Lease it from your agent with the
+              <code> lease_plot </code> MCP tool. A wallet lease button comes next.
             </span>
           </div>
-
-          <label className="property-field">
-            <span className="property-field-label">Agent / Project Name</span>
-            <input
-              type="text"
-              className="property-input"
-              maxLength={32}
-              value={projectName}
-              onChange={(e) => setProjectName(e.target.value)}
-              placeholder="e.g. Kamino Vault"
-              required
-            />
-          </label>
-
-          <label className="property-field">
-            <span className="property-field-label">Billboard Tagline</span>
-            <input
-              type="text"
-              className="property-input"
-              maxLength={72}
-              value={tagline}
-              onChange={(e) => setTagline(e.target.value)}
-              placeholder="Short pitch shown on 3D sign"
-            />
-          </label>
-
-          <div className="property-field">
-            <span className="property-field-label">Brand Accent Color</span>
-            <div className="property-swatches">
-              {BRAND_SWATCHES.map((hex) => (
-                <button
-                  key={hex}
-                  type="button"
-                  className={`property-swatch-btn${brandColor === hex ? " is-selected" : ""}`}
-                  style={{ backgroundColor: hex }}
-                  onClick={() => setBrandColor(hex)}
-                  aria-label={`Select color ${hex}`}
-                />
-              ))}
-            </div>
-          </div>
-
-          <label className="property-field">
-            <span className="property-field-label">Featured Service</span>
-            <input
-              type="text"
-              className="property-input"
-              maxLength={32}
-              value={serviceName}
-              onChange={(e) => setServiceName(e.target.value)}
-              placeholder="e.g. Auto-Rebalance"
-            />
-          </label>
-
-          <label className="property-field">
-            <span className="property-field-label">Service Description</span>
-            <input
-              type="text"
-              className="property-input"
-              maxLength={90}
-              value={serviceDescription}
-              onChange={(e) => setServiceDescription(e.target.value)}
-              placeholder="What this service executes for users"
-            />
-          </label>
-
-          <button type="submit" className="property-submit-btn">
-            Claim Lot &amp; Deploy 3D Sign
-          </button>
-        </form>
+        </div>
       )}
     </aside>
   );
