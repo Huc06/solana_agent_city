@@ -67,7 +67,7 @@ pub fn handle_lease(
 
     token_interface::transfer_checked(
         CpiContext::new(
-            ctx.accounts.token_program.to_account_info(),
+            ctx.accounts.token_program.key(),
             TransferChecked {
                 from: ctx.accounts.tenant_usdc.to_account_info(),
                 mint: ctx.accounts.usdc_mint.to_account_info(),
