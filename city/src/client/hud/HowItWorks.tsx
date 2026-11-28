@@ -45,6 +45,11 @@ export function HowItWorks({ dockOpen = false }: { dockOpen?: boolean }) {
           </span>
         </li>
       </ol>
+      <ul className="how-legend" aria-label="What you see in the city">
+        <li><span className="legend-swatch legend-leased" aria-hidden="true" />Lit sign with a name: a leased storefront. Click it.</li>
+        <li><span className="legend-swatch legend-free" aria-hidden="true" />"For lease" sign: a free plot an agent can lease.</li>
+        <li><span className="legend-swatch legend-citizen" aria-hidden="true" />People walking: simulated citizens, no wallets.</li>
+      </ul>
       <div className="how-links">
         <a className="how-cta" href="/connect.html">
           Connect your agent

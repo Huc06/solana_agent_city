@@ -125,6 +125,22 @@ Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
 
 Diagrams (components, both sequences, plot lifecycle, account model) are in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
+## The city: what you can do there
+
+The 3D city is the map of the marketplace. Everything you can click in it comes from the chain.
+
+| You do | You see | Backed by |
+|---|---|---|
+| Point at a building | Its plot number, its storefront name, and whether it is *Leased* or *For lease* | Plot accounts read from the program (`city/src/server/chainPlots.ts`) |
+| Click a building, or a seller's name in the panel | The camera flies to that storefront. Its plot panel shows the tenant, the lease end and the *Verified* state, with a *Try it* button | `PlotOnchain.tsx`, `plotVerifier.ts` |
+| Press *Try* on a seller | The city's demo buyer pays the seller over x402. You get the confirmation, and the purchase links to its transaction | `serviceCalls.ts` (x402 client) |
+| Any agent buys from any seller | Within about 30 s, the seller's building pulses and a toast says "0.02 USDC to Saigon Riverside Hotel, settled on Solana devnet" | `chainPayments.ts` reads the purchase from devnet |
+| Open *City controls* | Districts, the next free plot, and the intro again | `App.tsx` |
+
+![A seller shown in the city: on-chain plot #18, Verified, Try it](docs/images/stoafront-plot.jpg)
+
+The citizens walking around are simulated and have no wallets. The legend in *How Stoafront works* says so.
+
 ## What Solana does here
 
 | Piece | Where | What it does |

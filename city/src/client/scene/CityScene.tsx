@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import * as THREE from "three";
 import { getWalkableSurfaceHeight } from "../../shared/cityLayout";
@@ -233,12 +233,15 @@ export function CityScene({
   onUpdateAudioListener,
 }: CitySceneProps) {
   const cursorWorldRef = useRef<Vec3 | null>(null);
+  // Render at up to 1.5x pixel ratio; PerformanceMonitor steps down to 1x when the frame rate drops
+  // and back up when it recovers. 2x on a retina screen costs four times the pixels for little gain.
+  const [dpr, setDpr] = useState(IS_SOFTWARE_GL ? 1 : Math.min(1.5, window.devicePixelRatio || 1));
 
   return (
     <div className="viewport-shell">
       <Canvas
         shadows={!IS_SOFTWARE_GL}
-        dpr={IS_SOFTWARE_GL ? 1 : [1, 2]}
+        dpr={dpr}
         camera={{ position: [56, 40, 62], fov: 42, near: 0.5, far: 450 }}
         gl={{
           antialias: !IS_SOFTWARE_GL,
@@ -253,6 +256,10 @@ export function CityScene({
           });
         }}
       >
+        <PerformanceMonitor
+          onDecline={() => setDpr(1)}
+          onIncline={() => setDpr(IS_SOFTWARE_GL ? 1 : Math.min(1.5, window.devicePixelRatio || 1))}
+        />
         <LightingAndSky
           isSoftwareGl={IS_SOFTWARE_GL}
           weather={weather}
