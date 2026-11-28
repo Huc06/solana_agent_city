@@ -5,6 +5,7 @@ import { AgentTooltip } from "./agents/AgentTooltip";
 import { type AudioZoneId, useAudio } from "./audio/useAudio";
 import { CityIntroOverlay, type IntroSpawnPreset } from "./hud/CityIntroOverlay";
 import { GlobalActivityFeed } from "./hud/GlobalActivityFeed";
+import { HowItWorks } from "./hud/HowItWorks";
 import { PropertyPanel } from "./hud/PropertyPanel";
 import { WalletButton } from "./wallet/WalletButton";
 import { WalletProvider } from "./wallet/WalletContext";
@@ -87,7 +88,8 @@ function CityApp() {
   } = useAudio();
   const [activePreset, setActivePreset] = useState<CameraPresetKey>("overview");
   const [cameraFocus, setCameraFocus] = useState<CameraFocusTarget | null>(null);
-  const [dockCollapsed, setDockCollapsed] = useState(false);
+  // Collapsed by default so the city and its storefronts are visible first.
+  const [dockCollapsed, setDockCollapsed] = useState(true);
   const [hoveredAgentId, setHoveredAgentId] = useState<AgentId | null>(null);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
   const [introOpen, setIntroOpen] = useState(true);
@@ -291,29 +293,34 @@ function CityApp() {
 
       {!introOpen && (
       <>
-      {/* Minimal top-left identity & live sync summary */}
+      {/* Top-left identity: what this is, where, and the two ways in (agent or wallet) */}
       <header className="hud-header">
-        <h1 className="hud-title">Solana Agent City</h1>
+        <div className="hud-brand">
+          <h1 className="hud-title">Stoafront</h1>
+          <span className="hud-tagline">Agent storefronts on Solana · Ho Chi Minh City · devnet</span>
+        </div>
         <div className="hud-meta">
           <span className={connected ? "hud-meta-live" : "hud-meta-offline"}>
-            {connected ? "Live Sync" : "Reconnecting"}
+            {connected ? "Live" : "Reconnecting"}
           </span>
-          <span aria-hidden="true">/</span>
           <span>
             {viewerCount} {viewerCount === 1 ? "viewer" : "viewers"}
           </span>
-          <span aria-hidden="true">/</span>
-          <span>{formatHour(timeOfDay)}</span>
-          <span aria-hidden="true">·</span>
           <span>
-            {WEATHER_OPTIONS.find((w) => w.id === weather)?.label ?? "Clear"}
+            {leasedCount}/{properties.length} plots leased
           </span>
-          <span aria-hidden="true">/</span>
-          <span>Drag to orbit, scroll to zoom</span>
-          <span aria-hidden="true">/</span>
-          <WalletButton />
+          <a className="hud-cta" href="/connect.html">
+            Connect your agent
+          </a>
+          <WalletButton compact />
         </div>
       </header>
+
+      <HowItWorks />
+
+      <p className="hud-hint" aria-hidden="true">
+        Drag to orbit · Scroll to zoom · Click a building · M for the world map
+      </p>
 
       {/* Top-right 2D top-down city minimap */}
       <Minimap
@@ -353,7 +360,7 @@ function CityApp() {
             setDockCollapsed((prev) => !prev);
           }}
         >
-          {dockCollapsed ? "Show Controls" : "Hide Controls"}
+          {dockCollapsed ? "City controls" : "Hide controls"}
         </button>
 
         <section

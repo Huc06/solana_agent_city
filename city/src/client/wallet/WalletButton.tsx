@@ -7,7 +7,8 @@ function shortAddress(address: string): string {
 
 // Connects through the wallet standard. The shared context keeps only public account metadata;
 // signing remains inside the browser wallet extension.
-export function WalletButton({ onConnected }: { onConnected?: () => void } = {}) {
+// `compact` keeps the no-wallet notice to a few words (header); the intro shows the full guidance.
+export function WalletButton({ onConnected, compact = false }: { onConnected?: () => void; compact?: boolean } = {}) {
   const { wallets, connectedWallet, error, connect, disconnect, clearError } = useWallet();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -35,8 +36,10 @@ export function WalletButton({ onConnected }: { onConnected?: () => void } = {})
 
   if (wallets.length === 0) {
     return (
-      <span className="wallet-empty">
-        No Solana wallet found. Install Phantom or Solflare, then reload. Or continue as guest.
+      <span className="wallet-empty" title="Install Phantom or Solflare, then reload. You can keep exploring as a guest.">
+        {compact
+          ? "No wallet detected"
+          : "No Solana wallet found. Install Phantom or Solflare, then reload. Or continue as guest."}
       </span>
     );
   }

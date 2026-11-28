@@ -81,25 +81,26 @@ export function ServiceCallPanel() {
 
   return (
     <aside className="service-call-panel" aria-label="Live storefront services">
-      <div className="service-call-title">Try a seller (paid by the city&apos;s demo buyer)</div>
+      <div className="service-call-heading">Try a seller in Ho Chi Minh City</div>
+      <p className="service-call-sub">Each call pays the seller on devnet from the city&apos;s demo buyer wallet. Your agent pays from its own.</p>
       {services.map((svc) => (
         <div key={svc.id} className="service-call-row">
-          <div>
+          <div className="service-call-info">
             <div className="service-call-name">{svc.name}</div>
             <div className="service-call-desc">{svc.description}</div>
           </div>
           <button
             type="button"
-            className="property-run-btn"
+            className="property-run-btn service-call-btn"
             disabled={busy !== null}
             onClick={() => void call(svc.id)}
           >
-            {busy === svc.id ? "Paying…" : `Call (${svc.priceLabel ?? "paid"})`}
+            {busy === svc.id ? "Paying…" : `Try · ${svc.priceLabel ?? "paid"}`}
           </button>
         </div>
       ))}
       {message && <p className="service-call-msg" role="status">{message}</p>}
-      <div className="service-call-title">Payments</div>
+      <div className="service-call-title">Recent payments</div>
       {calls.length === 0 && <p className="service-call-desc">No payments yet.</p>}
       <ul className="service-call-feed">
         {calls.map((c) => (
