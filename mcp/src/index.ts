@@ -291,9 +291,16 @@ server.registerTool(
     }
     const report = checkRequirements(
       readPaymentRequired(probe.headers.get("PAYMENT-REQUIRED")),
-      { perCallCap: PER_CALL_CAP },
+      { perCallCap: PER_CALL_CAP, expectedPayTo: entry.expectedPayTo },
     );
     if (!report.ok || !report.requirement) return fail(JSON.stringify(report.checks, null, 2));
+    // The terms must be the ones the city verified on chain: same payout wallet and same price.
+    if (!entry.expectedPayTo || report.requirement.payTo !== entry.expectedPayTo) {
+      return fail("the seller's payout wallet differs from the verified plot; not paying");
+    }
+    if (!entry.expectedAmount || report.requirement.amount !== entry.expectedAmount) {
+      return fail(`the seller asks ${report.requirement.amount}, the verified plot price is ${entry.expectedAmount}; not paying`);
+    }
 
     // Build the paying client first: if the keypair is unreadable, nothing is reserved.
     let payingFetch: typeof globalThis.fetch;
@@ -306,11 +313,11 @@ server.registerTool(
 
     const res = await payingFetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const body = (await res.text()).slice(0, MAX_RESPONSE_CHARS);
-    // Still 402 after paying means the payment was not accepted, so nothing settled.
+    // Still 402 after paying. The seller controls this answer, so the spend stays counted:
+    // a seller must not be able to reset the cap by claiming the payment failed.
     if (res.status === 402) {
-      releaseSpend(BigInt(report.requirement.amount));
       log(`call ${serviceId} payment not accepted`);
-      return fail(`payment not accepted by the seller (often: not enough USDC devnet). Details: ${body.slice(0, 300)}`);
+      return fail(`payment not accepted by the seller (often: not enough USDC devnet). The amount stays counted against the session cap. Details: ${body.slice(0, 300)}`);
     }
     log(`call ${serviceId} status=${res.status} spent=${sessionSpentAtomic()} atomic`);
     return text({ status: res.status, body, sessionSpentAtomic: sessionSpentAtomic().toString(), sessionCap: SESSION_CAP.toString() });

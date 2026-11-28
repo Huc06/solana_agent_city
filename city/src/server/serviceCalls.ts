@@ -64,7 +64,11 @@ function decodeSignature(res: Response): string | null {
   }
 }
 
-export async function callService(serviceId: string): Promise<CallRecord & { body: string; explorer: string | null }> {
+// expected: the payout wallet and price verified on chain; the payment must match them exactly.
+export async function callService(
+  serviceId: string,
+  expected: { payTo: string; amount: string },
+): Promise<CallRecord & { body: string; explorer: string | null }> {
   const service = listedServices().find((s) => s.id === serviceId);
   if (!service) throw new Error("unknown service");
   const now = Date.now();
@@ -81,7 +85,13 @@ export async function callService(serviceId: string): Promise<CallRecord & { bod
   // Pay only USDC devnet, on devnet, at most the per-call cap, and only what was checked.
   client.registerPolicy((_v, reqs) =>
     reqs.filter(
-      (r) => r.network === DEVNET && r.asset === USDC_DEVNET && BigInt(r.amount) > 0n && BigInt(r.amount) <= PER_CALL_CAP,
+      (r) =>
+        r.network === DEVNET &&
+        r.asset === USDC_DEVNET &&
+        r.payTo === expected.payTo &&
+        r.amount === expected.amount &&
+        BigInt(r.amount) > 0n &&
+        BigInt(r.amount) <= PER_CALL_CAP,
     ),
   );
   const payingFetch = wrapFetchWithPayment(fetch as unknown as typeof globalThis.fetch, client);
