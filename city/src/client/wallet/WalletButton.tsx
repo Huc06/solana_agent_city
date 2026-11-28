@@ -86,7 +86,11 @@ export function WalletButton({ onConnected }: { onConnected?: () => void } = {})
   }
 
   if (wallets.length === 0) {
-    return <span className="wallet-empty">No Solana wallet found</span>;
+    return (
+      <span className="wallet-empty">
+        No Solana wallet found. Install Phantom or Solflare, then reload. Or continue as guest.
+      </span>
+    );
   }
 
   return (
@@ -95,7 +99,7 @@ export function WalletButton({ onConnected }: { onConnected?: () => void } = {})
         type="button"
         className="wallet-btn"
         aria-expanded={menuOpen}
-        onClick={() => (wallets.length === 1 ? connect(wallets[0]) : setMenuOpen((v) => !v))}
+        onClick={() => setMenuOpen((v) => !v)}
       >
         Connect wallet
       </button>
