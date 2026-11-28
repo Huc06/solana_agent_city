@@ -157,6 +157,9 @@ fn vacate_ix(plot_id: u32, signer: Address) -> Instruction {
 
 fn send(svm: &mut LiteSVM, instruction: Instruction, payer: Address, signers: &[&Keypair]) -> TransactionResult {
     let mut transaction = Transaction::new_with_payer(&[instruction], Some(&payer));
+    // Every transaction needs a recent blockhash, also when no keypair signs (sigverify is off
+    // for the city authority, whose key is not in the tests).
+    transaction.message.recent_blockhash = svm.latest_blockhash();
     if !signers.is_empty() {
         transaction.partial_sign(signers, svm.latest_blockhash());
     }
