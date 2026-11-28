@@ -14,7 +14,7 @@ const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 // Reads this plot's state from the Stoafront program on devnet (through the city's telemetry)
 // and shows how to lease it from an agent. Nothing here is local state.
-export function PlotOnchain({ plotId }: { plotId: number }) {
+export function PlotOnchain({ plotId, refreshKey = 0 }: { plotId: number; refreshKey?: number }) {
   const [plot, setPlot] = useState<ChainPlot | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,7 +34,7 @@ export function PlotOnchain({ plotId }: { plotId: number }) {
     return () => {
       alive = false;
     };
-  }, [plotId]);
+  }, [plotId, refreshKey]);
 
   const now = Date.now() / 1000;
   const leased = plot && plot.tenant && plot.paidUntil > now;

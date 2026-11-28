@@ -10,7 +10,8 @@ import { findStorefront, loadServices } from "./registry.js";
 import { buildPayingFetch, hasWallet, reserveSpend, sessionSpentAtomic } from "./payment.js";
 import { createWallet, resolvedWalletPath, walletAddress, walletBalances } from "./wallet.js";
 import { cityTelemetry } from "./telemetry.js";
-import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, leasePlot, readPlots } from "./chain.js";
+import { CITY_URL } from "./config.js";
+import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, koraSponsorshipEnabled, leasePlot, readPlots } from "./chain.js";
 import { address } from "@solana/kit";
 import { walletSigner, walletAddress as addrOf } from "./wallet.js";
 import { releaseSpend, reserveSpend as reserve } from "./payment.js";
@@ -70,12 +71,37 @@ server.registerTool(
       return text({
         address: addr,
         keyFile: filePath,
-        next: process.env.MCP_DEVNET_KEYPAIR
-          ? "Fund this address on devnet, then the server can pay with it."
-          : `Set MCP_DEVNET_KEYPAIR to ${filePath} and restart the server, then fund the address on devnet.`,
+        next: "Ready to use now. Call request_usdc to get starter USDC devnet from the city, then lease or buy.",
       });
     } catch (e) {
       return fail((e as Error).message);
+    }
+  },
+);
+
+server.registerTool(
+  "request_usdc",
+  {
+    title: "Get starter USDC devnet",
+    description:
+      "Ask the city for starter USDC devnet (0.05) for this wallet, so you can lease a plot or buy a service. Once per address. No SOL is needed.",
+  },
+  async () => {
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
+    try {
+      const addr = await walletAddress(resolvedWalletPath());
+      const res = await fetch(new URL("/api/faucet", CITY_URL), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ address: addr }),
+        redirect: "error",
+        signal: AbortSignal.timeout(30_000),
+      });
+      const body = (await res.json()) as Record<string, unknown>;
+      if (!res.ok) return fail(String(body.error ?? `faucet HTTP ${res.status}`));
+      return text({ address: addr, ...body });
+    } catch (e) {
+      return fail(`faucet unreachable: ${(e as Error).message}`);
     }
   },
 );
@@ -85,7 +111,7 @@ server.registerTool(
   {
     title: "Devnet wallet status",
     description:
-      "Show the wallet address, devnet SOL and USDC balances, and spend this session. Read-only.",
+      "Show the wallet address, devnet SOL and USDC balances, session spend, and whether Kora sponsors lease transaction fees. Read-only.",
   },
   async () => {
     const filePath = resolvedWalletPath();
@@ -97,6 +123,7 @@ server.registerTool(
         network: "devnet",
         sessionSpentAtomic: sessionSpentAtomic().toString(),
         sessionCap: SESSION_CAP.toString(),
+        feeSponsorship: { enabled: koraSponsorshipEnabled() },
       });
     } catch (e) {
       return fail(`no readable devnet wallet at ${filePath} (${(e as Error).message})`);
@@ -137,7 +164,7 @@ server.registerTool(
     },
   },
   async ({ plotId, name, endpoint, pricePerCallAtomic, payTo, days, dryRun }) => {
-    if (!hasWallet()) return fail("no devnet wallet configured (set MCP_DEVNET_KEYPAIR)");
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
     const rent = RENT_PER_DAY_ATOMIC * BigInt(days);
     let url: URL;
     try {
@@ -177,9 +204,15 @@ server.registerTool(
   {
     title: "List storefront services",
     description:
-      "List the storefront services the city lists (devnet only). Returns id, name, description and endpoint.",
+      "List the services sold in a city (devnet only), for example city 'hcmc'. Leave city out to list every city. Returns id, name, description, price and endpoint.",
+    inputSchema: {
+      city: z.string().regex(/^[a-z]+$/).optional().describe("city id from /api/cities, for example hcmc"),
+    },
   },
-  async () => text(await loadServices()),
+  async ({ city }) => {
+    const all = await loadServices();
+    return text(city ? all.filter((s) => s.city === city) : all);
+  },
 );
 
 server.registerTool(
@@ -202,7 +235,7 @@ server.registerTool(
     } catch (e) {
       return fail((e as Error).message);
     }
-    if (!hasWallet()) return fail("no devnet wallet configured (set MCP_DEVNET_KEYPAIR)");
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
 
     const init: RequestInit = input
       ? { method: "POST", headers: { "content-type": "application/json" }, body: input, redirect: "error" }

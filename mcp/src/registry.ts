@@ -6,6 +6,8 @@ export interface StorefrontEntry {
   name: string;
   description: string;
   endpoint: string;
+  city?: string;
+  priceLabel?: string;
 }
 
 function parseEntries(raw: unknown): StorefrontEntry[] {
@@ -14,7 +16,7 @@ function parseEntries(raw: unknown): StorefrontEntry[] {
   return list.map((s) => {
     const e = s as Partial<StorefrontEntry>;
     if (!e.id || !e.name || !e.endpoint) throw new Error("each storefront needs id, name and endpoint");
-    return { id: e.id, name: e.name, description: e.description ?? "", endpoint: e.endpoint };
+    return { id: e.id, name: e.name, description: e.description ?? "", endpoint: e.endpoint, city: e.city, priceLabel: e.priceLabel };
   });
 }
 

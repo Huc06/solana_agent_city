@@ -7,6 +7,7 @@
     "dev": "tsx server.ts",
     "build": "vite build",
     "lint": "tsc --noEmit",
+    "test:wallet-lease": "tsx src/client/wallet/stoafrontInstructions.test.ts",
     "start": "NODE_ENV=production tsx server.ts",
     "typecheck": "tsc --noEmit"
   },

@@ -1269,6 +1269,49 @@ body,
   color: #fca5a5;
 }
 
+.wallet-lease-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.wallet-lease-plan {
+  padding: 9px 10px;
+  border: 1px solid rgba(20, 241, 149, 0.22);
+  border-radius: 9px;
+  background: rgba(20, 241, 149, 0.06);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.wallet-lease-plan strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #6ef7be;
+}
+
+.wallet-lease-plan dl {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr);
+  gap: 4px 7px;
+  margin: 0;
+}
+
+.wallet-lease-plan dt {
+  color: var(--text-muted);
+}
+
+.wallet-lease-plan dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.wallet-lease-plan code {
+  font-size: 0.66rem;
+}
+
 
 
 

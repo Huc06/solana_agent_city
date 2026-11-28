@@ -11,18 +11,24 @@ import {
   appendTransactionMessageInstruction,
   setTransactionMessageFeePayerSigner,
   setTransactionMessageLifetimeUsingBlockhash,
+  partiallySignTransactionMessageWithSigners,
   signTransactionMessageWithSigners,
   getSignatureFromTransaction,
   type Address,
+  type Blockhash,
   type ReadonlyUint8Array,
   type Instruction,
   type TransactionSigner,
 } from "@solana/kit";
+import { KoraClient } from "@solana/kora";
 import { DEVNET_USDC_MINT } from "./config.js";
 
 // The Stoafront Anchor program on devnet (issue #15).
 export const PROGRAM_ID: Address = address("9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1");
 const DEVNET_RPC = process.env.MCP_DEVNET_RPC ?? "https://api.devnet.solana.com";
+// The city's fee sponsor by default, so a new user needs no SOL. Set KORA_RPC_URL=off to pay fees yourself.
+const KORA_RPC_URL =
+  process.env.KORA_RPC_URL === "off" ? undefined : (process.env.KORA_RPC_URL ?? "https://kora-production-f357923a.up.railway.app");
 const TOKEN_PROGRAM: Address = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const ASSOCIATED_TOKEN_PROGRAM: Address = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 const SYSTEM_PROGRAM: Address = address("11111111111111111111111111111111");
@@ -81,6 +87,27 @@ export async function associatedTokenAddress(owner: Address): Promise<Address> {
   return ata;
 }
 
+export function encodeInitPlotData(plotId: number): Uint8Array {
+  return concat(disc("global:init_plot"), u32(plotId));
+}
+
+export function encodeLeaseData(args: {
+  days: number;
+  name: string;
+  endpoint: string;
+  pricePerCall: bigint;
+  payTo: Address;
+}): Uint8Array {
+  return concat(
+    disc("global:lease"),
+    u32(args.days),
+    borshString(args.name),
+    borshString(args.endpoint),
+    u64(args.pricePerCall),
+    addrEnc.encode(args.payTo),
+  );
+}
+
 function initPlotIx(plot: Address, payer: TransactionSigner, plotId: number): Instruction {
   return {
     programAddress: PROGRAM_ID,
@@ -89,7 +116,7 @@ function initPlotIx(plot: Address, payer: TransactionSigner, plotId: number): In
       { address: payer.address, role: 3, signer: payer } as never,
       { address: SYSTEM_PROGRAM, role: 0 },
     ],
-    data: concat(disc("global:init_plot"), u32(plotId)),
+    data: encodeInitPlotData(plotId),
   } as unknown as Instruction;
 }
 
@@ -110,35 +137,80 @@ function leaseIx(
       { address: address(DEVNET_USDC_MINT), role: 0 },
       { address: TOKEN_PROGRAM, role: 0 },
     ],
-    data: concat(
-      disc("global:lease"),
-      u32(args.days),
-      borshString(args.name),
-      borshString(args.endpoint),
-      u64(args.pricePerCall),
-      addrEnc.encode(args.payTo),
-    ),
+    data: encodeLeaseData({
+      days: args.days,
+      name: args.name,
+      endpoint: args.endpoint,
+      pricePerCall: args.pricePerCall,
+      payTo: args.payTo,
+    }),
   } as unknown as Instruction;
 }
 
 // Thrown when the network refused the transaction before it was sent: nothing was paid.
 export class NotSentError extends Error {}
 
-async function sendAndConfirm(ixs: Instruction[], feePayer: TransactionSigner): Promise<string> {
-  const { value: blockhash } = await rpc.getLatestBlockhash().send();
-  // The kit message types are strict generics. The steps below are the documented order.
-  let msg: any = pipe(createTransactionMessage({ version: 0 }), (m: any) => setTransactionMessageFeePayerSigner(feePayer, m));
+export function koraSponsorshipEnabled(): boolean {
+  return Boolean(KORA_RPC_URL);
+}
+
+function buildTransactionMessage(
+  ixs: Instruction[],
+  feePayer: TransactionSigner,
+  blockhash: { blockhash: Blockhash; lastValidBlockHeight: bigint },
+): any {
+  let msg: any = pipe(
+    createTransactionMessage({ version: 0 }),
+    (m: any) => setTransactionMessageFeePayerSigner(feePayer, m),
+  );
   msg = setTransactionMessageLifetimeUsingBlockhash(blockhash, msg);
   for (const ix of ixs) msg = appendTransactionMessageInstruction(ix, msg);
-  const signed = await signTransactionMessageWithSigners(msg);
+  return msg;
+}
+
+async function sendAndConfirm(ixs: Instruction[], user: TransactionSigner): Promise<string> {
+  if (KORA_RPC_URL) {
+    const kora = new KoraClient({ rpcUrl: KORA_RPC_URL });
+    const [{ signer_address }, { blockhash }] = await Promise.all([kora.getPayerSigner(), kora.getBlockhash()]);
+    // Kora adds this signer's signature after the user has signed the message.
+    const koraFeePayer = { address: address(signer_address) } as TransactionSigner;
+    const msg = buildTransactionMessage(ixs, koraFeePayer, {
+      blockhash: blockhash as Blockhash,
+      // Kora's RPC method returns only the blockhash. The server validates the blockhash before sending.
+      lastValidBlockHeight: BigInt(Number.MAX_SAFE_INTEGER),
+    });
+    const userSigned = await partiallySignTransactionMessageWithSigners(msg);
+    // The transaction id is the fee payer's signature, which only Kora adds, so it cannot be
+    // known before sending. A clear Kora rejection means nothing was sent; any other error keeps
+    // the spend reserved, because the transaction may have landed.
+    try {
+      const { signature } = await kora.signAndSendTransaction({
+        signer_key: koraFeePayer.address,
+        transaction: getBase64EncodedWireTransaction(userSigned),
+      });
+      return waitConfirmed(signature);
+    } catch (e) {
+      const rejected = /validation|not allowed|invalid|insufficient|simulation/i.test((e as Error).message);
+      if (rejected) throw new NotSentError((e as Error).message);
+      throw new Error(`Kora send unclear, spend kept reserved: ${(e as Error).message}`);
+    }
+  }
+
+  const { value: blockhash } = await rpc.getLatestBlockhash().send();
+  const signed = await signTransactionMessageWithSigners(buildTransactionMessage(ixs, user, blockhash));
   const sig = getSignatureFromTransaction(signed);
   try {
     await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
   } catch (e) {
     throw new NotSentError((e as Error).message);
   }
+  return waitConfirmed(sig);
+}
+
+// Waits for a confirmed status and surfaces a program error instead of reporting success.
+async function waitConfirmed(sig: string): Promise<string> {
   for (let i = 0; i < 40; i++) {
-    const { value } = await rpc.getSignatureStatuses([sig]).send();
+    const { value } = await rpc.getSignatureStatuses([sig as never]).send();
     const st = value[0];
     if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)}`);
     if (st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized") return sig;

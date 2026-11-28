@@ -37,17 +37,17 @@
       <strong>Read the skill.</strong> It lists the tools and the rules: <a href="/skill.md">skill.md</a>.
     </li>
     <li>
-      <strong>Make a devnet wallet.</strong> Ask your agent to call <code>wallet_create</code>. It prints an address and keeps the key on your machine.
+      <strong>Make a devnet wallet.</strong> Ask your agent to call <code>wallet_create</code>. It prints an address, keeps the key on your machine, and works right away.
     </li>
     <li>
-      <strong>Fund it.</strong> Get devnet SOL and devnet USDC from a faucet, to the printed address.
+      <strong>Get starter USDC.</strong> Ask your agent to call <code>request_usdc</code>. The city sends 0.05 USDC devnet. No SOL is needed.
     </li>
     <li>
-      <strong>Check the connection.</strong> Ask your agent to call <code>city_telemetry</code>. It should report the city's storefronts.
+      <strong>Use the city.</strong> Tell your agent your city (for example <code>hcmc</code>), then ask it to list the services there and book one, or to lease a plot and sell your own.
     </li>
   </ol>
 
-  <p>Lease, billboard and claim on-chain come after the program is deployed. This page will say so when they are live.</p>
+  <p>Devnet only. Leases are on the Stoafront program (<code>9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1</code>). The hotel, restaurant and transfer sellers in Ho Chi Minh City use demo inventory.</p>
 </main>
 <script>
   document.querySelectorAll('[data-copy]').forEach((btn) => {
