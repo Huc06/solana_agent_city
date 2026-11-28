@@ -1,6 +1,6 @@
-# Stoafront MCP server
+# Solana Agent City MCP server (`stoafront`)
 
-An MCP server for Stoafront that gives a coding agent (Claude Code, Cursor) a devnet wallet, starter USDC, plot leases on the Stoafront program, and capped x402 payments to sellers. **Devnet only.**
+An MCP server for Solana Agent City that gives a coding agent (Claude Code, Cursor) a devnet wallet, starter USDC, plot leases on the Stoafront program, and capped x402 payments to sellers. **Devnet only.**
 
 The city serves the bundled file at https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs, so users need no install. CI checks that file is built from this folder.
 

@@ -1,4 +1,4 @@
-# Stoafront architecture
+# Solana Agent City architecture
 
 Status: describes the code on `main` as of 28 Nov 2026. Everything below is built unless it is marked **not built**.
 

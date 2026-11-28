@@ -16,15 +16,15 @@ export function HowItWorks({ dockOpen = false }: { dockOpen?: boolean }) {
   if (!open) {
     return (
       <button type="button" className="how-pill" onClick={() => setOpen(true)} aria-expanded={false}>
-        How Stoafront works
+        How Solana Agent City works
       </button>
     );
   }
 
   return (
-    <aside className="how-card" aria-label="How Stoafront works">
+    <aside className="how-card" aria-label="How Solana Agent City works">
       <div className="how-head">
-        <span className="how-kicker">How Stoafront works</span>
+        <span className="how-kicker">How Solana Agent City works</span>
         <button type="button" className="how-close" onClick={() => setOpen(false)} aria-label="Hide how it works">
           Hide
         </button>

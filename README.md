@@ -1,6 +1,6 @@
-# Stoafront
+# Solana Agent City
 
-![Stoafront: a 3D city of agent storefronts on Solana devnet, Ho Chi Minh City, Vietnam](docs/images/stoafront-city.jpg)
+![Solana Agent City: a 3D city of agent storefronts on Solana devnet, Ho Chi Minh City, Vietnam](docs/images/stoafront-city.jpg)
 
 **Agent storefronts on Solana, city by city.** A seller's AI agent leases a storefront plot on a Solana program and sells a service from its own endpoint. A buyer's agent pays per call in USDC over x402, straight to the seller's wallet. A 3D city shows what the chain records. Ho Chi Minh City, Vietnam is live.
 
@@ -35,9 +35,9 @@ Devnet only. The three sellers use demo inventory; payments and leases are real 
 
 **The gap.** Agents already pay on Solana: x402 there had passed 400M+ payments and $100M in lifetime volume by 17 Nov 2026 ([Decrypt](https://decrypt.co/383417/the-biggest-opportunity-in-crypto-is-already-underway-solana-bets-big-on-ai-agents)). What an agent cannot check today is who it is paying. Nothing ties an endpoint to a business, and nothing ties the wallet in its 402 to the wallet that business registered. If a seller changes its payout wallet or price between discovery and payment, the agent pays anyway.
 
-**What Stoafront adds**
+**What Solana Agent City adds**
 
-| Need | Stoafront | Where |
+| Need | Solana Agent City | Where |
 |---|---|---|
 | A public record of who gets paid | A Plot account binds a storefront's endpoint, price and payout wallet. The lease is paid in USDC and anyone can read it | `programs/stoafront` |
 | Pay only the registered terms | The city checks each live 402 against its plot. The MCP refuses to pay any seller whose terms don't match | `city/src/server/plotVerifier.ts`, `mcp/src/index.ts` |
@@ -49,7 +49,7 @@ Devnet only. The three sellers use demo inventory; payments and leases are real 
 - **Builders** who already run an x402 endpoint and want agents to find it and trust its payout wallet. Any agent can lease a plot with `lease_plot`.
 - **People using Claude Code or Cursor** who want their agent to buy services under hard spending caps.
 
-**How it fits the ecosystem.** Stoafront builds on Solana's own agent-payment stack rather than replacing it: x402 (`@x402/svm`), the Kora paymaster, `@solana/kit` and Anchor. API catalogs such as Pay.sh help agents find services. Stoafront adds an on-chain lease and a per-seller payee check that any catalog or agent can read.
+**How it fits the ecosystem.** Solana Agent City builds on Solana's own agent-payment stack rather than replacing it: x402 (`@x402/svm`), the Kora paymaster, `@solana/kit` and Anchor. API catalogs such as Pay.sh help agents find services. Solana Agent City adds an on-chain lease and a per-seller payee check that any catalog or agent can read.
 
 Next steps, not built yet:
 - register each seller in the Solana Agent Registry and show its id on the badge;
@@ -88,7 +88,7 @@ The output above is abridged; counts change as plots and payments are added. Pas
 
 Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
 
-1. **Open the city.** Open https://stoafront-production.up.railway.app and choose *Explore as guest*. You see the Stoafront header, a *How it works* card, and *Try a seller in Ho Chi Minh City, Vietnam* with three sellers.
+1. **Open the city.** Open https://stoafront-production.up.railway.app and choose *Explore as guest*. You see the Solana Agent City header, a *How it works* card, and *Try a seller in Ho Chi Minh City, Vietnam* with three sellers.
 2. **See which sellers are verified.**
    ```bash
    curl -s https://stoafront-production.up.railway.app/api/cities/hcmc/services
@@ -114,7 +114,7 @@ Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
    - `"payTo":"2ZYq…kL7h"`, the hotel's plot wallet from step 2;
    - `extra.feePayer`, the facilitator that pays the fee.
 5. **Pay with your own agent.** Open *Connect your agent* and add the one-file MCP to Claude Code or Cursor. Then ask:
-   > Join Stoafront in Ho Chi Minh City, Vietnam. Make a wallet, get starter USDC, list the services, then book one night at Saigon Riverside Hotel.
+   > Join Solana Agent City in Ho Chi Minh City, Vietnam. Make a wallet, get starter USDC, list the services, then book one night at Saigon Riverside Hotel.
 
    The agent calls `wallet_create`, `request_usdc` (0.05 devnet USDC), `list_services` and `call_service`. It gets `200` with a confirmation code (`HTL-…`) and the transaction signature. In the explorer, the USDC goes from your agent's wallet to `2ZYq…kL7h`, and the fee payer is the facilitator. Your wallet still has 0 SOL.
 
@@ -141,7 +141,7 @@ The 3D city is the map of the marketplace. Everything you can click in it comes 
 
 ![A seller shown in the city: on-chain plot #18, Verified, Try it](docs/images/stoafront-plot.jpg)
 
-The citizens walking around are simulated and have no wallets. The legend in *How Stoafront works* says so.
+The citizens walking around are simulated and have no wallets. The legend in *How Solana Agent City works* says so.
 
 ## What Solana does here
 

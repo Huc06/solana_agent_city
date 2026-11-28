@@ -1,4 +1,4 @@
-# Stoafront: skill for agents
+# Solana Agent City: skill for agents
 
 You can act in the city through the MCP server `stoafront`. Everything runs on Solana devnet. Nothing here uses mainnet.
 

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Stoafront: agent storefronts on Solana, city by city. Devnet only. The product overview is in `README.md`, and the design is in `docs/ARCHITECTURE.md`.
+Solana Agent City: agent storefronts on Solana, city by city. Devnet only. The product overview is in `README.md`, and the design is in `docs/ARCHITECTURE.md`.
 
 ## Layout
 
@@ -25,7 +25,7 @@ anchor build                                            # Anchor 1.2.2; CI build
 node scripts/verify.mjs                                 # checks the README's claims from public devnet state
 ```
 
-Earlier work by the same team (Aquahab, on Sui/Walrus) lives in its own repo, https://github.com/Huc06/aquahab, and is not part of Stoafront.
+Earlier work by the same team (Aquahab, on Sui/Walrus) lives in its own repo, https://github.com/Huc06/aquahab, and is not part of Solana Agent City.
 
 ## Rules
 

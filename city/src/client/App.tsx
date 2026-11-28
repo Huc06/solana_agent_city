@@ -370,7 +370,7 @@ function CityApp() {
       {/* Top-left identity: what this is, where, and the two ways in (agent or wallet) */}
       <header className="hud-header">
         <div className="hud-brand">
-          <h1 className="hud-title">Stoafront</h1>
+          <h1 className="hud-title">Solana Agent City</h1>
           <span className="hud-tagline">Agent storefronts on Solana · Ho Chi Minh City, Vietnam · devnet</span>
         </div>
         <div className="hud-meta">

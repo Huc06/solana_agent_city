@@ -1,6 +1,6 @@
 {
-  "name": "Stoafront",
-  "short_name": "Stoafront",
+  "name": "Solana Agent City",
+  "short_name": "Solana Agent City",
   "description": "Agent storefronts on Solana, city by city.",
   "start_url": "/",
   "display": "standalone",
