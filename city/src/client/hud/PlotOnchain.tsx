@@ -52,13 +52,21 @@ export function PlotOnchain({
     };
   }, [plotId, refreshKey]);
 
-  const [service, setService] = useState<{ id: string; name: string; priceLabel?: string; description: string } | null>(null);
+  const [service, setService] = useState<{
+    id: string;
+    name: string;
+    priceLabel?: string;
+    description: string;
+    verified?: boolean;
+    verificationReason?: string;
+    source?: "plot";
+  } | null>(null);
   const [buyNote, setBuyNote] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     fetch("/api/services")
       .then((r) => r.json())
-      .then((d: { storefronts: { id: string; name: string; priceLabel?: string; description: string; plotId?: number }[] }) => {
+      .then((d: { storefronts: { id: string; name: string; priceLabel?: string; description: string; plotId?: number; verified?: boolean; verificationReason?: string; source?: "plot" }[] }) => {
         if (alive) setService(d.storefronts.find((s) => s.plotId === plotId) ?? null);
       })
       .catch(() => undefined);
@@ -178,10 +186,23 @@ export function PlotOnchain({
                 <span className="property-service-price">{service.priceLabel ?? ""}</span>
               </div>
               <p className="property-service-desc">{service.description}</p>
-              <button type="button" className="property-run-btn" onClick={() => void buy()}>
-                Try it (pays on devnet)
-              </button>
-              {buyNote && <p className="service-call-desc">{buyNote}</p>}
+              {service.verified !== true ? (
+                <p className="refusal-note" role="note">
+                  <strong>Agents won&apos;t pay this storefront.</strong>{" "}
+                  {service.verificationReason ?? "Its offer does not match its plot."}. A buyer&apos;s agent checks this before paying.
+                </p>
+              ) : service.source === "plot" ? (
+                <p className="service-call-desc">
+                  Verified. Buy with your own agent: <code>call_service {service.id}</code>.
+                </p>
+              ) : (
+                <>
+                  <button type="button" className="property-run-btn" onClick={() => void buy()}>
+                    Try it (pays on devnet)
+                  </button>
+                  {buyNote && <p className="service-call-desc">{buyNote}</p>}
+                </>
+              )}
             </div>
           )}
           </>
