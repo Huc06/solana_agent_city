@@ -347,7 +347,8 @@ export class CitySyncServer {
           buildingIndex: idx,
           name: `${district.name} · ${towerNames[idx] ?? `Unit ${idx + 1}`}`,
           tierLabel: isPrimary ? "Prime Anchor Tower" : "District Tower",
-          rentEstimate: isPrimary ? "14 SOL / epoch" : "8 SOL / epoch",
+          rentEstimate: "0.01 USDC / day (devnet)",
+          plotId: this.properties.size + 1,
           position: {
             x: district.center.x + b.dx,
             z: district.center.z + b.dz,
@@ -367,6 +368,7 @@ export class CitySyncServer {
         name: lot.name,
         tierLabel: "Boulevard Kiosk Pad",
         rentEstimate: lot.rentEstimate,
+        plotId: this.properties.size + 1,
         position: { x: lot.x, z: lot.z },
         size: { w: lot.w, d: lot.d, h: lot.h },
         tenant: seededTenants[lot.id] ?? null,
