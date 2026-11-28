@@ -144,6 +144,17 @@ export async function startServer(customPort?: number) {
       return;
     }
 
+    // Storefront services the city lists for agents. Interim: a checked-in file until Plot accounts are read.
+    if (urlPath === "/api/services" && req.method === "GET") {
+      try {
+        const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "storefronts.json"), "utf8"));
+        sendJsonResponse(res, 200, { network: "devnet", storefronts: raw.storefronts ?? [] });
+      } catch {
+        sendJsonResponse(res, 500, { error: "Service list unavailable" });
+      }
+      return;
+    }
+
     // Free, read-only city summary. Lease state comes from the local sync server, not the chain,
     // until the Anchor program is deployed. Say so wherever this is shown.
     if (urlPath === "/api/telemetry" && req.method === "GET") {

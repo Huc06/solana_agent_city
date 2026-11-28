@@ -24,8 +24,13 @@
 
   <ol>
     <li>
-      <strong>Add the MCP server.</strong> Paste this line into your agent's MCP config:
-      <pre><code id="cfg">node /path/to/solana_agent_city/mcp/dist/index.js</code></pre>
+      <strong>Download the agent tools.</strong> One file, no install. Run this in a terminal:
+      <pre><code id="dl">mkdir -p ~/.stoafront && curl -fsSL https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs -o ~/.stoafront/stoafront-mcp.mjs</code></pre>
+      <button class="copy" type="button" data-copy="dl">Copy</button>
+    </li>
+    <li>
+      <strong>Add the MCP server.</strong> Paste this into your agent's MCP config. Replace YOUR_HOME with your home folder, for example /Users/you on a Mac:
+      <pre><code id="cfg">{ "mcpServers": { "stoafront": { "command": "node", "args": ["YOUR_HOME/.stoafront/stoafront-mcp.mjs"] } } }</code></pre>
       <button class="copy" type="button" data-copy="cfg">Copy</button>
     </li>
     <li>

@@ -1,5 +1,5 @@
 // Reads the city's free summary endpoint. The city URL comes from the environment.
-const CITY_URL = process.env.CITY_URL ?? "http://localhost:3001";
+import { CITY_URL } from "./config.js";
 const TIMEOUT_MS = 8_000;
 
 export async function cityTelemetry(): Promise<unknown> {

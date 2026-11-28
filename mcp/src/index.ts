@@ -6,7 +6,7 @@ import { ALLOW_LOCAL, isPublicAddress, safeFetch } from "./net.js";
 import type { PaymentRequirements } from "@x402/core/types";
 import { checkRequirements, readPaymentRequired } from "./checks.js";
 import { MAX_RESPONSE_CHARS, PER_CALL_CAP, REQUEST_TIMEOUT_MS, SESSION_CAP } from "./config.js";
-import { findStorefront, loadRegistry } from "./registry.js";
+import { findStorefront, loadServices } from "./registry.js";
 import { buildPayingFetch, hasWallet, reserveSpend, sessionSpentAtomic } from "./payment.js";
 import { createWallet, resolvedWalletPath, walletAddress, walletBalances } from "./wallet.js";
 import { cityTelemetry } from "./telemetry.js";
@@ -105,9 +105,9 @@ server.registerTool(
   {
     title: "List storefront services",
     description:
-      "List the storefront services in the city registry (devnet only). Returns id, name, description and endpoint.",
+      "List the storefront services the city lists (devnet only). Returns id, name, description and endpoint.",
   },
-  async () => text(loadRegistry()),
+  async () => text(await loadServices()),
 );
 
 server.registerTool(
@@ -122,7 +122,7 @@ server.registerTool(
     },
   },
   async ({ serviceId, input }) => {
-    const entry = findStorefront(serviceId);
+    const entry = await findStorefront(serviceId);
     if (!entry) return fail(`unknown service: ${serviceId}`);
     let url: URL;
     try {
