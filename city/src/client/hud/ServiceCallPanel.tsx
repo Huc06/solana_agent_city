@@ -122,7 +122,7 @@ export function ServiceCallPanel() {
       {message && <p className="service-call-msg" role="status">{message}</p>}
       <div className="service-call-title">Payments on chain</div>
       <p className="service-call-sub">
-        Every USDC payment into a seller&apos;s wallet, read from Solana devnet, including payments agents make
+        Every x402 purchase from a seller, read from Solana devnet (the facilitator paid the fee), including purchases agents make
         through the MCP.{" "}
         {distinctPayers > 0 && <>Distinct payer wallets: {distinctPayers} (the city&apos;s demo buyer and faucet not counted).</>}
       </p>
