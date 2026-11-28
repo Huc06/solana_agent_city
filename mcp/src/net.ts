@@ -82,8 +82,17 @@ const publicAgent = new Agent({ connect: { lookup: checkedLookup as never, timeo
 const localAgent = new Agent({ connect: { timeout: REQUEST_TIMEOUT_MS } });
 
 // fetch for endpoints: never follows redirects, and every connection is checked.
-export function safeFetch(input: string | URL, init: RequestInit = {}): Promise<Response> {
-  const url = new URL(String(input));
+// The x402 client passes a Request object, not a URL, so the Request is unpacked here.
+export async function safeFetch(input: string | URL | Request, init: RequestInit = {}): Promise<Response> {
+  if (input instanceof Request) {
+    const body = input.method === "GET" || input.method === "HEAD" ? undefined : await input.arrayBuffer();
+    return safeFetchUrl(input.url, { method: input.method, headers: input.headers, body, ...init });
+  }
+  return safeFetchUrl(String(input), init);
+}
+
+function safeFetchUrl(input: string, init: RequestInit): Promise<Response> {
+  const url = new URL(input);
   const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
   const host = url.hostname.replace(/^\[|\]$/g, "");
   // undici does not run the lookup hook for IP literals, so refuse them here.
