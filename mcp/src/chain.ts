@@ -81,6 +81,27 @@ export async function associatedTokenAddress(owner: Address): Promise<Address> {
   return ata;
 }
 
+export function encodeInitPlotData(plotId: number): Uint8Array {
+  return concat(disc("global:init_plot"), u32(plotId));
+}
+
+export function encodeLeaseData(args: {
+  days: number;
+  name: string;
+  endpoint: string;
+  pricePerCall: bigint;
+  payTo: Address;
+}): Uint8Array {
+  return concat(
+    disc("global:lease"),
+    u32(args.days),
+    borshString(args.name),
+    borshString(args.endpoint),
+    u64(args.pricePerCall),
+    addrEnc.encode(args.payTo),
+  );
+}
+
 function initPlotIx(plot: Address, payer: TransactionSigner, plotId: number): Instruction {
   return {
     programAddress: PROGRAM_ID,
@@ -89,7 +110,7 @@ function initPlotIx(plot: Address, payer: TransactionSigner, plotId: number): In
       { address: payer.address, role: 3, signer: payer } as never,
       { address: SYSTEM_PROGRAM, role: 0 },
     ],
-    data: concat(disc("global:init_plot"), u32(plotId)),
+    data: encodeInitPlotData(plotId),
   } as unknown as Instruction;
 }
 
@@ -110,14 +131,13 @@ function leaseIx(
       { address: address(DEVNET_USDC_MINT), role: 0 },
       { address: TOKEN_PROGRAM, role: 0 },
     ],
-    data: concat(
-      disc("global:lease"),
-      u32(args.days),
-      borshString(args.name),
-      borshString(args.endpoint),
-      u64(args.pricePerCall),
-      addrEnc.encode(args.payTo),
-    ),
+    data: encodeLeaseData({
+      days: args.days,
+      name: args.name,
+      endpoint: args.endpoint,
+      pricePerCall: args.pricePerCall,
+      payTo: args.payTo,
+    }),
   } as unknown as Instruction;
 }
 
