@@ -71844,6 +71844,9 @@ function reserveSpend(amount) {
   }
   sessionSpent += amount;
 }
+function releaseSpend(amount) {
+  sessionSpent = sessionSpent > amount ? sessionSpent - amount : 0n;
+}
 function hasWallet() {
   return Boolean(KEYPAIR_PATH);
 }
@@ -72034,6 +72037,8 @@ function leaseIx(plot, tenant, tenantUsdc, treasuryUsdc, args) {
     )
   };
 }
+var NotSentError = class extends Error {
+};
 async function sendAndConfirm(ixs, feePayer) {
   const { value: blockhash } = await rpc.getLatestBlockhash().send();
   let msg = pipe2(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayerSigner(feePayer, m));
@@ -72041,7 +72046,11 @@ async function sendAndConfirm(ixs, feePayer) {
   for (const ix of ixs) msg = appendTransactionMessageInstruction(ix, msg);
   const signed = await signTransactionMessageWithSigners(msg);
   const sig = getSignatureFromTransaction(signed);
-  await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
+  try {
+    await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
+  } catch (e6) {
+    throw new NotSentError(e6.message);
+  }
   for (let i = 0; i < 40; i++) {
     const { value } = await rpc.getSignatureStatuses([sig]).send();
     const st = value[0];
@@ -72125,6 +72134,7 @@ async function leasePlot(tenant, plotId, args) {
 }
 
 // src/index.ts
+init_index_node37();
 var log = (msg) => process.stderr.write(`[mcp] ${msg}
 `);
 function text(value) {
@@ -72243,6 +72253,11 @@ server.registerTool(
     const plan = { plotId, name, endpoint: url2.toString(), pricePerCallAtomic, payTo: payTo ?? walletAddr, days, rentAtomic: rent.toString(), network: "devnet" };
     if (dryRun) return text({ dryRun: true, plan, note: "Run again with dryRun false to sign the lease." });
     try {
+      address(plan.payTo);
+    } catch {
+      return fail("payTo is not a valid Solana address");
+    }
+    try {
       reserveSpend(rent);
     } catch (e6) {
       return fail(e6.message);
@@ -72252,6 +72267,7 @@ server.registerTool(
       const result = await leasePlot(signer, plotId, { days, name, endpoint: url2.toString(), pricePerCall: BigInt(pricePerCallAtomic), payTo: plan.payTo });
       return text({ ...plan, ...result, sessionSpentAtomic: sessionSpentAtomic().toString() });
     } catch (e6) {
+      if (e6 instanceof NotSentError) releaseSpend(rent);
       return fail(`lease failed: ${e6.message}`);
     }
   }

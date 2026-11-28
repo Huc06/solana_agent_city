@@ -10,9 +10,10 @@ import { findStorefront, loadServices } from "./registry.js";
 import { buildPayingFetch, hasWallet, reserveSpend, sessionSpentAtomic } from "./payment.js";
 import { createWallet, resolvedWalletPath, walletAddress, walletBalances } from "./wallet.js";
 import { cityTelemetry } from "./telemetry.js";
-import { PROGRAM_ID, RENT_PER_DAY_ATOMIC, leasePlot, readPlots } from "./chain.js";
+import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, leasePlot, readPlots } from "./chain.js";
+import { address } from "@solana/kit";
 import { walletSigner, walletAddress as addrOf } from "./wallet.js";
-import { reserveSpend as reserve } from "./payment.js";
+import { releaseSpend, reserveSpend as reserve } from "./payment.js";
 
 // stdout carries the MCP protocol, so logs go to stderr only.
 const log = (msg: string) => process.stderr.write(`[mcp] ${msg}\n`);
@@ -148,6 +149,12 @@ server.registerTool(
     const walletAddr = await addrOf(resolvedWalletPath());
     const plan = { plotId, name, endpoint: url.toString(), pricePerCallAtomic, payTo: payTo ?? walletAddr, days, rentAtomic: rent.toString(), network: "devnet" };
     if (dryRun) return text({ dryRun: true, plan, note: "Run again with dryRun false to sign the lease." });
+    // Check every input before reserving, so a bad input never holds spend.
+    try {
+      address(plan.payTo);
+    } catch {
+      return fail("payTo is not a valid Solana address");
+    }
     try {
       reserve(rent);
     } catch (e) {
@@ -158,6 +165,8 @@ server.registerTool(
       const result = await leasePlot(signer, plotId, { days, name, endpoint: url.toString(), pricePerCall: BigInt(pricePerCallAtomic), payTo: plan.payTo });
       return text({ ...plan, ...result, sessionSpentAtomic: sessionSpentAtomic().toString() });
     } catch (e) {
+      // A transaction the network refused was never sent, so its reservation is returned.
+      if (e instanceof NotSentError) releaseSpend(rent);
       return fail(`lease failed: ${(e as Error).message}`);
     }
   },

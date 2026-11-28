@@ -121,6 +121,9 @@ function leaseIx(
   } as unknown as Instruction;
 }
 
+// Thrown when the network refused the transaction before it was sent: nothing was paid.
+export class NotSentError extends Error {}
+
 async function sendAndConfirm(ixs: Instruction[], feePayer: TransactionSigner): Promise<string> {
   const { value: blockhash } = await rpc.getLatestBlockhash().send();
   // The kit message types are strict generics. The steps below are the documented order.
@@ -129,7 +132,11 @@ async function sendAndConfirm(ixs: Instruction[], feePayer: TransactionSigner): 
   for (const ix of ixs) msg = appendTransactionMessageInstruction(ix, msg);
   const signed = await signTransactionMessageWithSigners(msg);
   const sig = getSignatureFromTransaction(signed);
-  await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
+  try {
+    await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
+  } catch (e) {
+    throw new NotSentError((e as Error).message);
+  }
   for (let i = 0; i < 40; i++) {
     const { value } = await rpc.getSignatureStatuses([sig]).send();
     const st = value[0];
