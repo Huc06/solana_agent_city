@@ -223,7 +223,8 @@ export class CitySyncServer {
 
   private initProperties(): void {
     const now = Date.now();
-    const seededTenants: Record<string, PropertyTenant> = {
+    // Former demo tenants (named after real projects) are no longer used.
+    const _unusedSeededTenants: Record<string, PropertyTenant> = {
       "validator:0": {
         projectName: "Helius Pulse",
         tagline: "Low-latency RPC & validator slot telemetry",
@@ -354,7 +355,8 @@ export class CitySyncServer {
             z: district.center.z + b.dz,
           },
           size: { w: b.w, d: b.d, h: b.h },
-          tenant: seededTenants[id] ?? null,
+          // No seeded tenants: a plot shows a tenant only when it is leased on chain.
+          tenant: null,
         });
       });
     });
@@ -371,7 +373,7 @@ export class CitySyncServer {
         plotId: this.properties.size + 1,
         position: { x: lot.x, z: lot.z },
         size: { w: lot.w, d: lot.d, h: lot.h },
-        tenant: seededTenants[lot.id] ?? null,
+        tenant: null,
       });
     });
   }

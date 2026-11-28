@@ -45,6 +45,44 @@ export function PlotOnchain({
     };
   }, [plotId, refreshKey]);
 
+  const [service, setService] = useState<{ id: string; name: string; priceLabel?: string; description: string } | null>(null);
+  const [buyNote, setBuyNote] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/services")
+      .then((r) => r.json())
+      .then((d: { storefronts: { id: string; name: string; priceLabel?: string; description: string; plotId?: number }[] }) => {
+        if (alive) setService(d.storefronts.find((s) => s.plotId === plotId) ?? null);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [plotId]);
+  const buy = async () => {
+    if (!service) return;
+    setBuyNote("Paying on devnet…");
+    try {
+      const res = await fetch("/api/services/call", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ serviceId: service.id }),
+      });
+      const d = (await res.json()) as { status?: number; body?: string; explorer?: string | null; error?: string };
+      if (!res.ok || d.error) return setBuyNote(d.error ?? "Call failed");
+      let ref = "";
+      try {
+        const j = JSON.parse(d.body ?? "{}") as Record<string, unknown>;
+        ref = String(j.confirmation ?? j.booking ?? "");
+      } catch {
+        /* not JSON */
+      }
+      setBuyNote(d.explorer ? `Paid. ${ref} · ${d.explorer}` : `No payment settled. Status ${d.status}.`);
+    } catch {
+      setBuyNote("Call failed");
+    }
+  };
+
   const now = Date.now() / 1000;
   const leased = Boolean(plot && plot.tenant && plot.paidUntil > now);
   useEffect(() => {
@@ -59,6 +97,7 @@ export function PlotOnchain({
       {plot === undefined && !error && <p className="service-call-desc">Reading devnet…</p>}
       {plot !== undefined && !error && (
         leased ? (
+          <>
           <p>
             Leased on devnet by <code>{short(plot!.tenant!)}</code> until{" "}
             {new Date(plot!.paidUntil * 1000).toLocaleString()}.{" "}
@@ -66,6 +105,20 @@ export function PlotOnchain({
               view account
             </a>
           </p>
+          {service && (
+            <div className="property-service-card">
+              <div className="property-service-head">
+                <span className="property-service-name">{service.name}</span>
+                <span className="property-service-price">{service.priceLabel ?? ""}</span>
+              </div>
+              <p className="property-service-desc">{service.description}</p>
+              <button type="button" className="property-run-btn" onClick={() => void buy()}>
+                Try it (pays on devnet)
+              </button>
+              {buyNote && <p className="service-call-desc">{buyNote}</p>}
+            </div>
+          )}
+          </>
         ) : (
           <p>Not leased on devnet. Rent is 0.01 USDC per day.</p>
         )
