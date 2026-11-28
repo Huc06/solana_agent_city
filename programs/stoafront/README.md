@@ -1,39 +1,56 @@
 # Stoafront Anchor program
 
+The plot registry for Stoafront. Each Plot account records:
+- who leases a storefront;
+- the storefront's endpoint;
+- its price per call;
+- the wallet that gets paid.
+
+Devnet only.
+
 ## Deployment
 
-- **Program ID:** `9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1`
-- **Cluster:** Solana devnet only
-- **Deploy transaction:** Not available. Deployment was not attempted because the workspace had less than 500 MiB free before a build could safely run.
-- **Explorer link:** Not available until a devnet deployment transaction exists.
+| | |
+|---|---|
+| Program id | [`9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1`](https://explorer.solana.com/address/9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1?cluster=devnet) |
+| Cluster | Solana devnet |
+| Deploy | [`5gmfozUx…UawP4`](https://explorer.solana.com/tx/5gmfozUx1NmjQBYUZS4SbrBGymLkfETsbauQL5Rd42i8Tp621RC9Yq1VJMpf4FWXHWppfTNZgMHT9h3jQP2UawP4?cluster=devnet) (28 Nov 2026) |
+| Upgrade (template layout, treasury and mint checks, events) | [`5vXavjCD…aeKcX`](https://explorer.solana.com/tx/5vXavjCDVkkgyw9Hg98Mvx889ZkN2onNqAqGZkQgZKWQupobrCXgJiw7BjoW5hmaT2EJyiVDpZZZZuUKGPAaeKcX?cluster=devnet) (28 Nov 2026) |
+| Upgrade authority | `DHMaYgUMAjjjdomjhTwfQgkPvi7fM87f6H9Dtd4CCAwt` (team devnet wallet) |
+| Build | Anchor 1.2.2 in CI ([`anchor-build.yml`](../../.github/workflows/anchor-build.yml)) |
 
-## Test result
+## Instructions
 
-Tests were not run. The local-validator build and JavaScript dependencies were not installed because they would take the filesystem below the required 500 MiB free-space cutoff.
+| Instruction | Who | What it checks and does | Code |
+|---|---|---|---|
+| `init_plot(plot_id)` | anyone (the payer funds the account) | Creates a vacant Plot PDA at seeds `["plot", plot_id u32 LE]`. Permissionless for the demo; all 20 city plots exist | [`init_plot.rs`](src/instructions/init_plot.rs) |
+| `lease(days, name, endpoint, price_per_call, pay_to)` | tenant (signer) | Plot vacant or expired; 1–365 days; name ≤ 32 bytes, endpoint ≤ 200 bytes; mint is devnet USDC; treasury token account owned by the treasury; tenant and treasury accounts differ. Then `transfer_checked` CPI of 0.01 USDC per day to the treasury, and `paid_until = now + days` | [`lease.rs`](src/instructions/lease.rs) |
+| `update(endpoint, price_per_call, billboard_uri)` | current tenant only | Lengths. Updates the plot | [`update.rs`](src/instructions/update.rs) |
+| `vacate()` | tenant any time; anyone after `paid_until` | Clears the tenant | [`vacate.rs`](src/instructions/vacate.rs) |
 
-The test uses a freshly created local Token Program mint and token accounts. It compiles the program with the `local-test` feature, which relaxes only the fixed devnet-mint check for the local-validator test. A regular `anchor build` keeps the production restriction to devnet USDC mint `4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU`.
+Events: `PlotInitialized`, `PlotLeased`, `PlotUpdated`, `PlotVacated` ([`events.rs`](src/events.rs)).
 
-## Rebuild and rerun
+## Known limits
 
-After freeing sufficient disk space:
+- `lease` does not clear the previous tenant's `billboard_uri`.
+- `vacate` leaves the old `pay_to`, `endpoint` and `name` in place. Readers treat a plot with no tenant as vacant.
+- There is no renew instruction: a tenant extends with `vacate`, then `lease`.
+- There is one service per plot.
+- Verification that a seller's 402 matches its plot happens off chain, in the city (`city/src/server/plotVerifier.ts`).
+
+## Tests
+
+[`tests/stoafront.ts`](../../tests/stoafront.ts) targets a local validator with a fresh test mint. The program hard-codes the devnet USDC mint and treasury owner ([`constants.rs`](src/constants.rs)), and has no test feature to relax them. As written, the test cannot pass on localnet, and it has not been run.
+
+The behaviour on devnet is checked from public state by [`scripts/verify.mjs`](../../scripts/verify.mjs). It confirms:
+- the program is executable;
+- the Plot accounts decode;
+- the verified sellers' terms match their plots;
+- a lease was sponsored by Kora.
+
+## Build and deploy
 
 ```sh
-# Install test-only JavaScript dependencies. This creates ignored tests/node_modules/.
-pnpm --dir tests install
-
-# Build the production devnet program with Rust stable.
-NO_DNA=1 anchor build
-
-# Run the local-validator integration suite using its local test mint.
-NO_DNA=1 anchor test --provider.cluster localnet --validator legacy -- --features local-test
-
-# Deploy the production build to devnet using the dedicated payer and upgrade authority.
-NO_DNA=1 anchor deploy --provider.cluster devnet \
-  --provider.wallet /Users/huc/.config/solana/stoafront-devnet.json
-```
-
-After deployment, replace the two unavailable deployment fields above with the transaction signature and:
-
-```text
-https://explorer.solana.com/tx/<signature>?cluster=devnet
+anchor build                                    # Anchor 1.2.2
+anchor deploy --provider.cluster devnet         # upgrade authority wallet required
 ```

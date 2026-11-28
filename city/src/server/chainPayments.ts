@@ -1,6 +1,6 @@
 import type { OnchainPlot } from "./chainPlots";
 
-// Reads USDC payments into each leased plot's payout wallet from devnet. Payments that agents make
+// Reads x402 purchases (USDC into a leased plot's payout wallet, fee paid by the facilitator) from devnet. Payments that agents make
 // through the MCP go straight from buyer to seller and never touch this server, so the chain is the
 // only place to see them. Read-only: one getSignaturesForAddress per payout token account per sync,
 // and one getTransaction per new signature. Nothing here is invented: every event has a signature.
@@ -116,7 +116,10 @@ export async function refreshPayments(plots: OnchainPlot[], notSales: string[] =
           if (s.err || seen.has(s.signature)) continue;
           if (txReads >= MAX_TX_READS_PER_SYNC) break;
           txReads += 1;
-          const tx = await rpc<{ meta: { preTokenBalances?: TokenBalance[]; postTokenBalances?: TokenBalance[] } } | null>(
+          const tx = await rpc<{
+            meta: { preTokenBalances?: TokenBalance[]; postTokenBalances?: TokenBalance[] };
+            transaction?: { message?: { accountKeys?: { pubkey: string }[] } };
+          } | null>(
             "getTransaction",
             [s.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 1, commitment: "confirmed" }],
           );
@@ -126,6 +129,10 @@ export async function refreshPayments(plots: OnchainPlot[], notSales: string[] =
           const { received, payer } = readTransfer(tx.meta, payTo);
           if (received <= 0n) continue; // outgoing, for example a withdrawal to the owner
           if (payer && notSales.includes(payer)) continue; // starter USDC from the city faucet
+          // An x402 purchase is settled by the facilitator, which pays the fee. A payer that paid its
+          // own fee made a direct transfer (for example funding a seller), so it is not counted as a sale.
+          const feePayer = tx.transaction?.message?.accountKeys?.[0]?.pubkey;
+          if (!feePayer || feePayer === payer) continue;
           events.push({
             signature: s.signature,
             plotId: plot.plotId,

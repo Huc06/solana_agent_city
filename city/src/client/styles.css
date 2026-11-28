@@ -2376,3 +2376,32 @@ body,
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Breathing room between the floating panels (desktop) */
+@media (min-width: 901px) {
+  .how-card,
+  .how-pill {
+    top: 104px;
+  }
+  .minimap-card {
+    right: 24px;
+  }
+  .service-call-panel {
+    top: 328px;
+    right: 24px;
+    padding: 16px 18px;
+    max-height: calc(100vh - 328px - 80px);
+  }
+  .how-card {
+    padding: 16px 18px 18px;
+  }
+  .how-steps {
+    gap: 12px;
+  }
+  .service-call-row {
+    padding: 12px 0;
+  }
+  .service-call-feed {
+    gap: 8px;
+  }
+}
