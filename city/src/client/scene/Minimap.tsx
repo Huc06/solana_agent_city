@@ -420,15 +420,6 @@ export function Minimap({
                   strokeWidth={1.8}
                 />
 
-                {/* Agent name label */}
-                <text
-                  x={0}
-                  y={-7.5}
-                  textAnchor="middle"
-                  className="minimap-agent-label"
-                >
-                  {agent.name}
-                </text>
               </g>
             ))}
           </svg>

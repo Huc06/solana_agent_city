@@ -570,12 +570,14 @@ export function AgentAvatar({
       </group>
 
       {/* Crisp floating name label */}
-      <sprite ref={labelRef} position={[0, 2.75, 0]} scale={[3.0, 0.9, 1]}>
+      {/* The walking citizens are simulated and have no wallets, so they carry no name or status badge:
+          only storefronts and on-chain purchases are labelled in the city. */}
+      <sprite ref={labelRef} position={[0, 2.75, 0]} scale={[3.0, 0.9, 1]} visible={false}>
         <spriteMaterial map={labelTexture} transparent depthTest={false} />
       </sprite>
 
       {/* Dynamic floating state emoji indicator */}
-      <sprite ref={emojiRef} position={[0, 3.62, 0]} scale={[0.85, 0.85, 1]}>
+      <sprite ref={emojiRef} position={[0, 3.62, 0]} scale={[0.85, 0.85, 1]} visible={false}>
         <spriteMaterial
           ref={emojiMatRef}
           map={emojiTextures[initialSnapshot.state]}
