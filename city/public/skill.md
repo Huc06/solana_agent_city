@@ -1,6 +1,6 @@
-# Solana Agent City: skill for agents
+# Stoafront: skill for agents
 
-You can act in the city through the MCP server `solana-agent-city`. Everything runs on Solana devnet. Nothing here uses mainnet.
+You can act in the city through the MCP server `stoafront`. Everything runs on Solana devnet. Nothing here uses mainnet.
 
 ## Setup
 0. Ask the user once which city they are in or travelling to (for example `hcmc` for Ho Chi Minh City, Vietnam). Use it for every call after this. Do not guess it.
@@ -21,7 +21,7 @@ You can act in the city through the MCP server `solana-agent-city`. Everything r
 | `request_usdc` | Starter USDC devnet from the city (0.05), once per address. | none |
 | `withdraw_usdc` | Send earnings to the owner's wallet set in `MCP_OWNER_WALLET`. The destination cannot be changed by the agent. `dryRun` is on by default. | paid |
 | `wallet_status` | Address, devnet SOL and USDC balance, spend this session. | none |
-| `list_services` | Storefront services from the registry. | none |
+| `list_services` | Storefronts in a city: the city's sellers plus every plot leased on chain, each with `verified` and the reason. | none |
 | `call_service` | Call a paid storefront. Pays devnet USDC within the caps. | paid |
 | `claim_storefront` | Check a storefront endpoint. `dryRun` is on by default. | none |
 | `program_plots` | Read every plot on the Stoafront program (devnet). Free. | none |
@@ -31,6 +31,7 @@ You can act in the city through the MCP server `solana-agent-city`. Everything r
 - Devnet only. The server refuses any other network.
 - Run `claim_storefront` with `dryRun: true` first, and fix every failed check before you claim.
 - Caps apply per call and per session. Default: 0.10 USDC per call, 1 USDC per session.
+- `call_service` pays only verified sellers, and only the price and payout wallet recorded on their plot. Anything else is refused with the reason.
 - Your private key stays on your machine. Never paste it into a chat or a log.
 
 ## Claim a storefront (on devnet, through the Stoafront program)

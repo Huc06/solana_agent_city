@@ -39,14 +39,14 @@ async function assertEndpoint(endpoint: string): Promise<URL> {
   return url;
 }
 
-const server = new McpServer({ name: "solana-agent-city", version: "0.1.0" });
+const server = new McpServer({ name: "stoafront", version: "0.1.0" });
 
 server.registerTool(
   "city_telemetry",
   {
     title: "City summary",
     description:
-      "Read the city's storefronts and leases. Free and read-only. Lease state is local to the city server until the Anchor program is deployed.",
+      "Read the city summary: Plot accounts read from the Stoafront program on devnet, each leased plot's Verified check, and the 3D city's state. Free and read-only.",
   },
   async () => {
     try {
@@ -350,7 +350,7 @@ server.registerTool(
   {
     title: "Check or claim a storefront",
     description:
-      "Check an x402 endpoint before it can be a storefront. With dryRun (the default) it reports each check and changes nothing. Claiming on-chain needs the Anchor program and is not available yet.",
+      "Check an x402 endpoint before leasing a plot for it: network, scheme, devnet USDC, price under the cap, and payTo. It only reports; it changes nothing. To open the storefront on chain, call lease_plot with this endpoint, its price, and payTo set to the wallet in this 402.",
     inputSchema: {
       endpoint: z.string().url(),
       name: z.string().min(1).max(64).optional(),
@@ -370,7 +370,7 @@ server.registerTool(
       { perCallCap: PER_CALL_CAP },
     );
     if (!dryRun) {
-      return fail("on-chain lease is not available yet: it needs the Anchor program. Use dryRun to see the checks.");
+      return fail("claim_storefront only checks. To open the storefront on chain, call lease_plot with this endpoint, its price, and payTo set to the wallet in the 402.");
     }
     return text({ dryRun: true, name: name ?? null, ready: report.ok, checks: report.checks });
   },
