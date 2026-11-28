@@ -11,6 +11,14 @@ interface ListedService {
   source?: "plot";
 }
 
+interface SellerStats {
+  plotId: number;
+  seller: string;
+  purchases: number;
+  amountAtomic: string;
+  payers: number;
+}
+
 export interface ChainPayment {
   signature: string;
   plotId: number;
@@ -60,6 +68,7 @@ export function ServiceCallPanel({
   const [services, setServices] = useState<ListedService[]>([]);
   const [payments, setPayments] = useState<ChainPayment[]>([]);
   const [distinctPayers, setDistinctPayers] = useState(0);
+  const [leaders, setLeaders] = useState<SellerStats[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -76,7 +85,8 @@ export function ServiceCallPanel({
       // The panel pays from the city's demo buyer, so it offers only the city's own listed sellers.
       // Sellers who leased a plot themselves are listed for agents, which pay from their own wallets.
       setServices(((s as { storefronts: ListedService[] }).storefronts ?? []).filter((x) => x.source !== "plot"));
-      const pay = c as { payments?: ChainPayment[]; distinctPayers?: number };
+      const pay = c as { payments?: ChainPayment[]; distinctPayers?: number; sellers?: SellerStats[] };
+      setLeaders(pay.sellers ?? []);
       const list = pay.payments ?? [];
       if (seenRef.current === null) {
         seenRef.current = new Set(list.map((x) => x.signature));
@@ -194,6 +204,32 @@ export function ServiceCallPanel({
             ))}
           </ul>
           {message && <p className="service-call-msg" role="status">{message}</p>}
+
+          {leaders.length > 0 && (
+            <>
+              <div className="section-title">Top sellers right now</div>
+              <p className="service-call-sub">Ranked by recent purchases on chain.</p>
+              <ol className="leaderboard">
+                {leaders.slice(0, 5).map((l, i) => {
+                  const top = leaders[0]?.purchases || 1;
+                  return (
+                    <li key={l.plotId}>
+                      <span className="lb-rank">{i + 1}</span>
+                      <span className="lb-main">
+                        <button type="button" className="lb-name" onClick={() => onLocate?.(l.plotId)} title="Show in city">
+                          {l.seller}
+                        </button>
+                        <span className="lb-bar" aria-hidden="true"><span style={{ width: `${Math.max(8, (l.purchases / top) * 100)}%` }} /></span>
+                      </span>
+                      <span className="lb-stats">
+                        {l.purchases} · {usdc(l.amountAtomic)} USDC · {l.payers} {l.payers === 1 ? "payer" : "payers"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ol>
+            </>
+          )}
 
           <div className="section-title">Purchases on chain</div>
           <p className="service-call-sub">

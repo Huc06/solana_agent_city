@@ -108,6 +108,22 @@ export function PlotOnchain({
     "})",
   ].join("\n");
   const [copied, setCopied] = useState(false);
+  // This seller's recent on-chain sales, from the same read-back the purchases list uses.
+  const [sales, setSales] = useState<{ purchases: number; amountAtomic: string; payers: number } | null>(null);
+  useEffect(() => {
+    let stop = false;
+    fetch("/api/payments")
+      .then((r) => r.json())
+      .then((d: { sellers?: { plotId: number; purchases: number; amountAtomic: string; payers: number }[] }) => {
+        if (stop) return;
+        const row = (d.sellers ?? []).find((x) => x.plotId === plotId);
+        setSales(row ? { purchases: row.purchases, amountAtomic: row.amountAtomic, payers: row.payers } : null);
+      })
+      .catch(() => undefined);
+    return () => {
+      stop = true;
+    };
+  }, [plotId, refreshKey]);
   const copyPrompt = async () => {
     try {
       await navigator.clipboard.writeText(prompt);
@@ -131,6 +147,15 @@ export function PlotOnchain({
             <dd><code>{short(plot!.tenant!)}</code></dd>
             <dt>Lease ends</dt>
             <dd>{new Date(plot!.paidUntil * 1000).toLocaleString()}</dd>
+            {sales && (
+              <>
+                <dt>Recent sales</dt>
+                <dd>
+                  {sales.purchases} {sales.purchases === 1 ? "purchase" : "purchases"} · {(Number(sales.amountAtomic) / 1e6).toFixed(2)} USDC ·{" "}
+                  {sales.payers} {sales.payers === 1 ? "payer" : "payers"}
+                </dd>
+              </>
+            )}
             <dt>Account</dt>
             <dd>
               <a href={`https://explorer.solana.com/address/${plot!.address}?cluster=devnet`} target="_blank" rel="noreferrer">
