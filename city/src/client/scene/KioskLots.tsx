@@ -460,6 +460,7 @@ export function KioskLots({
         name: lot.name,
         tierLabel: "Boulevard Kiosk Pad",
         rentEstimate: lot.rentEstimate,
+        plotId: 0, // placeholder until the server sends real plot ids
         position: { x: lot.x, z: lot.z },
         size: { w: lot.w, d: lot.d, h: lot.h },
         tenant: null,

@@ -41,7 +41,7 @@ body,
   position: fixed;
   top: 20px;
   left: 24px;
-  z-index: 10;
+  z-index: 30; /* above the property and services panels, so the wallet menu is never covered */
   display: flex;
   align-items: baseline;
   gap: 14px;
@@ -1886,3 +1886,7 @@ body,
   padding: 0 18px;
   font-size: 0.95rem;
 }
+
+.plot-steps { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 12px; }
+.plot-steps a { color: var(--accent-solana); }
+.plot-command { margin: 4px 0 0; padding: 6px 8px; border-radius: 6px; background: rgba(2, 6, 23, 0.6); font-family: var(--font-mono); font-size: 11px; white-space: pre-wrap; overflow-wrap: anywhere; }

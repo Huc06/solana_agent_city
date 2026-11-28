@@ -101,6 +101,8 @@ export interface CityProperty {
   name: string;
   tierLabel: string;
   rentEstimate: string;
+  /** Plot id on the Stoafront program (devnet). Stable: assigned in creation order, from 1. */
+  plotId: number;
   position: { x: number; z: number };
   size: { w: number; d: number; h: number };
   tenant: PropertyTenant | null;

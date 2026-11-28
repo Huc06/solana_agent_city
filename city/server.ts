@@ -230,6 +230,7 @@ export async function startServer(customPort?: number) {
           name: p.name,
           district: p.districtId,
           leased: Boolean(p.tenant),
+          plotId: p.plotId,
         })),
         });
       })();

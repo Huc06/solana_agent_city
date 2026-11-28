@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { DISTRICTS } from "../../shared/cityLayout";
 import type { AgentId, CityProperty } from "../../shared/types";
+import { PlotOnchain } from "./PlotOnchain";
 
 interface PropertyPanelProps {
   property: CityProperty;
@@ -274,11 +275,8 @@ export function PropertyPanel({
         <div className="property-panel-body">
           <div className="property-vacant-banner">
             <span className="property-status-badge is-vacant">For Lease</span>
-            <span>
-              Free plot. Rent is 0.01 USDC devnet per day. Lease it from your agent with the
-              <code> lease_plot </code> MCP tool. A wallet lease button comes next.
-            </span>
           </div>
+          <PlotOnchain plotId={property.plotId} />
         </div>
       )}
     </aside>

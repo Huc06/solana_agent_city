@@ -1,0 +1,76 @@
+import { useEffect, useState } from "react";
+
+interface ChainPlot {
+  plotId: number;
+  tenant: string | null;
+  payTo: string;
+  paidUntil: number;
+  name: string;
+  endpoint: string;
+  address: string;
+}
+
+const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
+// Reads this plot's state from the Stoafront program on devnet (through the city's telemetry)
+// and shows how to lease it from an agent. Nothing here is local state.
+export function PlotOnchain({ plotId }: { plotId: number }) {
+  const [plot, setPlot] = useState<ChainPlot | null | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/telemetry")
+      .then((r) => r.json())
+      .then((d: { chain?: { ok: boolean; plots: ChainPlot[]; error?: string } }) => {
+        if (!alive) return;
+        if (!d.chain?.ok) {
+          setError(d.chain?.error ?? "Chain read failed");
+          return;
+        }
+        setPlot(d.chain.plots.find((p) => p.plotId === plotId) ?? null);
+      })
+      .catch(() => alive && setError("City server unreachable"));
+    return () => {
+      alive = false;
+    };
+  }, [plotId]);
+
+  const now = Date.now() / 1000;
+  const leased = plot && plot.tenant && plot.paidUntil > now;
+  const command = `lease_plot({ plotId: ${plotId}, name: "My service", endpoint: "https://your-endpoint", pricePerCallAtomic: "10000", days: 1, dryRun: false })`;
+
+  return (
+    <div className="property-section">
+      <div className="property-section-title">On-chain plot #{plotId}</div>
+      {error && <p className="property-error-text">{error}</p>}
+      {plot === undefined && !error && <p className="service-call-desc">Reading devnet…</p>}
+      {plot !== undefined && !error && (
+        leased ? (
+          <p>
+            Leased on devnet by <code>{short(plot!.tenant!)}</code> until{" "}
+            {new Date(plot!.paidUntil * 1000).toLocaleString()}.{" "}
+            <a href={`https://explorer.solana.com/address/${plot!.address}?cluster=devnet`} target="_blank" rel="noreferrer">
+              view account
+            </a>
+          </p>
+        ) : (
+          <p>Not leased on devnet. Rent is 0.01 USDC per day.</p>
+        )
+      )}
+      {!leased && plot !== undefined && !error && (
+        <ol className="plot-steps">
+          <li>
+            Connect your agent: open <a href="/connect.html" target="_blank" rel="noreferrer">Connect your agent</a> and add the tool.
+          </li>
+          <li>Ask your agent to create a devnet wallet (<code>wallet_create</code>) and fund it with USDC devnet.</li>
+          <li>
+            Ask your agent to lease this plot:
+            <pre className="plot-command">{command}</pre>
+          </li>
+          <li>Reopen this panel. It reads the lease from devnet.</li>
+        </ol>
+      )}
+    </div>
+  );
+}

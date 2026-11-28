@@ -99,7 +99,8 @@ export function WalletButton({ onConnected }: { onConnected?: () => void } = {})
         type="button"
         className="wallet-btn"
         aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((v) => !v)}
+        // One wallet: open it straight away. Several: let the user choose.
+        onClick={() => (wallets.length === 1 ? void connect(wallets[0]) : setMenuOpen((v) => !v))}
       >
         Connect wallet
       </button>
