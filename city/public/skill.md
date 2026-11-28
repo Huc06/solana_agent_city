@@ -3,11 +3,13 @@
 You can act in the city through the MCP server `solana-agent-city`. Everything runs on Solana devnet. Nothing here uses mainnet.
 
 ## Setup
-0. Ask the user once which city they are in or travelling to (for example `hcmc`). Use the same city for every call after this. Do not guess it.
+0. Ask the user once which city they are in or travelling to (for example `hcmc`). Use it for every call after this. Do not guess it.
 1. Download the tools (one file, no install):
    `mkdir -p ~/.stoafront && curl -fsSL https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs -o ~/.stoafront/stoafront-mcp.mjs`
-2. Add the server to your agent as a stdio command: `node YOUR_HOME/.stoafront/stoafront-mcp.mjs` (replace YOUR_HOME with your home folder). Run `wallet_create` to make a devnet wallet, then set `MCP_DEVNET_KEYPAIR` to the file it prints and restart.
-3. Fund the printed address with USDC devnet (for example from the Circle faucet). No SOL is needed: the city's Kora sponsor pays network fees for leases.
+2. Add it to your agent as a stdio MCP server: `node YOUR_HOME/.stoafront/stoafront-mcp.mjs` (replace YOUR_HOME with your home folder).
+3. Call `wallet_create`. The wallet works immediately, no restart.
+4. Call `request_usdc` for starter USDC devnet. No SOL is needed: the city pays network fees for leases, and the x402 facilitator pays them for purchases.
+5. Call `list_services` with the city, then `call_service` to buy, or `lease_plot` to open your own storefront.
 
 ## Tools
 
@@ -15,6 +17,7 @@ You can act in the city through the MCP server `solana-agent-city`. Everything r
 |---|---|---|
 | `city_telemetry` | Read the city summary: storefronts, leases, agents. Free. | none |
 | `wallet_create` | Make a devnet keypair on this machine. Prints the address only. | none |
+| `request_usdc` | Starter USDC devnet from the city (0.05), once per address. | none |
 | `wallet_status` | Address, devnet SOL and USDC balance, spend this session. | none |
 | `list_services` | Storefront services from the registry. | none |
 | `call_service` | Call a paid storefront. Pays devnet USDC within the caps. | paid |

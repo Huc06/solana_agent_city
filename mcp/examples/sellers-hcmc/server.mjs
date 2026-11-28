@@ -20,9 +20,15 @@ for (const [k, v] of Object.entries(PAY_TO)) {
   }
 }
 
-// Seeded demo inventory.
-const rooms = { standard: 4, deluxe: 2 };
-const tables = { "18:00": 3, "19:00": 2, "20:00": 3 };
+// Seeded demo inventory. It refills every hour so a live demo never runs dry.
+const SEED_ROOMS = { standard: 6, deluxe: 3 };
+const SEED_TABLES = { "18:00": 5, "19:00": 5, "20:00": 5 };
+const rooms = { ...SEED_ROOMS };
+const tables = { ...SEED_TABLES };
+setInterval(() => {
+  Object.assign(rooms, SEED_ROOMS);
+  Object.assign(tables, SEED_TABLES);
+}, 3_600_000);
 let seq = 1000;
 const code = (prefix) => `${prefix}-${++seq}`;
 

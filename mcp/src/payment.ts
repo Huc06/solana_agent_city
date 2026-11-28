@@ -3,7 +3,8 @@ import type { PaymentRequirements } from "@x402/core/types";
 import { createKeyPairSignerFromBytes } from "@solana/kit";
 import { wrapFetchWithPayment, x402Client } from "@x402/fetch";
 import { registerExactSvmScheme } from "@x402/svm/exact/client";
-import { DEVNET_NETWORK, KEYPAIR_PATH, SESSION_CAP } from "./config.js";
+import { DEVNET_NETWORK, SESSION_CAP } from "./config.js";
+import { resolvedWalletPath } from "./wallet.js";
 import { safeFetch } from "./net.js";
 
 // Session spend is counted in atomic USDC and lives only in this process.
@@ -30,16 +31,18 @@ export function releaseSpend(amount: bigint): void {
   sessionSpent = sessionSpent > amount ? sessionSpent - amount : 0n;
 }
 
+// The wallet is MCP_DEVNET_KEYPAIR if set, otherwise the file wallet_create writes.
+// So a wallet made in this session works right away, with no restart.
 export function hasWallet(): boolean {
-  return Boolean(KEYPAIR_PATH);
+  return fs.existsSync(resolvedWalletPath());
 }
 
 // Loads a Solana CLI keypair file (JSON array of 64 bytes). The key is never logged.
 // The policy only lets the client pay the exact requirement that was checked and reserved.
 // If the endpoint changes its terms on the retry, no option matches and nothing is paid.
 export async function buildPayingFetch(expected: PaymentRequirements): Promise<typeof globalThis.fetch> {
-  if (!KEYPAIR_PATH) throw new Error("MCP_DEVNET_KEYPAIR is not set");
-  const bytes = Uint8Array.from(JSON.parse(fs.readFileSync(KEYPAIR_PATH, "utf8")) as number[]);
+  if (!hasWallet()) throw new Error("no devnet wallet yet: run wallet_create");
+  const bytes = Uint8Array.from(JSON.parse(fs.readFileSync(resolvedWalletPath(), "utf8")) as number[]);
   const signer = await createKeyPairSignerFromBytes(bytes);
   const client = new x402Client();
   registerExactSvmScheme(client, { signer, networks: [DEVNET_NETWORK] });
