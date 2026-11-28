@@ -230,46 +230,6 @@ export function PropertyPanel({
           </div>
 
           <div className="property-section">
-            <div className="property-section-title">3D Building Billboard</div>
-            <div className="property-billboard-box">
-              {tenant.billboardImageUrl && (
-                <img
-                  src={tenant.billboardImageUrl}
-                  alt={`${tenant.projectName} 3D billboard`}
-                  className="property-billboard-preview"
-                  referrerPolicy="no-referrer"
-                />
-              )}
-              <input
-                type="text"
-                className="property-input"
-                maxLength={140}
-                value={customPrompt}
-                onChange={(e) => setCustomPrompt(e.target.value)}
-                placeholder="Optional art style (e.g. neon grid, 3D vault crest)"
-                aria-label="Billboard visual direction"
-              />
-              <button
-                type="button"
-                className="property-generate-btn"
-                disabled={generatingBillboard}
-                onClick={() => void handleGenerateBillboard()}
-              >
-                {generatingBillboard
-                  ? "Generating Billboard…"
-                  : tenant.billboardImageUrl
-                    ? "Regenerate Billboard"
-                    : "Generate Billboard"}
-              </button>
-              {billboardError && (
-                <p className="property-error-text" role="alert">
-                  {billboardError}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="property-section">
             <div className="property-section-title">Available Agent Services</div>
             <div className="property-services-list">
               {tenant.services.map((svc) => {
@@ -381,46 +341,6 @@ export function PropertyPanel({
                   aria-label={`Select color ${hex}`}
                 />
               ))}
-            </div>
-          </div>
-
-          <div className="property-section">
-            <div className="property-section-title">AI Branded Billboard</div>
-            <div className="property-billboard-box">
-              {draftBillboardUrl && (
-                <img
-                  src={draftBillboardUrl}
-                  alt="Generated billboard preview"
-                  className="property-billboard-preview"
-                  referrerPolicy="no-referrer"
-                />
-              )}
-              <input
-                type="text"
-                className="property-input"
-                maxLength={140}
-                value={customPrompt}
-                onChange={(e) => setCustomPrompt(e.target.value)}
-                placeholder="Optional art style (e.g. neon cyber grid)"
-                aria-label="Billboard visual direction"
-              />
-              <button
-                type="button"
-                className="property-generate-btn"
-                disabled={generatingBillboard}
-                onClick={() => void handleGenerateBillboard()}
-              >
-                {generatingBillboard
-                  ? "Generating Billboard…"
-                  : draftBillboardUrl
-                    ? "Regenerate Billboard"
-                    : "Generate Billboard"}
-              </button>
-              {billboardError && (
-                <p className="property-error-text" role="alert">
-                  {billboardError}
-                </p>
-              )}
             </div>
           </div>
 

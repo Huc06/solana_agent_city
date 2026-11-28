@@ -7,6 +7,7 @@ import { getDistrictLabel } from "./src/shared/cityLayout";
 import { generateBillboardImage } from "./src/server/billboardGenerator";
 import { CitySyncServer } from "./src/server/syncServer";
 import { STOAFRONT_PROGRAM_ID, readOnchainPlots } from "./src/server/chainPlots";
+import { buyerStatus, callService, listedServices, recentCalls } from "./src/server/serviceCalls";
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3001;
@@ -146,6 +147,34 @@ export async function startServer(customPort?: number) {
     }
 
     // Storefront services the city lists for agents. Interim: a checked-in file until Plot accounts are read.
+    if (urlPath === "/api/services/calls" && req.method === "GET") {
+      sendJsonResponse(res, 200, { calls: recentCalls() });
+      return;
+    }
+
+    if (urlPath === "/api/services/buyer" && req.method === "GET") {
+      buyerStatus().then((b) => sendJsonResponse(res, 200, b)).catch(() => sendJsonResponse(res, 500, { error: "buyer unavailable" }));
+      return;
+    }
+
+    // Pays a listed storefront from the server's buyer wallet. Only listed services can be called.
+    if (urlPath === "/api/services/call" && req.method === "POST") {
+      void (async () => {
+        try {
+          const body = await readJsonBody(req);
+          const serviceId = typeof body.serviceId === "string" ? body.serviceId : "";
+          if (!listedServices().some((s) => s.id === serviceId)) {
+            sendJsonResponse(res, 404, { error: "Service not listed" });
+            return;
+          }
+          sendJsonResponse(res, 200, await callService(serviceId));
+        } catch (e) {
+          sendJsonResponse(res, 502, { error: (e as Error).message });
+        }
+      })();
+      return;
+    }
+
     if (urlPath === "/api/services" && req.method === "GET") {
       try {
         const raw = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "storefronts.json"), "utf8"));
