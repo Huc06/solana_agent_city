@@ -1,5 +1,5 @@
 // HQ scene layout in office-local units (the office GLB spans about ±0.95 on x and z).
-// Source of truth for the desk layout: docs/features/hq-scene.md.
+// Source of truth for the desk layout: docs/prior-work/aquahab/features/hq-scene.md.
 //
 // CALIBRATION NOTE: only `one` is measured (leadAnchor from design-export/hq-asset-composition.html:
 // x 0.12, z 0.55). The other four positions are estimates in the same space. Calibrate them

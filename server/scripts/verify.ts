@@ -1,6 +1,6 @@
 // pnpm verify: prove every Aquahab memory exists on Walrus mainnet, independently of this server.
 // Lists memories from the relayer, reads the owner's Blob objects from Sui through Tatum (with each Blob's
-// on-chain namespace and author), matches them by blob id, and writes docs/PROOF.md.
+// on-chain namespace and author), matches them by blob id, and writes docs/prior-work/aquahab/PROOF.md.
 import "../src/net.ts"; // first: outbound HTTP settings
 import { writeFileSync } from "node:fs";
 import path from "node:path";
@@ -95,6 +95,6 @@ const md = [
   "",
 ].join("\n");
 
-writeFileSync(path.join(SERVER_DIR, "..", "docs", "PROOF.md"), md);
+writeFileSync(path.join(SERVER_DIR, "..", "docs", "prior-work", "aquahab", "PROOF.md"), md);
 console.log(`PROOF.md: ${rows.length} memories, ${verified} verified on-chain, ${byNs.size} rooms, ${days.size} days.`);
 process.exit(verified === rows.length ? 0 : 1);

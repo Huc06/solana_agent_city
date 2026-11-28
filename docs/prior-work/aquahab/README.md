@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://aquahab.up.railway.app">
-    <img src="docs/brand/aquahab-banner.svg" alt="Aquahab — the crew that remembers the work" width="100%" />
+    <img src="brand/aquahab-banner.svg" alt="Aquahab — the crew that remembers the work" width="100%" />
   </a>
 </p>
 
@@ -9,7 +9,7 @@
   <a href="https://recall-tatum-walrus.vercel.app/"><img src="https://img.shields.io/badge/Track_02-Smart_Agents_for_Real_Life-4DA2FF?style=flat-square&labelColor=050B17" alt="Total Recall Track 02" /></a>
   <a href="https://aquahab.up.railway.app/api/proof"><img src="https://img.shields.io/badge/Walrus_Memory-Mainnet-3FD0BE?style=flat-square&labelColor=050B17" alt="Walrus Memory mainnet proof endpoint" /></a>
   <a href="https://aquahab.up.railway.app/api/crew"><img src="https://img.shields.io/badge/Tatum-Sui_gRPC_%2B_GraphQL-A9BCD0?style=flat-square&labelColor=050B17" alt="Tatum Sui integration" /></a>
-  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
+  <a href="../../../.github/workflows/ci.yml"><img src="https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" /></a>
 </p>
 
 <h3 align="center">An AI crew for each real project. It keeps the project's memory on Walrus,<br />and every line it writes links to the memory it came from.</h3>
@@ -17,7 +17,7 @@
 <p align="center"><b><a href="https://aquahab.up.railway.app">Open the live office →</a></b></p>
 
 <p align="center">
-  <a href="https://aquahab.up.railway.app"><img src="docs/images/office.jpg" alt="The live Aquahab office: the crew at their desks around the Walrus vault, with the Walrus, Tatum and queue status in the footer" width="100%" /></a>
+  <a href="https://aquahab.up.railway.app"><img src="images/office.jpg" alt="The live Aquahab office: the crew at their desks around the Walrus vault, with the Walrus, Tatum and queue status in the footer" width="100%" /></a>
 </p>
 
 ## In 30 seconds
@@ -34,7 +34,7 @@ A CEO runs each project with a crew of AI agents: **One** (Chief of Staff), **Re
 
 | Every memory has a receipt | Every brief line cites its memory |
 |:---:|:---:|
-| <img src="docs/images/receipt.jpg" alt="Memory Vault with a receipt open: Blob ID, Sui object, namespace, stored time, Walrus storage end epoch, size, checkpoint, explorer links" width="360" /> | <img src="docs/images/brief.jpg" alt="Morning brief: each line ends with a Blob badge, and the Walrus Keeper names the CEO's earlier feedback with its Blob" width="360" /> |
+| <img src="images/receipt.jpg" alt="Memory Vault with a receipt open: Blob ID, Sui object, namespace, stored time, Walrus storage end epoch, size, checkpoint, explorer links" width="360" /> | <img src="images/brief.jpg" alt="Morning brief: each line ends with a Blob badge, and the Walrus Keeper names the CEO's earlier feedback with its Blob" width="360" /> |
 | A memory signed by the Claude Code contractor's own key. The receipt is read from Sui through Tatum. | Each line carries the Blob it came from. The Keeper's last line is the CEO's 👎 from another day, with its receipt. |
 
 ## Verify it in two minutes
@@ -46,7 +46,7 @@ A CEO runs each project with a crew of AI agents: **One** (Chief of Staff), **Re
 | **The crew comes from Sui** | [`/api/crew`](https://aquahab.up.railway.app/api/crew) | `source: "tatum-grpc"`. `history` lists every hire with its transaction, read through Tatum GraphQL. |
 | **The service is live** | [`/api/health`](https://aquahab.up.railway.app/api/health) | Mainnet mode, relayer writes `ok`, and Tatum's Sui epoch and checkpoint. |
 | **One Blob on chain** | [Suiscan](https://suiscan.xyz/mainnet/object/0x3d5f8a2498136fa3a0d5b0d6972f50e81d97c67e97dbaddfaab1c5d921d8a12a) · [Walruscan](https://walruscan.com/mainnet/blob/FxSi7LLYAEQ4-kLZxG7PE37tYq1mGiC1qeZt23PwJS0) | The first memory. Its metadata records the room namespace and the key of the agent that filed it. |
-| **Every criterion** | [`docs/TOTAL_RECALL.md`](docs/TOTAL_RECALL.md) | Each judging criterion mapped to code and live evidence. |
+| **Every criterion** | [`docs/TOTAL_RECALL.md`](TOTAL_RECALL.md) | Each judging criterion mapped to code and live evidence. |
 
 ## How it works
 
@@ -77,7 +77,7 @@ This is not a chat archive. Each project event becomes a **verifiable input to a
 **Walrus Memory is the product, not a log.**
 
 - **One room is one project and one namespace** (`aquahab:room:<slug>`). The CEO's preferences and feedback live in `aquahab:ceo`, which every room reads. Private rooms use an HMAC alias, because namespaces are public metadata.
-- **One write path.** On the server, the Keeper is the only code that writes. There is no `autoSave` and no `analyze()`: nothing is stored without the CEO. The one exception is the Claude Code contractor, which writes with its own hired key ([DECISIONS §14](docs/product/DECISIONS.md)).
+- **One write path.** On the server, the Keeper is the only code that writes. There is no `autoSave` and no `analyze()`: nothing is stored without the CEO. The one exception is the Claude Code contractor, which writes with its own hired key ([DECISIONS §14](product/DECISIONS.md)).
 - **Recall before every answer.** A brief recalls three times: recent work, risks, and the CEO's preferences. The standup, drafts and `/ask` recall first too. `/compare` answers the same question twice: once with no memory, then from the room's memory with receipts.
 
 **Tatum carries every chain read the office shows.**
@@ -104,7 +104,7 @@ The server caches and paces Tatum to about 2 requests a second. The browser neve
 | The default Sui gRPC-web transport cannot reach Tatum | Use native HTTP/2 gRPC for Tatum, and GraphQL for index and event queries. |
 | The SDK cannot forget one memory safely | Supersede it with a later memory that names the older Blob. History is never silently erased. |
 
-More in [`docs/FRICTION.md`](docs/FRICTION.md).
+More in [`docs/FRICTION.md`](FRICTION.md).
 
 ## Mainnet evidence
 
@@ -118,7 +118,7 @@ The MemWal account's owner key stays offline. The deployed server holds only the
 | File the first project decision | [6cW9GBSW…](https://suiscan.xyz/mainnet/tx/6cW9GBSWJWq1GiN6JU4HqAau5ZPZWx8oAdpx2Ca7AHYg) |
 | Hire Claude Code as a contractor, with its own key | [9QPaPnLE…](https://suiscan.xyz/mainnet/tx/9QPaPnLEGtJN2w21JZ2ygpq74apXB8SvhC1bWtVhCRAz) |
 
-The [mainnet probe](docs/FACTS.md) records the account, relayer configuration, Tatum gRPC and GraphQL, and the delegate-key checks. For live totals, use [`/api/proof`](https://aquahab.up.railway.app/api/proof).
+The [mainnet probe](FACTS.md) records the account, relayer configuration, Tatum gRPC and GraphQL, and the delegate-key checks. For live totals, use [`/api/proof`](https://aquahab.up.railway.app/api/proof).
 
 ## Architecture
 
@@ -146,10 +146,10 @@ One repo, three apps. They share the root docs, CI and `pnpm dev`, and each keep
 
 | Folder | What it is | Port |
 |---|---|---|
-| [`server/`](server/README.md) | Aquahab API: the crew, daily loop, Walrus Memory and Tatum reads (Hono, Node 22) | 8787 |
-| [`web/`](web/) | Aquahab office: the 3D office and the briefing UI (Next.js, React Three Fiber) | 3000 |
-| [`city/`](city/) | Solana Agent City: a 3D multiplayer city with a WebSocket sync server (Vite, React Three Fiber, Node) | 3001 |
-| [`docs/`](docs/) | Product, architecture, evidence and the judging map | — |
+| [`server/`](../../../server/README.md) | Aquahab API: the crew, daily loop, Walrus Memory and Tatum reads (Hono, Node 22) | 8787 |
+| [`web/`](../../../web/) | Aquahab office: the 3D office and the briefing UI (Next.js, React Three Fiber) | 3000 |
+| [`city/`](../../../city/) | Solana Agent City: a 3D multiplayer city with a WebSocket sync server (Vite, React Three Fiber, Node) | 3001 |
+| [`docs/`](./) | Product, architecture, evidence and the judging map | — |
 
 ## Run it locally
 
@@ -172,7 +172,7 @@ The API runs the real queue, briefs, debriefs and UI over the SDK's in-memory Me
 
 Checks, the same as CI: `pnpm check` runs the server's typecheck and 84 tests, the web typecheck, and the city lint. Each app's own commands are in its folder.
 
-Mainnet needs an operator-owned MemWal account, the crew's delegate keys, a Tatum API key, an LLM provider, Telegram and Postgres. See [`server/README.md`](server/README.md) and [`docs/DEPLOY.md`](docs/DEPLOY.md). Secrets stay on the server.
+Mainnet needs an operator-owned MemWal account, the crew's delegate keys, a Tatum API key, an LLM provider, Telegram and Postgres. See [`server/README.md`](../../../server/README.md) and [`docs/DEPLOY.md`](DEPLOY.md). Secrets stay on the server.
 
 ### Solana Agent City
 
@@ -184,12 +184,12 @@ Mainnet needs an operator-owned MemWal account, the crew's delegate keys, a Tatu
 
 | To verify… | Start here | Then |
 |---|---|---|
-| **A memory reaches Walrus** | [`server/src/memory/keeper.ts`](server/src/memory/keeper.ts) | [`/api/memory-jobs`](https://aquahab.up.railway.app/api/memory-jobs) → a receipt → Walruscan |
-| **Memory changes a later output** | [`server/src/brief.ts`](server/src/brief.ts) | [`BriefingPanel.tsx`](web/src/components/briefing/BriefingPanel.tsx) → the Blob badges |
-| **A crew member is an on-chain identity** | [`server/src/chain/sui.ts`](server/src/chain/sui.ts) | [`server/src/views.ts`](server/src/views.ts) → [`/api/crew`](https://aquahab.up.railway.app/api/crew) |
-| **Feedback becomes memory** | [`server/src/actions.ts`](server/src/actions.ts) | the Keeper's line in the next brief |
-| **The Telegram bot is locked to one CEO** | [`server/src/telegram.ts`](server/src/telegram.ts) | pairing, receipts, capture and the `/web` magic link |
-| **The system survives real failures** | [`docs/FRICTION.md`](docs/FRICTION.md) | backoff, retry, timeouts, the `degraded` brief |
+| **A memory reaches Walrus** | [`server/src/memory/keeper.ts`](../../../server/src/memory/keeper.ts) | [`/api/memory-jobs`](https://aquahab.up.railway.app/api/memory-jobs) → a receipt → Walruscan |
+| **Memory changes a later output** | [`server/src/brief.ts`](../../../server/src/brief.ts) | [`BriefingPanel.tsx`](../../../web/src/components/briefing/BriefingPanel.tsx) → the Blob badges |
+| **A crew member is an on-chain identity** | [`server/src/chain/sui.ts`](../../../server/src/chain/sui.ts) | [`server/src/views.ts`](../../../server/src/views.ts) → [`/api/crew`](https://aquahab.up.railway.app/api/crew) |
+| **Feedback becomes memory** | [`server/src/actions.ts`](../../../server/src/actions.ts) | the Keeper's line in the next brief |
+| **The Telegram bot is locked to one CEO** | [`server/src/telegram.ts`](../../../server/src/telegram.ts) | pairing, receipts, capture and the `/web` magic link |
+| **The system survives real failures** | [`docs/FRICTION.md`](FRICTION.md) | backoff, retry, timeouts, the `degraded` brief |
 
 ```text
 web/       Next.js + React Three Fiber office: hq/ (3D scene), memory/ (Vault), briefing/, receipt/, chat/

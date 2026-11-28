@@ -26,4 +26,4 @@ The office calls same-origin `/api`, which `next.config.ts` proxies to the crew 
 - `src/lib/hq-layout.ts` — desk positions and camera.
 - `public/models/` — optimized GLB assets (office, city and captain).
 
-Specs: `docs/features/hq-scene.md`, `docs/design/ui-layout-map.md`.
+Specs: `docs/prior-work/aquahab/features/hq-scene.md`, `docs/prior-work/aquahab/ui-layout-map.md`.

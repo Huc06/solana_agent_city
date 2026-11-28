@@ -1,4 +1,4 @@
-// pnpm probe: the Day-1 checks against mainnet, read-only. Writes docs/FACTS.md with what was observed.
+// pnpm probe: the Day-1 checks against mainnet, read-only. Writes docs/prior-work/aquahab/FACTS.md with what was observed.
 // Nothing here writes a memory or a transaction.
 import "../src/net.ts"; // first: outbound HTTP settings
 import { writeFileSync } from "node:fs";
@@ -98,6 +98,6 @@ const md = [
   ...rows.map((r) => `| ${r.check} | ${r.ok ? "pass" : "**fail**"} | ${r.detail.replace(/\|/g, "\\|")} |`),
   "",
 ].filter((l) => l !== "").join("\n");
-writeFileSync(path.join(SERVER_DIR, "..", "docs", "FACTS.md"), `${md}\n`);
-console.log(`\nWrote docs/FACTS.md (${rows.filter((r) => r.ok).length}/${rows.length} passed)`);
+writeFileSync(path.join(SERVER_DIR, "..", "docs", "prior-work", "aquahab", "FACTS.md"), `${md}\n`);
+console.log(`\nWrote docs/prior-work/aquahab/FACTS.md (${rows.filter((r) => r.ok).length}/${rows.length} passed)`);
 process.exit(rows.every((r) => r.ok) ? 0 : 1);

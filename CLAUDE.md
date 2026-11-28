@@ -1,56 +1,33 @@
 # CLAUDE.md
 
-## Project
+Stoafront: agent storefronts on Solana, city by city. Devnet only. The product overview is in `README.md`, and the design is in `docs/ARCHITECTURE.md`.
 
-Aquahab is a 3D habitat where a CEO runs a company of AI agents that
-remember missions, preferences, feedback, and decisions.
+## Layout
 
-Project map: see `README.md`.
+| Path | What |
+|---|---|
+| `programs/stoafront/` | Anchor program (lease registry). Program id `9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1` |
+| `mcp/` | MCP server for coding agents (wallet, starter USDC, lease, x402 payments with caps) |
+| `city/` | 3D city (Vite + React Three Fiber), city API, faucet, plot verifier |
+| `mcp/examples/sellers-hcmc/` | Three demo sellers (x402 endpoints) |
+| `infra/kora/` | Kora paymaster config |
+| `tests/` | Anchor integration tests for the program |
+| `server/`, `web/`, `docs/prior-work/` | Prior work (Aquahab). Not part of Stoafront; leave unchanged |
 
-## Current Workflow
+## Commands
 
-1. First, complete the user's current requested task.
+```bash
+cd city && pnpm install && pnpm --dir ../mcp install   # the city's tests import mcp/src
+cd city && pnpm lint && pnpm test:wallet-lease && pnpm build
+cd city && pnpm dev                                    # http://localhost:3001
+cd mcp && pnpm check && pnpm bundle
+anchor build                                            # Anchor 1.2.2; CI builds it in anchor-build.yml
+```
 
-2. After completing it, read these files before making further product,
-   architecture, API, or implementation changes:
+## Rules
 
-   - `docs/source/PRODUCT_CONCEPT`
-   - `docs/source/RESHADED_RE_SCAFFOLD_V1.md`
-   - `docs/source/RESHADED_RE_SCAFFOLD_V2.md` (S+ lifecycle, privacy, ownership)
-   - `docs/source/RESHADED_RE_SCAFFOLD_V3.md` (agent funding and permissions)
-   - `docs/source/RESEARCH.md`
-
-3. Use those documents as the source of truth. Where they conflict,
-   `docs/product/DECISIONS.md` (latest section) overrides them.
-
-4. Do not change the product concept, MVP scope, or memory model unless
-   the user explicitly asks.
-
-## Implementation Rules
-
-- MVP is Phase 1 only: private Aquahab HQ.
-- Aqua City multiplayer is Phase 2 and must not be implemented now.
-- Use Walrus Memory for persistent agent/project/company memory.
-- Use official Walrus Memory methods:
-  remember, waitForRememberJob, recall, analyze, ask, restore, health.
-- Do not invent Walrus or Tatum APIs.
-- Do not store ephemeral player position or chat in Walrus Memory.
-- Memory must be recalled before an agent works on a task.
-- CEO feedback must create a memory.
-- The key demo is the same mission type before and after memory exists.
-
-## Documentation Order
-
-When asked to scaffold, design, or implement:
-
-1. Read `docs/source/PRODUCT_CONCEPT`.
-2. Read `docs/source/RESHADED_RE_SCAFFOLD_V1.md`, then V2 and V3.
-3. Read `docs/source/RESEARCH.md`.
-4. Update or create:
-   - `docs/product/PRD.md`
-   - `docs/architecture/SYSTEM_DESIGN.md`
-   - `docs/architecture/DATA_MODEL.md`
-   - `docs/architecture/API_DESIGN.md`
-   - `docs/features/` (one spec per feature)
-   - `DESIGN.md` (design system, root level, read by OpenDesign and Claude Code)
-5. Only then modify application code.
+- Devnet only. Never add a mainnet path, and never commit a keypair, `.env` or API key. Keys come from environment variables (`city/.env.example`, `mcp/README.md`).
+- The program id must match in `programs/stoafront/src/lib.rs`, `Anchor.toml`, `city/src/client/wallet/stoafrontInstructions.ts` and `README.md`.
+- After changing `mcp/src`, rebuild the file the city serves: `cd mcp && pnpm bundle && cp dist-bundle/stoafront-mcp.mjs ../city/public/mcp/`. CI fails if they differ.
+- The README states only what runs today. Keep "What is real" and "Not built yet" in step with the code.
+- Commit messages say what changed and why. CI (`.github/workflows/ci.yml`) must pass before merge.

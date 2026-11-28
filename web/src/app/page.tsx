@@ -4,7 +4,7 @@ import { HQOverlays } from "@/components/shell/HQOverlays";
 import { BottomBar } from "@/components/shell/BottomBar";
 import { ViewSwitch } from "@/components/shell/ViewSwitch";
 
-// Full-bleed 3D stage with overlay controls (docs/product/DECISIONS.md §9).
+// Full-bleed 3D stage with overlay controls (docs/prior-work/aquahab/product/DECISIONS.md §9).
 // Overlays are pointer-events-none by default, so the scene stays draggable behind them.
 export default function Page() {
   return (
