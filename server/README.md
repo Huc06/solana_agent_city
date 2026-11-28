@@ -64,13 +64,13 @@ pnpm keys                   # owner Sui address + one delegate key per crew memb
 # send ~0.5 SUI to the printed owner address, add TATUM_API_KEY to .env.local, then:
 pnpm account create         # the Aquahab MemWalAccount (submitted through Tatum gRPC)
 pnpm account hire-all       # register the 6 labelled crew keys on-chain
-pnpm probe                  # read-only Day-1 checks against mainnet → docs/FACTS.md
+pnpm probe                  # read-only Day-1 checks against mainnet → docs/prior-work/aquahab/FACTS.md
 pnpm dev                    # API on :8787, scheduler, Telegram long-poll
 ```
 
 Then in `web/`: `pnpm dev` (proxies `/api` to `API_ORIGIN`, default `http://localhost:8787`).
 
-Deployed: one Railway project (server, web, Postgres), steps and variables in [`docs/DEPLOY.md`](../docs/DEPLOY.md). `pnpm db:copy` moves the local ledger to the deployed Postgres once, at cut-over.
+Deployed: one Railway project (server, web, Postgres), steps and variables in [`docs/prior-work/aquahab/DEPLOY.md`](../docs/prior-work/aquahab/DEPLOY.md). `pnpm db:copy` moves the local ledger to the deployed Postgres once, at cut-over.
 
 UI work without mainnet: `MEMORY_MODE=mock AUTH=off pnpm dev`. That is the real API over the SDK's
 in-memory `MemWalMock`; the server refuses both flags when `NODE_ENV=production`.
@@ -81,8 +81,8 @@ in-memory `MemWalMock`; the server refuses both flags when `NODE_ENV=production`
 | `pnpm keys` | generate missing keys and secrets; prints only public values |
 | `pnpm account status \| create \| hire-all \| hire <role> \| fire <role> \| hire-contractor <label> <pubkey> \| fire-contractor <pubkey>` | the payroll desk, signed by the owner key, submitted through Tatum (`--direct` for Mysten's fullnode) |
 | `pnpm contractor keygen \| remember <room-slug> "<line>" [--api <url>] [--dry-run]` | Claude Code as a contractor: its own delegate key in `.env.contractor.local` (never committed or deployed). Its lines go straight to Walrus in the crew's format, `[done][aquahab][…][by:contractor]`, and the chain names its key. The CEO's approval is the hire; firing the key ends it. The Keeper's count reads the Walrus listing, so a contractor's memory counts too |
-| `pnpm probe` | read-only mainnet checks → `docs/FACTS.md` |
-| `pnpm verify` | every memory on the relayer matched to its Blob object on Sui (namespace and author from Blob metadata) → `docs/PROOF.md` |
+| `pnpm probe` | read-only mainnet checks → `docs/prior-work/aquahab/FACTS.md` |
+| `pnpm verify` | every memory on the relayer matched to its Blob object on Sui (namespace and author from Blob metadata) → `docs/prior-work/aquahab/PROOF.md` |
 | `pnpm seed-room <slug> <file> [--api <url>] [--dry-run]` | file prepared memories (one prefixed line each) through the normal capture path; real mainnet writes, so true lines only. `p:` is refused: preferences live in `aquahab:ceo` and every room's brief reads them |
 | `pnpm db:copy` | one-time cut-over: copy the local PGlite ledger (rooms, briefs, board, pairing) into `DATABASE_URL` |
 | `pnpm contract:sync` | copy `src/contract.ts` to `web/src/lib/api-types.ts` (CI checks they match) |
