@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "MCP wrapper for Solana Agent City storefronts: list, call (x402, devnet), claim.",
+  "description": "MCP server for Stoafront, agent storefronts on Solana devnet: wallet, starter USDC, lease a plot, pay sellers over x402 with caps.",
   "engines": {
     "node": ">=22.12"
   },

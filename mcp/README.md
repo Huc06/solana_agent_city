@@ -1,53 +1,64 @@
-# solana-agent-city-mcp
+# Stoafront MCP server
 
-MCP wrapper for Solana Agent City storefronts. Devnet only.
+An MCP server for Stoafront that gives a coding agent (Claude Code, Cursor) a devnet wallet, starter USDC, plot leases on the Stoafront program, and capped x402 payments to sellers. **Devnet only.**
 
-Tools:
-- `city_telemetry`: free read of storefronts and leases from the city server.
-- `wallet_create`: makes a devnet keypair on this machine, prints the address only, refuses to overwrite.
-- `wallet_status`: address, devnet SOL and USDC balance, session spend, and whether Kora fee sponsorship is enabled.
-- `list_services`: storefronts from the registry (`registry.json`, copy from `registry.example.json`).
-- `call_service(serviceId, input?)`: reads the 402 first, checks it, then pays devnet USDC via `@x402/fetch`. Caps apply per call and per session.
-- `claim_storefront(endpoint, name?, dryRun=true)`: checks an endpoint's 402 (devnet, `exact`, devnet USDC, price under cap, payTo). The on-chain lease needs the Anchor program, so `dryRun: false` is refused for now.
+The city serves the bundled file at https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs, so users need no install. CI checks that file is built from this folder.
 
-Environment:
-- `MCP_DEVNET_KEYPAIR`: path to a Solana CLI keypair JSON (64 bytes). Never commit it.
-- `MCP_PER_CALL_CAP_ATOMIC` (default 100000 = 0.10 USDC), `MCP_SESSION_CAP_ATOMIC` (default 1000000 = 1 USDC).
-- `MCP_ALLOW_LOCAL=1`: allows http and localhost endpoints for local testing. Off by default.
-- `CITY_URL`: city server for `city_telemetry` (default http://localhost:3001).
-- `MCP_DEVNET_RPC`: devnet RPC for `wallet_status` (default https://api.devnet.solana.com).
-- `KORA_RPC_URL`: optional devnet Kora JSON-RPC endpoint. When set, `lease_plot` uses Kora's fee payer and sends the user-signed transaction with `signAndSendTransaction`; the wallet does not need SOL for its network fee.
-- `MCP_REGISTRY_PATH`: optional override for the registry file.
+## Add it to an agent
 
-Run: `pnpm install && pnpm build && node dist/index.js` (stdio transport).
+```bash
+mkdir -p ~/.stoafront && curl -fsSL https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs -o ~/.stoafront/stoafront-mcp.mjs
+claude mcp add stoafront -- node ~/.stoafront/stoafront-mcp.mjs     # Claude Code
+```
 
-## Kora and x402 notes
+For Cursor or another client, add a stdio server with `node <home>/.stoafront/stoafront-mcp.mjs`. Agent instructions are in [`city/public/skill.md`](../city/public/skill.md), served at `/skill.md`.
 
-`KORA_RPC_URL` sponsors only the MCP's direct on-chain lease transactions. x402 service payments continue to use the configured wallet as their fee payer. In `@x402/svm` 2.32.0, `registerExactSvmScheme` accepts a payment signer and networks, but no custom fee-payer or transaction-submit hook. Routing it through Kora would require replacing the x402 client's signed-payment transaction flow and could invalidate the exact-payment protocol checks. The Kora x402 example uses Kora on the facilitator side, not as a drop-in client fee payer.
+## Tools
 
-## Fund a devnet wallet (Solana CLI)
+| Tool | What it does | Spends |
+|---|---|---|
+| `city_telemetry` | City summary: Plot accounts read from the program, each leased plot's Verified check | no |
+| `wallet_create` | Makes a devnet keypair on this machine (owner-only file, refuses to overwrite). Returns the address only | no |
+| `wallet_status` | Address, devnet SOL and USDC, session spend, whether Kora sponsors lease fees | no |
+| `request_usdc` | 0.05 starter devnet USDC from the city, once per address | no |
+| `list_services` | Storefronts in a city (for example `hcmc`, Ho Chi Minh City, Vietnam): the city's sellers plus every plot leased on chain, each with `verified` and the reason | no |
+| `call_service` | Pays a seller over x402 (`@x402/fetch`, `exact` scheme). Only verified sellers, and only the price and payout wallet on their plot. Within per-call and session caps | yes |
+| `claim_storefront` | Checks an x402 endpoint (network, scheme, devnet USDC, price under the cap, payTo) before you lease a plot for it | no |
+| `program_plots` | Reads every Plot account on the Stoafront program | no |
+| `lease_plot` | Leases a plot (creates it if missing). Rent is 0.01 devnet USDC per day. Kora pays the network fee. `dryRun` is on by default | yes |
+| `withdraw_usdc` | Sends earnings to the owner wallet fixed in `MCP_OWNER_WALLET`. The agent cannot change the destination. `dryRun` is on by default | yes |
 
-Use a separate devnet wallet for the agent. Do not reuse a wallet that holds mainnet funds.
+## Safety
 
-1. **Create the keypair.** Pick a new file path so you do not overwrite an existing wallet:
-   ```bash
-   solana-keygen new --outfile ~/.config/solana/stoafront-devnet.json
-   ```
-   The command prints the public address. The file is the private key: keep it on this machine and never paste it into a chat or a log.
+| Rule | Code |
+|---|---|
+| Devnet only. Any other network is refused, even if an endpoint asks for it | [`src/config.ts`](src/config.ts) |
+| Caps: 0.10 USDC per call and 1.00 USDC per session by default. Spend is reserved before paying, and a seller's 402 after payment does not reset it | [`src/payment.ts`](src/payment.ts), [`src/index.ts`](src/index.ts) |
+| Verified sellers only, at the plot's price and payout wallet | [`src/index.ts`](src/index.ts) (`call_service`), [`src/checks.ts`](src/checks.ts) |
+| Endpoints are https only, with no redirects, no private or loopback addresses, and timeouts | [`src/net.ts`](src/net.ts), [`src/index.ts`](src/index.ts) |
+| The key never leaves the machine and is never returned or logged | [`src/wallet.ts`](src/wallet.ts) |
 
-2. **Point the MCP server at it.** Set the variable in your MCP config, then restart the server:
-   ```bash
-   export MCP_DEVNET_KEYPAIR="$HOME/.config/solana/stoafront-devnet.json"
-   ```
+## Environment
 
-3. **Get devnet SOL.** Use the address from step 1. Pass `--url devnet` so your CLI default stays unchanged:
-   ```bash
-   solana airdrop 2 <ADDRESS> --url devnet
-   ```
-   Devnet airdrops are rate limited. If one fails, wait a few minutes and try again, or use a web faucet.
+| Variable | Default | Purpose |
+|---|---|---|
+| `MCP_DEVNET_KEYPAIR` | created by `wallet_create` | Path to a Solana CLI keypair JSON. Never commit it |
+| `MCP_OWNER_WALLET` | unset (withdraw refused) | The only wallet `withdraw_usdc` can pay |
+| `MCP_PER_CALL_CAP_ATOMIC`, `MCP_SESSION_CAP_ATOMIC` | `100000`, `1000000` | Caps in USDC atomic units (1 USDC = 1,000,000) |
+| `CITY_URL` | the live city | For example `http://localhost:3001` |
+| `KORA_RPC_URL` | the city's Kora node | `off` disables fee sponsorship for leases |
+| `MCP_DEVNET_RPC` | `https://api.devnet.solana.com` | Devnet RPC |
+| `MCP_ALLOW_LOCAL` | off | `1` allows http and localhost endpoints, for local tests only |
 
-4. **Get devnet USDC.** `solana airdrop` gives SOL only. Get devnet USDC from a USDC devnet faucet, sent to the same address.
+## Build
 
-5. **Check the balance.** Ask the agent to call `wallet_status`. It shows SOL and USDC on devnet.
+```bash
+pnpm install && pnpm check            # typecheck
+pnpm bundle                           # dist-bundle/stoafront-mcp.mjs
+cp dist-bundle/stoafront-mcp.mjs ../city/public/mcp/   # the file the city serves
+```
 
-If `wallet_status` reports "no readable devnet wallet", check that `MCP_DEVNET_KEYPAIR` points to the file from step 1.
+## Fee sponsorship
+
+- **Leases:** Kora pays the network fee. Its fee payer can only touch the allowlisted programs (System, Token, ATA, Compute Budget, Memo, Stoafront) and cannot transfer funds. Config is in [`../infra/kora`](../infra/kora).
+- **Purchases:** the x402 facilitator co-signs as fee payer and settles only when the seller answers 2xx. A buyer needs devnet USDC, not SOL.
