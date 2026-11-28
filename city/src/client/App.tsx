@@ -134,16 +134,10 @@ export function App() {
     });
   }, []);
 
-  const enterCity = useCallback(
-    (withAudio: boolean) => {
-      setIntroOpen(false);
-      jumpToPreset(introPreset);
-      if (withAudio && !audioEnabled) {
-        toggleAudio();
-      }
-    },
-    [introPreset, jumpToPreset, audioEnabled, toggleAudio],
-  );
+  const enterCity = useCallback(() => {
+    setIntroOpen(false);
+    jumpToPreset(introPreset);
+  }, [introPreset, jumpToPreset]);
 
   const replayIntro = useCallback(() => {
     setSelectedPropertyId(null);
@@ -271,7 +265,6 @@ export function App() {
           agentCount={agents.length}
           leasedCount={leasedCount}
           totalProperties={properties.length}
-          audioEnabled={audioEnabled}
           selectedPreset={introPreset}
           onSelectPreset={setIntroPreset}
           onEnterCity={enterCity}

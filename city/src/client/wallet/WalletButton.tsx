@@ -21,7 +21,7 @@ function shortAddress(address: string): string {
 
 // Connects a Solana wallet through the wallet standard. Signs nothing and stores nothing.
 // The address is shown in the header and kept only in component state.
-export function WalletButton() {
+export function WalletButton({ onConnected }: { onConnected?: () => void } = {}) {
   const [wallets, setWallets] = useState<Wallet[]>(() => getWallets().get().filter(isSolanaWallet));
   const [connected, setConnected] = useState<{ wallet: Wallet; account: WalletAccount } | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -53,6 +53,7 @@ export function WalletButton() {
       }
       setConnected({ wallet, account });
       setMenuOpen(false);
+      onConnected?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not connect the wallet");
     }
