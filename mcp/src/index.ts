@@ -10,7 +10,7 @@ import { findStorefront, loadServices } from "./registry.js";
 import { buildPayingFetch, hasWallet, reserveSpend, sessionSpentAtomic } from "./payment.js";
 import { createWallet, resolvedWalletPath, walletAddress, walletBalances } from "./wallet.js";
 import { cityTelemetry } from "./telemetry.js";
-import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, leasePlot, readPlots } from "./chain.js";
+import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, koraSponsorshipEnabled, leasePlot, readPlots } from "./chain.js";
 import { address } from "@solana/kit";
 import { walletSigner, walletAddress as addrOf } from "./wallet.js";
 import { releaseSpend, reserveSpend as reserve } from "./payment.js";
@@ -85,7 +85,7 @@ server.registerTool(
   {
     title: "Devnet wallet status",
     description:
-      "Show the wallet address, devnet SOL and USDC balances, and spend this session. Read-only.",
+      "Show the wallet address, devnet SOL and USDC balances, session spend, and whether Kora sponsors lease transaction fees. Read-only.",
   },
   async () => {
     const filePath = resolvedWalletPath();
@@ -97,6 +97,7 @@ server.registerTool(
         network: "devnet",
         sessionSpentAtomic: sessionSpentAtomic().toString(),
         sessionCap: SESSION_CAP.toString(),
+        feeSponsorship: { enabled: koraSponsorshipEnabled() },
       });
     } catch (e) {
       return fail(`no readable devnet wallet at ${filePath} (${(e as Error).message})`);

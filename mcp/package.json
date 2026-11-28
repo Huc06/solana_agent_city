@@ -15,7 +15,9 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "@solana-program/token": "^0.18.0",
     "@solana/kit": "^8.6.0",
+    "@solana/kora": "^0.3.0",
     "@x402/core": "^2.32.0",
     "@x402/fetch": "^2.32.0",
     "@x402/svm": "^2.32.0",
