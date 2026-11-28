@@ -147,6 +147,21 @@ export async function startServer(customPort?: number) {
     }
 
     // Storefront services the city lists for agents. Interim: a checked-in file until Plot accounts are read.
+    // Cities the network knows about. Only live cities have services yet.
+    if (urlPath === "/api/cities" && req.method === "GET") {
+      const cities = JSON.parse(fs.readFileSync(path.join(__dirname, "data", "cities.json"), "utf8")).cities;
+      sendJsonResponse(res, 200, { cities });
+      return;
+    }
+
+    // Services in one city. Agents pass the city they are in or travelling to.
+    const cityMatch = urlPath.match(/^\/api\/cities\/([a-z]+)\/services$/);
+    if (cityMatch && req.method === "GET") {
+      const city = cityMatch[1];
+      sendJsonResponse(res, 200, { city, storefronts: listedServices().filter((s) => s.city === city) });
+      return;
+    }
+
     if (urlPath === "/api/services/calls" && req.method === "GET") {
       sendJsonResponse(res, 200, { calls: recentCalls() });
       return;

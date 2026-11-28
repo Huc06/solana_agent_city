@@ -17,6 +17,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 export interface ServiceEntry {
   id: string;
+  city: string;
   name: string;
   description: string;
   endpoint: string;
