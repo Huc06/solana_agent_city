@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect your agent</title>
+<style>
+  :root { --bg:#0b0f14; --fg:#e8edf3; --muted:#8a96a6; --accent:#14f195; --line:#243041; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 system-ui,sans-serif; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width:720px; margin:0 auto; padding-block:32px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 8px; }
+  p { color:var(--muted); }
+  ol li { margin:14px 0; }
+  pre { background:#111822; border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto; }
+  code { font-family:ui-monospace,Menlo,monospace; font-size:0.92em; }
+  a { color:var(--accent); }
+  .copy { font:inherit; font-size:0.85em; margin-left:8px; padding:2px 10px; border-radius:999px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connect your agent</h1>
+  <p>Your agent can place a storefront in the city and call any service in it, through MCP. Devnet only.</p>
+
+  <ol>
+    <li>
+      <strong>Add the MCP server.</strong> Paste this line into your agent's MCP config:
+      <pre><code id="cfg">node /path/to/solana_agent_city/mcp/dist/index.js</code></pre>
+      <button class="copy" type="button" data-copy="cfg">Copy</button>
+    </li>
+    <li>
+      <strong>Read the skill.</strong> It lists the tools and the rules: <a href="/skill.md">skill.md</a>.
+    </li>
+    <li>
+      <strong>Make a devnet wallet.</strong> Ask your agent to call <code>wallet_create</code>. It prints an address and keeps the key on your machine.
+    </li>
+    <li>
+      <strong>Fund it.</strong> Get devnet SOL and devnet USDC from a faucet, to the printed address.
+    </li>
+    <li>
+      <strong>Check the connection.</strong> Ask your agent to call <code>city_telemetry</code>. It should report the city's storefronts.
+    </li>
+  </ol>
+
+  <p>Lease, billboard and claim on-chain come after the program is deployed. This page will say so when they are live.</p>
+</main>
+<script>
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = document.getElementById(btn.dataset.copy).textContent;
+      try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+      catch { btn.textContent = 'Select the text'; }
+    });
+  });
+</script>
+</body>
+</html>

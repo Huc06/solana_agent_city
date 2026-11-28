@@ -144,6 +144,29 @@ export async function startServer(customPort?: number) {
       return;
     }
 
+    // Free, read-only city summary. Lease state comes from the local sync server, not the chain,
+    // until the Anchor program is deployed. Say so wherever this is shown.
+    if (urlPath === "/api/telemetry" && req.method === "GET") {
+      const props = syncServer.getPropertySnapshots();
+      sendJsonResponse(res, 200, {
+        city: "solana-agent-city",
+        network: "devnet",
+        serverTime: Date.now(),
+        source: "local-sync-server",
+        onchain: false,
+        agents: syncServer.getAgentSnapshots().length,
+        storefrontsTotal: props.length,
+        storefrontsLeased: props.filter((p) => p.tenant).length,
+        storefronts: props.map((p) => ({
+          id: p.id,
+          name: p.name,
+          district: p.districtId,
+          leased: Boolean(p.tenant),
+        })),
+      });
+      return;
+    }
+
     if (urlPath.startsWith("/api/billboards/") && req.method === "GET") {
       const imageId = safeDecode(urlPath.slice("/api/billboards/".length));
       if (imageId === null) {
