@@ -11,9 +11,15 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
+      '@solana-program/token':
+        specifier: ^0.18.0
+        version: 0.18.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit':
         specifier: ^8.6.0
         version: 8.6.0(typescript@7.0.2)
+      '@solana/kora':
+        specifier: ^0.3.0
+        version: 0.3.0(@solana-program/token@0.18.0(@solana/kit@8.6.0(typescript@7.0.2)))(@solana/kit-plugin-instruction-plan@0.19.0(@solana/kit@8.6.0(typescript@7.0.2)))(@solana/kit-plugin-rpc@0.22.0(@solana/kit@8.6.0(typescript@7.0.2)))(@solana/kit-plugin-signer@0.19.0(@solana/kit@8.6.0(typescript@7.0.2)))(@solana/kit@8.6.0(typescript@7.0.2))
       '@x402/core':
         specifier: ^2.32.0
         version: 2.32.0
@@ -237,6 +243,11 @@ packages:
     peerDependencies:
       '@solana/kit': ^8.0.0
 
+  '@solana-program/system@0.16.0':
+    resolution: {integrity: sha512-/RG6q2E2vG/XpdOt8Jj/kbQktPlL5JyJuNGAeN9wDcxKDKQtrGTJpDrJgQUxiEy23fsPNXQbLN8XeCtYoMof3Q==}
+    peerDependencies:
+      '@solana/kit': ^8.5.0
+
   '@solana-program/token-2022@0.16.1':
     resolution: {integrity: sha512-VEQHBcFFGErW+gDGQAjuLRjAbg2x7uJqoWV9EgwG82exPpqHP2VGcV0sb7DXc8uXP+IvkmZeVH81gtuKyMxpZw==}
     peerDependencies:
@@ -251,6 +262,11 @@ packages:
     resolution: {integrity: sha512-X9dsvbh+VDq4SuCfvxn95P1DCvtBYHJOBiVmgBJMfW8l/lp8uSwEhy9IurpcdltnGi5kNIkCm4sk4YOXKAMiCw==}
     peerDependencies:
       '@solana/kit': ^8.0.0
+
+  '@solana-program/token@0.18.0':
+    resolution: {integrity: sha512-YNN13I4BxBnGPGk0NzP/LLQMCmJVdunbtgqjl7/Gfp1fDXQrKXh9df8xu+2ayNdvjGJYC4c9D5vZpVetHdyJaQ==}
+    peerDependencies:
+      '@solana/kit': ^8.5.0
 
   '@solana-program/zk-elgamal-proof@0.4.0':
     resolution: {integrity: sha512-bf2Q3f25xcCNaLm/MR4lwoAguJzEW2eeLdrJb6rUjMcA63qcgyJOWl6To7Bn4e+0OyWBa+J7YP2BUhi//VPz3g==}
@@ -396,6 +412,21 @@ packages:
       typescript:
         optional: true
 
+  '@solana/kit-plugin-instruction-plan@0.19.0':
+    resolution: {integrity: sha512-62gh9R3jTMuU3UOPNuerQF9QRGM3TTRlVjD4Ukt78Vt3pdKpjx7g311DEDoP3SkKLw1q9UNc0KSKSbIsShFLwg==}
+    peerDependencies:
+      '@solana/kit': ^8.2.0
+
+  '@solana/kit-plugin-rpc@0.22.0':
+    resolution: {integrity: sha512-c2A64viT9zypIpIrSZPRF79fWPNkkNhAt8dT2b1C+O/JuIHIUQPR7F3qGClVdxp5xfnGk3eDQUpoRg8O9sdjEw==}
+    peerDependencies:
+      '@solana/kit': ^8.2.0
+
+  '@solana/kit-plugin-signer@0.19.0':
+    resolution: {integrity: sha512-yEwVODA9LfAYUDLDKHDPyHFsnTJFtmxDbZbVZJXXt0bJrejkuHoOopw5lH4yP+eTZEh1fo5XYNAHO6XopO33NQ==}
+    peerDependencies:
+      '@solana/kit': ^8.2.0
+
   '@solana/kit@8.6.0':
     resolution: {integrity: sha512-UaigU+LiTzkU237FxfiJhxufvEfb1J02djJOnGpSz1GAjZtbZ8oc4EkQ1bS4sHewSRyR9RUk6yhBb5bLHG0w4w==}
     engines: {node: '>=20.18.0'}
@@ -404,6 +435,15 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
+
+  '@solana/kora@0.3.0':
+    resolution: {integrity: sha512-kNMzFrT3Kr7rMpvlERc4IjaMDTGjaOGqajYlcwVuqaP13LvhW7nK+VL9XghotHELUZgHHX3HFfYpXjaox+I3cg==}
+    peerDependencies:
+      '@solana-program/token': ^0.17.0 || ^0.18.0
+      '@solana/kit': ^8.5.0
+      '@solana/kit-plugin-instruction-plan': ^0.19.0
+      '@solana/kit-plugin-rpc': ^0.19.0 || ^0.22.0
+      '@solana/kit-plugin-signer': ^0.19.0
 
   '@solana/nominal-types@8.6.0':
     resolution: {integrity: sha512-uuRReiuEWfTTwtlJNvTSStuHrDF45Itl2k3BGg/4kHWxqUdtS5u4PK4bMgzoPWoyPorDj5y6TEMa+MydM5D7Sg==}
@@ -1301,6 +1341,10 @@ snapshots:
     dependencies:
       '@solana/kit': 8.6.0(typescript@7.0.2)
 
+  '@solana-program/system@0.16.0(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+
   '@solana-program/token-2022@0.16.1(@solana/kit@8.6.0(typescript@7.0.2))(@solana/sysvars@8.6.0(typescript@7.0.2))':
     dependencies:
       '@noble/curves': 1.9.7
@@ -1313,6 +1357,11 @@ snapshots:
   '@solana-program/token@0.16.1(@solana/kit@8.6.0(typescript@7.0.2))':
     dependencies:
       '@solana-program/system': 0.14.1(@solana/kit@8.6.0(typescript@7.0.2))
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+
+  '@solana-program/token@0.18.0(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana-program/system': 0.16.0(@solana/kit@8.6.0(typescript@7.0.2))
       '@solana/kit': 8.6.0(typescript@7.0.2)
 
   '@solana-program/zk-elgamal-proof@0.4.0(@solana/kit@8.6.0(typescript@7.0.2))':
@@ -1448,6 +1497,19 @@ snapshots:
     transitivePeerDependencies:
       - fastestsmallesttextencoderdecoder
 
+  '@solana/kit-plugin-instruction-plan@0.19.0(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+
+  '@solana/kit-plugin-rpc@0.22.0(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+      '@solana/kit-plugin-instruction-plan': 0.19.0(@solana/kit@8.6.0(typescript@7.0.2))
+
+  '@solana/kit-plugin-signer@0.19.0(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+
   '@solana/kit@8.6.0(typescript@7.0.2)':
     dependencies:
       '@solana/accounts': 8.6.0(typescript@7.0.2)
@@ -1483,6 +1545,14 @@ snapshots:
       - bufferutil
       - fastestsmallesttextencoderdecoder
       - utf-8-validate
+
+  '@solana/kora@0.3.0(@solana-program/token@0.18.0(@solana/kit@8.6.0(typescript@7.0.2)))(@solana/kit-plugin-instruction-plan@0.19.0(@solana/kit@8.6.0(typescript@7.0.2)))(@solana/kit-plugin-rpc@0.22.0(@solana/kit@8.6.0(typescript@7.0.2)))(@solana/kit-plugin-signer@0.19.0(@solana/kit@8.6.0(typescript@7.0.2)))(@solana/kit@8.6.0(typescript@7.0.2))':
+    dependencies:
+      '@solana-program/token': 0.18.0(@solana/kit@8.6.0(typescript@7.0.2))
+      '@solana/kit': 8.6.0(typescript@7.0.2)
+      '@solana/kit-plugin-instruction-plan': 0.19.0(@solana/kit@8.6.0(typescript@7.0.2))
+      '@solana/kit-plugin-rpc': 0.22.0(@solana/kit@8.6.0(typescript@7.0.2))
+      '@solana/kit-plugin-signer': 0.19.0(@solana/kit@8.6.0(typescript@7.0.2))
 
   '@solana/nominal-types@8.6.0(typescript@7.0.2)':
     optionalDependencies:

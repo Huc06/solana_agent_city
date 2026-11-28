@@ -7,6 +7,7 @@ dist/
 .DS_Store
 *.log
 *.zip
+.kora-test/
 
 # Anchor, Cargo, and local-validator build state. This includes generated program keypairs.
 /target/

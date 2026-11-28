@@ -11,18 +11,22 @@ import {
   appendTransactionMessageInstruction,
   setTransactionMessageFeePayerSigner,
   setTransactionMessageLifetimeUsingBlockhash,
+  partiallySignTransactionMessageWithSigners,
   signTransactionMessageWithSigners,
   getSignatureFromTransaction,
   type Address,
+  type Blockhash,
   type ReadonlyUint8Array,
   type Instruction,
   type TransactionSigner,
 } from "@solana/kit";
+import { KoraClient } from "@solana/kora";
 import { DEVNET_USDC_MINT } from "./config.js";
 
 // The Stoafront Anchor program on devnet (issue #15).
 export const PROGRAM_ID: Address = address("9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1");
 const DEVNET_RPC = process.env.MCP_DEVNET_RPC ?? "https://api.devnet.solana.com";
+const KORA_RPC_URL = process.env.KORA_RPC_URL;
 const TOKEN_PROGRAM: Address = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const ASSOCIATED_TOKEN_PROGRAM: Address = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 const SYSTEM_PROGRAM: Address = address("11111111111111111111111111111111");
@@ -144,13 +148,45 @@ function leaseIx(
 // Thrown when the network refused the transaction before it was sent: nothing was paid.
 export class NotSentError extends Error {}
 
-async function sendAndConfirm(ixs: Instruction[], feePayer: TransactionSigner): Promise<string> {
-  const { value: blockhash } = await rpc.getLatestBlockhash().send();
-  // The kit message types are strict generics. The steps below are the documented order.
-  let msg: any = pipe(createTransactionMessage({ version: 0 }), (m: any) => setTransactionMessageFeePayerSigner(feePayer, m));
+export function koraSponsorshipEnabled(): boolean {
+  return Boolean(KORA_RPC_URL);
+}
+
+function buildTransactionMessage(
+  ixs: Instruction[],
+  feePayer: TransactionSigner,
+  blockhash: { blockhash: Blockhash; lastValidBlockHeight: bigint },
+): any {
+  let msg: any = pipe(
+    createTransactionMessage({ version: 0 }),
+    (m: any) => setTransactionMessageFeePayerSigner(feePayer, m),
+  );
   msg = setTransactionMessageLifetimeUsingBlockhash(blockhash, msg);
   for (const ix of ixs) msg = appendTransactionMessageInstruction(ix, msg);
-  const signed = await signTransactionMessageWithSigners(msg);
+  return msg;
+}
+
+async function sendAndConfirm(ixs: Instruction[], user: TransactionSigner): Promise<string> {
+  if (KORA_RPC_URL) {
+    const kora = new KoraClient({ rpcUrl: KORA_RPC_URL });
+    const [{ signer_address }, { blockhash }] = await Promise.all([kora.getPayerSigner(), kora.getBlockhash()]);
+    // Kora adds this signer's signature after the user has signed the message.
+    const koraFeePayer = { address: address(signer_address) } as TransactionSigner;
+    const msg = buildTransactionMessage(ixs, koraFeePayer, {
+      blockhash: blockhash as Blockhash,
+      // Kora's RPC method returns only the blockhash. The server validates the blockhash before sending.
+      lastValidBlockHeight: BigInt(Number.MAX_SAFE_INTEGER),
+    });
+    const userSigned = await partiallySignTransactionMessageWithSigners(msg);
+    const { signature } = await kora.signAndSendTransaction({
+      signer_key: koraFeePayer.address,
+      transaction: getBase64EncodedWireTransaction(userSigned),
+    });
+    return signature;
+  }
+
+  const { value: blockhash } = await rpc.getLatestBlockhash().send();
+  const signed = await signTransactionMessageWithSigners(buildTransactionMessage(ixs, user, blockhash));
   const sig = getSignatureFromTransaction(signed);
   try {
     await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
