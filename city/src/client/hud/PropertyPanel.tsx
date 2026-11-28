@@ -266,7 +266,7 @@ export function PropertyPanel({
               className="property-vacate-btn"
               onClick={() => onVacate(property.id)}
             >
-              Release lease
+              Release lease (demo, local)
             </button>
           </div>
         </div>
