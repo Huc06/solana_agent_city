@@ -1,0 +1,134 @@
+name: Deploy
+
+# Deploys to Railway after CI passes on main. Only the services whose files changed since the
+# last successful deploy are rebuilt. Uses one secret, RAILWAY_TOKEN: a Railway project token
+# for the stoafront project, production environment (Project Settings > Tokens).
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      service:
+        description: Service to deploy
+        type: choice
+        options: [changed, all, city, sellers, kora]
+        default: changed
+
+permissions:
+  contents: read
+  actions: read
+
+# One deploy at a time; a newer run waits instead of cancelling a deploy halfway.
+concurrency:
+  group: deploy-railway
+  cancel-in-progress: false
+
+env:
+  # Kora is built from upstream source plus our config; pinned so a deploy is reproducible.
+  KORA_REF: 22648976aa14f8b1284f5fd427d9e17857ae234f
+
+jobs:
+  plan:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      city: ${{ steps.plan.outputs.city }}
+      sellers: ${{ steps.plan.outputs.sellers }}
+      kora: ${{ steps.plan.outputs.kora }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHOICE: ${{ inputs.service || 'changed' }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          if [ "$CHOICE" != "changed" ]; then
+            for s in city sellers kora; do
+              if [ "$CHOICE" = all ] || [ "$CHOICE" = "$s" ]; then v=true; else v=false; fi
+              echo "$s=$v" >> "$GITHUB_OUTPUT"
+            done
+            exit 0
+          fi
+          # Diff against the commit of the last successful deploy, so a cancelled or failed run
+          # never drops changes. With no earlier deploy, diff against the previous commit.
+          base=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --status success \
+                   --limit 1 --json headSha --jq '.[0].headSha // empty')
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git rev-parse "$sha^1")
+          fi
+          files=$(git diff --name-only "$base" "$sha")
+          echo "Changed since $base:"; echo "$files"
+          has() { echo "$files" | grep -qE "$1"; }
+          has '^city/' && echo city=true >> "$GITHUB_OUTPUT" || echo city=false >> "$GITHUB_OUTPUT"
+          has '^mcp/examples/sellers-hcmc/' && echo sellers=true >> "$GITHUB_OUTPUT" || echo sellers=false >> "$GITHUB_OUTPUT"
+          has '^infra/kora/' && echo kora=true >> "$GITHUB_OUTPUT" || echo kora=false >> "$GITHUB_OUTPUT"
+
+  city:
+    needs: plan
+    if: needs.plan.outputs.city == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - run: npm install -g @railway/cli
+      - name: Deploy city
+        working-directory: city
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --service city --ci --message "main ${{ needs.plan.outputs.sha }}"
+      - name: Health check
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS https://stoafront-production.up.railway.app/api/health && exit 0
+            sleep 10
+          done
+          exit 1
+
+  sellers:
+    needs: plan
+    if: needs.plan.outputs.sellers == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - run: npm install -g @railway/cli
+      - name: Deploy sellers
+        working-directory: mcp/examples/sellers-hcmc
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --service sellers --ci --message "main ${{ needs.plan.outputs.sha }}"
+
+  kora:
+    needs: plan
+    if: needs.plan.outputs.kora == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - run: npm install -g @railway/cli
+      - name: Assemble Kora source with the Stoafront config
+        run: |
+          git init -q kora-src
+          git -C kora-src fetch -q --depth 1 https://github.com/solana-foundation/kora.git "$KORA_REF"
+          git -C kora-src checkout -q FETCH_HEAD
+          mkdir -p kora-src/stoafront-config
+          cp infra/kora/kora.toml infra/kora/signers.toml kora-src/stoafront-config/
+          cp infra/kora/Dockerfile.stoafront kora-src/
+      - name: Deploy kora
+        working-directory: kora-src
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --service kora --ci --message "main ${{ needs.plan.outputs.sha }}"
