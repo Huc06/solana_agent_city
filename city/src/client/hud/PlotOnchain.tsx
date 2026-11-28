@@ -8,6 +8,7 @@ interface ChainPlot {
   name: string;
   endpoint: string;
   address: string;
+  verification?: { verified: boolean; reason: string };
 }
 
 const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
@@ -105,6 +106,11 @@ export function PlotOnchain({
               view account
             </a>
           </p>
+          {plot!.verification && (
+            <p className={plot!.verification.verified ? "plot-verified" : "plot-unverified"}>
+              {plot!.verification.verified ? "Verified" : "Not verified"}: {plot!.verification.reason}.
+            </p>
+          )}
           {service && (
             <div className="property-service-card">
               <div className="property-service-head">

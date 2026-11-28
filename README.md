@@ -67,7 +67,8 @@ Inventory is seeded demo data and refills every hour. A sold-out request returns
 - **Real:** the Anchor program and its leases on devnet; USDC payments over x402 straight to each seller's wallet; fee sponsorship with Kora; starter USDC from the city; the city reading plots from the program; per-city service lists; the one-file MCP download.
 - **Demo data:** the sellers' room and table inventory, the five seeded tenants in the 3D city, the release button on a seeded tenant (local state only), and the walking citizens (simulated, no wallets). The app labels these.
 - **Not tested yet:** the browser Lease button with a real Phantom wallet. Its transaction code was run on devnet with a stand-in signer (plot 16, fee paid by Kora).
-- **Not built yet:** a `verify_plot` check and the Verified badge; several services per plot; a per-wallet limit on the fee sponsor (needs Redis).
+- **Verified badge:** the city reads each leased plot's 402 and checks it charges the plot's price to the plot's payout wallet. This check is off chain; an on-chain `verify_plot` is not built.
+- **Not built yet:** several services per plot; a per-wallet limit on the fee sponsor (needs Redis).
 - **Not run yet:** `anchor test` locally. CI builds pass.
 
 ## Built before and during the event
