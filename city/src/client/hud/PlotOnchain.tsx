@@ -14,7 +14,16 @@ const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
 // Reads this plot's state from the Stoafront program on devnet (through the city's telemetry)
 // and shows how to lease it from an agent. Nothing here is local state.
-export function PlotOnchain({ plotId, refreshKey = 0 }: { plotId: number; refreshKey?: number }) {
+export function PlotOnchain({
+  plotId,
+  refreshKey = 0,
+  onStatus,
+}: {
+  plotId: number;
+  refreshKey?: number;
+  /** Tells the panel whether the plot is leased on devnet right now. */
+  onStatus?: (leased: boolean) => void;
+}) {
   const [plot, setPlot] = useState<ChainPlot | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,7 +46,10 @@ export function PlotOnchain({ plotId, refreshKey = 0 }: { plotId: number; refres
   }, [plotId, refreshKey]);
 
   const now = Date.now() / 1000;
-  const leased = plot && plot.tenant && plot.paidUntil > now;
+  const leased = Boolean(plot && plot.tenant && plot.paidUntil > now);
+  useEffect(() => {
+    if (plot !== undefined) onStatus?.(leased);
+  }, [plot, leased, onStatus]);
   const command = `lease_plot({ plotId: ${plotId}, name: "My service", endpoint: "https://your-endpoint", pricePerCallAtomic: "10000", days: 1, dryRun: false })`;
 
   return (
