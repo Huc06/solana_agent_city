@@ -228,7 +228,7 @@ export function CityBlocks({ timeOfDayRef }: CityBlocksProps) {
       policeSign: createNeonSignTexture("POLICE", "PRECINCT · HELIPAD", "#0f172a", "#38bdf8"),
       hospitalSign: createNeonSignTexture("CITY HOSPITAL", "CENTRAL MEDICAL", "#f8fafc", "#ef4444"),
       customsSign: createNeonSignTexture("CUSTOMS & FUEL", "24/7 FUEL & SPRAY", "#18181b", "#f97316"),
-      clubSign: createNeonSignTexture("SOL LOUNGE", "VIP LOUNGE · NIGHTLIFE", "#1e1b4b", "#f472b6"),
+      clubSign: createNeonSignTexture("NIGHT MARKET", "STREET FOOD · LATE NIGHT", "#1e1b4b", "#f472b6"),
       burgerSign: createNeonSignTexture("BURGER STAND", "DRIVE-THRU OPEN", "#7f1d1d", "#facc15"),
       cafeSign: createNeonSignTexture("BEAN CAFE", "ESPRESSO & BOUTIQUE", "#292524", "#14f195"),
       motelSign: createNeonSignTexture("SUNSET MOTEL", "POOL · VACANCY", "#164e63", "#22d3ee"),
@@ -577,7 +577,7 @@ export function CityBlocks({ timeOfDayRef }: CityBlocksProps) {
       </group>
 
       {/* ===================================================================
-          4. SOUTH-EAST STRIP (7.5, 40.5): SOL LOUNGE NIGHTLIFE & CASINO
+          4. SOUTH-EAST STRIP (7.5, 40.5): NIGHT MARKET
          =================================================================== */}
       <group position={[7.5, 0, 40.5]}>
         <CityBlockPad x={0} z={0} w={8.2} d={13.4} surfaceColor="#1e293b" />
@@ -604,7 +604,7 @@ export function CityBlocks({ timeOfDayRef }: CityBlocksProps) {
             />
           </mesh>
         ))}
-        {/* SOL LOUNGE Marquee Sign */}
+        {/* NIGHT MARKET Marquee Sign */}
         <mesh position={[0, PAD_TOP_Y + 3.45, -2.45]} rotation={[0, Math.PI, 0]}>
           <planeGeometry args={[4.6, 1.25]} />
           <meshStandardMaterial
