@@ -173,7 +173,12 @@ export async function startServer(customPort?: number) {
             sendJsonResponse(res, 400, { error: "address must be a Solana address" });
             return;
           }
-          const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "unknown").split(",")[0].trim();
+          // Behind a trusted proxy (TRUST_PROXY=1, set on Railway) the client IP is the entry the
+          // proxy appended last. A client can forge earlier entries, so the leftmost one is never used.
+          const forwarded = String(req.headers["x-forwarded-for"] ?? "").split(",").map((v) => v.trim()).filter(Boolean);
+          const ip = process.env.TRUST_PROXY === "1" && forwarded.length > 0
+            ? forwarded[forwarded.length - 1]
+            : (req.socket.remoteAddress ?? "unknown");
           const sent = await sendStarterUsdc(to, ip);
           sendJsonResponse(res, 200, { ...sent, explorer: `https://explorer.solana.com/tx/${sent.signature}?cluster=devnet` });
         } catch (e) {
