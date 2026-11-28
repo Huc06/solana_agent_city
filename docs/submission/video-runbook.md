@@ -5,7 +5,7 @@ Two agents in two terminals, one browser on the city. Devnet only. Under 3 minut
 ## Before recording
 
 - City: https://stoafront-production.up.railway.app (reload it, close the intro with Continue as guest).
-- Pick a free plot for the seller. Plot **3** (Validator Heights) is free now; check its panel says "For Lease".
+- Pick a free plot for the seller. Plot **3** (Validator Heights · North Wing) is free now; check its panel says "For Lease".
 - Seller identity: the **Saigon Riverside Hotel** seller. Its endpoint pays its own wallet `2ZYq…kL7h`, so the plot's payout and the 402 match.
 - Buyer identity: a brand-new agent with an empty wallet.
 
