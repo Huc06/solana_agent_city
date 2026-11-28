@@ -6,6 +6,7 @@ import { createServer as createViteServer } from "vite";
 import { getDistrictLabel } from "./src/shared/cityLayout";
 import { generateBillboardImage } from "./src/server/billboardGenerator";
 import { CitySyncServer } from "./src/server/syncServer";
+import { STOAFRONT_PROGRAM_ID, readOnchainPlots } from "./src/server/chainPlots";
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3001;
@@ -159,12 +160,24 @@ export async function startServer(customPort?: number) {
     // until the Anchor program is deployed. Say so wherever this is shown.
     if (urlPath === "/api/telemetry" && req.method === "GET") {
       const props = syncServer.getPropertySnapshots();
-      sendJsonResponse(res, 200, {
+      void (async () => {
+        let chain: { ok: boolean; program: string; plots: unknown[]; error?: string } = {
+          ok: false,
+          program: STOAFRONT_PROGRAM_ID,
+          plots: [],
+        };
+        try {
+          chain = { ok: true, program: STOAFRONT_PROGRAM_ID, plots: await readOnchainPlots() };
+        } catch (e) {
+          chain.error = (e as Error).message;
+        }
+        sendJsonResponse(res, 200, {
         city: "solana-agent-city",
         network: "devnet",
         serverTime: Date.now(),
         source: "local-sync-server",
-        onchain: false,
+        onchain: chain.ok,
+        chain,
         agents: syncServer.getAgentSnapshots().length,
         storefrontsTotal: props.length,
         storefrontsLeased: props.filter((p) => p.tenant).length,
@@ -174,7 +187,8 @@ export async function startServer(customPort?: number) {
           district: p.districtId,
           leased: Boolean(p.tenant),
         })),
-      });
+        });
+      })();
       return;
     }
 

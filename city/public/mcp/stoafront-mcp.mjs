@@ -35254,6 +35254,22 @@ function assertValidBaseString(alphabet4, testValue, givenValue = testValue) {
     });
   }
 }
+function assertIsWellFormedUtf8String(value) {
+  const isWellFormed = value.isWellFormed;
+  if (typeof isWellFormed === "function" && isWellFormed.call(value)) {
+    return;
+  }
+  for (let index = 0; index < value.length; index++) {
+    const unit = value.charCodeAt(index);
+    if (unit < 55296 || unit > 57343) continue;
+    const next = value.charCodeAt(index + 1);
+    if (unit <= 56319 && next >= 56320 && next <= 57343) {
+      index++;
+      continue;
+    }
+    throw new SolanaError(SOLANA_ERROR__CODECS__INVALID_UTF8_STRING, { index, value });
+  }
+}
 function findMalformedUtf8SequenceOffset(bytes, offset = 0) {
   const length = bytes.length;
   let index = offset;
@@ -35336,7 +35352,7 @@ function decodeFatal(textDecoder, bytes, offset) {
     });
   }
 }
-var getBaseXEncoder, getBaseXDecoder, alphabet2, getBase58Encoder, getBase58Decoder, alphabet3, getBase64Encoder, getBase64Decoder, removeNullCharacters, e, o, getUtf8Decoder;
+var getBaseXEncoder, getBaseXDecoder, alphabet2, getBase58Encoder, getBase58Decoder, alphabet3, getBase64Encoder, getBase64Decoder, removeNullCharacters, e, o, getUtf8Encoder, getUtf8Decoder;
 var init_index_node3 = __esm({
   "node_modules/.pnpm/@solana+codecs-strings@8.6.0_typescript@7.0.2/node_modules/@solana/codecs-strings/dist/index.node.mjs"() {
     init_index_node();
@@ -35414,6 +35430,20 @@ var init_index_node3 = __esm({
     );
     e = globalThis.TextDecoder;
     o = globalThis.TextEncoder;
+    getUtf8Encoder = (config2 = {}) => {
+      let textEncoder;
+      return createEncoder({
+        getSizeFromValue: (value) => (textEncoder ||= new o()).encode(value).length,
+        write: (value, bytes, offset) => {
+          if (config2.fatal) {
+            assertIsWellFormedUtf8String(value);
+          }
+          const bytesToAdd = (textEncoder ||= new o()).encode(value);
+          bytes.set(bytesToAdd, offset);
+          return offset + bytesToAdd.length;
+        }
+      });
+    };
     getUtf8Decoder = (config2 = {}) => {
       let textDecoder;
       return createDecoder({
@@ -35462,9 +35492,9 @@ function parseBaseAccount(rpcAccount) {
     space: rpcAccount.space
   });
 }
-async function fetchEncodedAccount(rpc, address2, config2 = {}) {
+async function fetchEncodedAccount(rpc2, address2, config2 = {}) {
   const { abortSignal, ...rpcConfig } = config2;
-  const response = await rpc.getAccountInfo(address2, { ...rpcConfig, encoding: "base64" }).send({ abortSignal });
+  const response = await rpc2.getAccountInfo(address2, { ...rpcConfig, encoding: "base64" }).send({ abortSignal });
   return parseBase64RpcAccount(address2, response.value);
 }
 function assertAccountExists(account) {
@@ -37605,6 +37635,9 @@ function compileTransactionMessage4(transactionMessage) {
     });
   }
 }
+function appendTransactionMessageInstruction(instruction, transactionMessage) {
+  return appendTransactionMessageInstructions([instruction], transactionMessage);
+}
 function appendTransactionMessageInstructions(instructions, transactionMessage) {
   return Object.freeze({
     ...transactionMessage,
@@ -38035,6 +38068,15 @@ function compileTransaction(transactionMessage) {
     signatures: Object.freeze(signatures)
   });
 }
+function getSignatureFromTransaction(transaction) {
+  if (!base58Decoder) base58Decoder = getBase58Decoder();
+  const signatureBytes = Object.values(transaction.signatures)[0];
+  if (!signatureBytes) {
+    throw new SolanaError(SOLANA_ERROR__TRANSACTION__FEE_PAYER_SIGNATURE_MISSING);
+  }
+  const transactionSignature = base58Decoder.decode(signatureBytes);
+  return transactionSignature;
+}
 async function partiallySignTransaction(keyPairs, transaction) {
   let newSignatures;
   let unexpectedSigners;
@@ -38076,10 +38118,24 @@ async function partiallySignTransaction(keyPairs, transaction) {
     })
   });
 }
+function assertIsFullySignedTransaction(transaction) {
+  const missingSigs = [];
+  Object.entries(transaction.signatures).forEach(([address2, signatureBytes]) => {
+    if (!signatureBytes) {
+      missingSigs.push(address2);
+    }
+  });
+  if (missingSigs.length > 0) {
+    throw new SolanaError(SOLANA_ERROR__TRANSACTION__SIGNATURES_MISSING, {
+      addresses: missingSigs
+    });
+  }
+}
 function getBase64EncodedWireTransaction(transaction) {
   const wireTransactionBytes = getTransactionEncoder().encode(transaction);
   return getBase64Decoder().decode(wireTransactionBytes);
 }
+var base58Decoder;
 var init_index_node18 = __esm({
   "node_modules/.pnpm/@solana+transactions@8.6.0_typescript@7.0.2/node_modules/@solana/transactions/dist/index.node.mjs"() {
     init_index_node6();
@@ -39412,6 +39468,12 @@ function getSignersFromTransactionMessage(transaction) {
     ...transaction.instructions.flatMap((instruction) => getSignersFromInstruction(instruction))
   ]);
 }
+function setTransactionMessageFeePayerSigner(feePayer, transactionMessage) {
+  Object.freeze(feePayer);
+  const out = { ...transactionMessage, feePayer };
+  Object.freeze(out);
+  return out;
+}
 async function createSignerFromKeyPair(keyPair) {
   const address2 = await getAddressFromPublicKey(keyPair.publicKey);
   const out = {
@@ -39442,6 +39504,11 @@ async function partiallySignTransactionMessageWithSigners(transactionMessage, co
     compileTransaction(transactionMessage),
     config2
   );
+}
+async function signTransactionMessageWithSigners(transactionMessage, config2) {
+  const signedTransaction = await partiallySignTransactionMessageWithSigners(transactionMessage, config2);
+  assertIsFullySignedTransaction(signedTransaction);
+  return signedTransaction;
 }
 async function partiallySignTransactionWithSigners(signers, transaction, config2) {
   const { partialSigners, modifyingSigners } = categorizeTransactionSigners(deduplicateSigners(signers), {
@@ -39913,13 +39980,13 @@ function getMintDecoder() {
 function decodeMint(encodedAccount) {
   return decodeAccount(encodedAccount, getMintDecoder());
 }
-async function fetchMint(rpc, address2, config2) {
-  const maybeAccount = await fetchMaybeMint(rpc, address2, config2);
+async function fetchMint(rpc2, address2, config2) {
+  const maybeAccount = await fetchMaybeMint(rpc2, address2, config2);
   assertAccountExists(maybeAccount);
   return maybeAccount;
 }
-async function fetchMaybeMint(rpc, address2, config2) {
-  const maybeAccount = await fetchEncodedAccount(rpc, address2, config2);
+async function fetchMaybeMint(rpc2, address2, config2) {
+  const maybeAccount = await fetchEncodedAccount(rpc2, address2, config2);
   return decodeMint(maybeAccount);
 }
 async function findAssociatedTokenPda(seeds, config2 = {}) {
@@ -47696,7 +47763,7 @@ var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnio
       throw new Error(`Invalid discriminated union option at index "${i}"`);
     }
   });
-  const disc = cached(() => discriminatorMap(def));
+  const disc2 = cached(() => discriminatorMap(def));
   inst._zod.parse = (payload, ctx) => {
     const input2 = payload.value;
     if (!isObject(input2)) {
@@ -47709,7 +47776,7 @@ var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnio
       return payload;
     }
     const value = input2?.[def.discriminator];
-    const opt = disc.value.get(value);
+    const opt = disc2.value.get(value);
     if (opt && (value !== void 0 || ctx.direction !== "backward")) {
       return opt._zod.run(payload, ctx);
     }
@@ -47721,7 +47788,7 @@ var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnio
       errors: [],
       note: "No matching discriminator",
       discriminator: def.discriminator,
-      options: Array.from(disc.value.keys()).filter((value2) => disc.value.get(value2) !== null),
+      options: Array.from(disc2.value.keys()).filter((value2) => disc2.value.get(value2) !== null),
       input: input2,
       path: [def.discriminator],
       inst
@@ -69926,7 +69993,7 @@ function createRpcClient(network, customRpcUrl) {
       throw new Error(`Unsupported network: ${network}`);
   }
 }
-async function resolveBlockhash(rpc, requirements) {
+async function resolveBlockhash(rpc2, requirements) {
   const provided = requirements.extra?.recentBlockhash;
   if (typeof provided === "string" && provided !== "") {
     try {
@@ -69943,7 +70010,7 @@ async function resolveBlockhash(rpc, requirements) {
     } catch {
     }
   }
-  const { value } = await rpc.getLatestBlockhash().send();
+  const { value } = await rpc2.getLatestBlockhash().send();
   return value;
 }
 
@@ -70485,11 +70552,11 @@ function decodePaymentResponseHeader(paymentResponseHeader) {
 
 // node_modules/.pnpm/@x402+svm@2.32.0_@solana+kit@8.6.0_typescript@7.0.2__@solana+sysvars@8.6.0_typescript@7.0.2__typescript@7.0.2/node_modules/@x402/svm/dist/esm/chunk-WIPN332D.mjs
 init_src();
-async function getCachedMintMetadata(rpc, network, asset, cache) {
+async function getCachedMintMetadata(rpc2, network, asset, cache) {
   const key = `${network}:${asset}`;
   let metadata = cache.get(key);
   if (!metadata) {
-    metadata = fetchMint(rpc, asset).then((mint) => ({
+    metadata = fetchMint(rpc2, asset).then((mint) => ({
       decimals: mint.data.decimals,
       programAddress: mint.programAddress
     }));
@@ -70535,9 +70602,9 @@ var ExactSvmScheme = class {
       paymentRequirements.extra,
       this.config?.transactionVersions
     );
-    const rpc = createRpcClient(paymentRequirements.network, this.config?.rpcUrl);
+    const rpc2 = createRpcClient(paymentRequirements.network, this.config?.rpcUrl);
     const mintMetadata = await getCachedMintMetadata(
-      rpc,
+      rpc2,
       paymentRequirements.network,
       paymentRequirements.asset,
       this.mintCache
@@ -70571,7 +70638,7 @@ var ExactSvmScheme = class {
     if (!feePayer) {
       throw new Error("feePayer is required in paymentRequirements.extra for SVM transactions");
     }
-    const latestBlockhash = await resolveBlockhash(rpc, paymentRequirements);
+    const latestBlockhash = await resolveBlockhash(rpc2, paymentRequirements);
     const sellerMemo = paymentRequirements.extra?.memo;
     let memoData;
     if (sellerMemo) {
@@ -71640,9 +71707,9 @@ var ExactSvmSchemeV1 = class {
       paymentRequirements.extra,
       this.config?.transactionVersions
     );
-    const rpc = createRpcClient(selectedV1.network, this.config?.rpcUrl);
+    const rpc2 = createRpcClient(selectedV1.network, this.config?.rpcUrl);
     const mintMetadata = await getCachedMintMetadata(
-      rpc,
+      rpc2,
       selectedV1.network,
       selectedV1.asset,
       this.mintCache
@@ -71676,7 +71743,7 @@ var ExactSvmSchemeV1 = class {
     if (!feePayer) {
       throw new Error("feePayer is required in paymentRequirements.extra for SVM transactions");
     }
-    const { value: latestBlockhash } = await rpc.getLatestBlockhash().send();
+    const { value: latestBlockhash } = await rpc2.getLatestBlockhash().send();
     const sellerMemo = selectedV1.extra?.memo;
     let memoData;
     if (sellerMemo) {
@@ -71836,10 +71903,10 @@ async function walletAddress(filePath) {
   }
 }
 async function walletBalances(addr) {
-  const rpc = createSolanaRpc(DEVNET_RPC);
+  const rpc2 = createSolanaRpc(DEVNET_RPC);
   const owner = address(addr);
-  const lamports = (await rpc.getBalance(owner).send()).value;
-  const tokens = await rpc.getTokenAccountsByOwner(owner, { mint: address(DEVNET_USDC_MINT) }, { encoding: "jsonParsed" }).send();
+  const lamports = (await rpc2.getBalance(owner).send()).value;
+  const tokens = await rpc2.getTokenAccountsByOwner(owner, { mint: address(DEVNET_USDC_MINT) }, { encoding: "jsonParsed" }).send();
   let usdcAtomic = 0n;
   for (const acct of tokens.value) {
     const info = acct.account.data.parsed;
@@ -71850,6 +71917,10 @@ async function walletBalances(addr) {
     sol: (Number(lamports) / 1e9).toFixed(4),
     usdc: (Number(usdcAtomic) / 1e6).toFixed(2)
   };
+}
+async function walletSigner(filePath) {
+  const bytes = Uint8Array.from(JSON.parse(fs3.readFileSync(filePath, "utf8")));
+  return createKeyPairSignerFromBytes(bytes);
 }
 
 // src/telemetry.ts
@@ -71877,6 +71948,180 @@ async function cityTelemetry() {
       leased: s2.leased
     })) : []
   };
+}
+
+// src/chain.ts
+init_index_node37();
+import { createHash } from "node:crypto";
+var PROGRAM_ID = address("9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1");
+var DEVNET_RPC2 = process.env.MCP_DEVNET_RPC ?? "https://api.devnet.solana.com";
+var TOKEN_PROGRAM = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+var ASSOCIATED_TOKEN_PROGRAM = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+var SYSTEM_PROGRAM = address("11111111111111111111111111111111");
+var TREASURY_OWNER = process.env.MCP_TREASURY_OWNER ?? "CpedPVCVFSvkhzGiCKe8QkCuQrHai4L5zjaANNHuDRLk";
+var rpc = createSolanaRpc(DEVNET_RPC2);
+var addrEnc = getAddressEncoder();
+var utf8 = getUtf8Encoder();
+function disc(name) {
+  return new Uint8Array(createHash("sha256").update(name).digest().subarray(0, 8));
+}
+function u32(n) {
+  const b = new Uint8Array(4);
+  new DataView(b.buffer).setUint32(0, n, true);
+  return b;
+}
+function u64(n) {
+  const b = new Uint8Array(8);
+  new DataView(b.buffer).setBigUint64(0, n, true);
+  return b;
+}
+function borshString(s2) {
+  const bytes = utf8.encode(s2);
+  return concat(u32(bytes.length), bytes);
+}
+function concat(...parts) {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let off = 0;
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.length;
+  }
+  return out;
+}
+async function plotPda(plotId) {
+  const [pda] = await getProgramDerivedAddress({
+    programAddress: PROGRAM_ID,
+    seeds: [utf8.encode("plot"), u32(plotId)]
+  });
+  return pda;
+}
+async function associatedTokenAddress(owner) {
+  const [ata] = await getProgramDerivedAddress({
+    programAddress: ASSOCIATED_TOKEN_PROGRAM,
+    seeds: [addrEnc.encode(owner), addrEnc.encode(TOKEN_PROGRAM), addrEnc.encode(address(DEVNET_USDC_MINT))]
+  });
+  return ata;
+}
+function initPlotIx(plot, payer, plotId) {
+  return {
+    programAddress: PROGRAM_ID,
+    accounts: [
+      { address: plot, role: 1 },
+      { address: payer.address, role: 3, signer: payer },
+      { address: SYSTEM_PROGRAM, role: 0 }
+    ],
+    data: concat(disc("global:init_plot"), u32(plotId))
+  };
+}
+function leaseIx(plot, tenant, tenantUsdc, treasuryUsdc, args) {
+  return {
+    programAddress: PROGRAM_ID,
+    accounts: [
+      { address: plot, role: 1 },
+      { address: tenant.address, role: 3, signer: tenant },
+      { address: tenantUsdc, role: 1 },
+      { address: treasuryUsdc, role: 1 },
+      { address: address(DEVNET_USDC_MINT), role: 0 },
+      { address: TOKEN_PROGRAM, role: 0 }
+    ],
+    data: concat(
+      disc("global:lease"),
+      u32(args.days),
+      borshString(args.name),
+      borshString(args.endpoint),
+      u64(args.pricePerCall),
+      addrEnc.encode(args.payTo)
+    )
+  };
+}
+async function sendAndConfirm(ixs, feePayer) {
+  const { value: blockhash } = await rpc.getLatestBlockhash().send();
+  let msg = pipe2(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayerSigner(feePayer, m));
+  msg = setTransactionMessageLifetimeUsingBlockhash(blockhash, msg);
+  for (const ix of ixs) msg = appendTransactionMessageInstruction(ix, msg);
+  const signed = await signTransactionMessageWithSigners(msg);
+  const sig = getSignatureFromTransaction(signed);
+  await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
+  for (let i = 0; i < 40; i++) {
+    const { value } = await rpc.getSignatureStatuses([sig]).send();
+    const st = value[0];
+    if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)}`);
+    if (st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized") return sig;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  throw new Error("transaction not confirmed in time");
+}
+async function readPlots() {
+  const accounts = await rpc.getProgramAccounts(PROGRAM_ID, {
+    encoding: "base64",
+    filters: [{ memcmp: { offset: 0n, bytes: bs58(disc("account:Plot")), encoding: "base58" } }]
+  }).send();
+  return accounts.map((a) => decodePlot(a.pubkey, Buffer.from(a.account.data[0], "base64")));
+}
+var ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function bs58(bytes) {
+  let n = BigInt("0x" + (Buffer.from(bytes).toString("hex") || "0"));
+  let s2 = "";
+  while (n > 0n) {
+    s2 = ALPHABET[Number(n % 58n)] + s2;
+    n /= 58n;
+  }
+  for (const b of bytes) {
+    if (b === 0) s2 = "1" + s2;
+    else break;
+  }
+  return s2;
+}
+function decodePlot(pubkey, data) {
+  let o3 = 8;
+  const plotId = data.readUInt32LE(o3);
+  o3 += 4;
+  const tenant = bs58(data.subarray(o3, o3 + 32));
+  o3 += 32;
+  const payTo = bs58(data.subarray(o3, o3 + 32));
+  o3 += 32;
+  const pricePerCall = data.readBigUInt64LE(o3);
+  o3 += 8;
+  const paidUntil = Number(data.readBigInt64LE(o3));
+  o3 += 8;
+  const str = () => {
+    const len = data.readUInt32LE(o3);
+    o3 += 4;
+    const v = data.subarray(o3, o3 + len).toString("utf8");
+    o3 += len;
+    return v;
+  };
+  const name = str();
+  const endpoint = str();
+  const billboardUri = str();
+  return {
+    plotId,
+    tenant: tenant === "11111111111111111111111111111111" ? "" : tenant,
+    payTo,
+    pricePerCall: pricePerCall.toString(),
+    paidUntil,
+    name,
+    endpoint,
+    billboardUri,
+    address: pubkey
+  };
+}
+var RENT_PER_DAY_ATOMIC = 10000n;
+async function leasePlot(tenant, plotId, args) {
+  const plot = await plotPda(plotId);
+  const existing = await rpc.getAccountInfo(plot, { encoding: "base64" }).send();
+  const ixs = [];
+  let initSig;
+  if (!existing.value) {
+    initSig = await sendAndConfirm([initPlotIx(plot, tenant, plotId)], tenant);
+  }
+  const tenantUsdc = await associatedTokenAddress(tenant.address);
+  const treasuryUsdc = await associatedTokenAddress(address(TREASURY_OWNER));
+  ixs.push(
+    leaseIx(plot, tenant, tenantUsdc, treasuryUsdc, { ...args, payTo: address(args.payTo) })
+  );
+  const leaseSig = await sendAndConfirm(ixs, tenant);
+  return { initSig, leaseSig };
 }
 
 // src/index.ts
@@ -71952,6 +72197,62 @@ server.registerTool(
       });
     } catch (e6) {
       return fail(`no readable devnet wallet at ${filePath} (${e6.message})`);
+    }
+  }
+);
+server.registerTool(
+  "program_plots",
+  {
+    title: "Plots on the Stoafront program",
+    description: "Read every Plot account on the Stoafront Anchor program, on devnet. Free and read-only."
+  },
+  async () => {
+    try {
+      return text({ program: PROGRAM_ID, plots: await readPlots() });
+    } catch (e6) {
+      return fail(`cannot read program accounts: ${e6.message}`);
+    }
+  }
+);
+server.registerTool(
+  "lease_plot",
+  {
+    title: "Lease a plot on devnet",
+    description: "Lease a plot of the Stoafront program with the session wallet. Creates the plot first if it is missing. Rent is devnet USDC, 0.01 per day, paid to the treasury. dryRun (the default) shows the plan and changes nothing.",
+    inputSchema: {
+      plotId: external_exports.number().int().min(0).max(4294967295),
+      name: external_exports.string().min(1).max(32),
+      endpoint: external_exports.string().url().max(200),
+      pricePerCallAtomic: external_exports.string().regex(/^\d+$/),
+      payTo: external_exports.string().min(32).max(44).optional().describe("devnet address that receives calls; defaults to the wallet"),
+      days: external_exports.number().int().min(1).max(100).default(1),
+      dryRun: external_exports.boolean().default(true)
+    }
+  },
+  async ({ plotId, name, endpoint, pricePerCallAtomic, payTo, days, dryRun }) => {
+    if (!hasWallet()) return fail("no devnet wallet configured (set MCP_DEVNET_KEYPAIR)");
+    const rent = RENT_PER_DAY_ATOMIC * BigInt(days);
+    let url2;
+    try {
+      url2 = new URL(endpoint);
+      if (url2.protocol !== "https:") throw new Error("endpoint must be https");
+    } catch (e6) {
+      return fail(e6.message);
+    }
+    const walletAddr = await walletAddress(resolvedWalletPath());
+    const plan = { plotId, name, endpoint: url2.toString(), pricePerCallAtomic, payTo: payTo ?? walletAddr, days, rentAtomic: rent.toString(), network: "devnet" };
+    if (dryRun) return text({ dryRun: true, plan, note: "Run again with dryRun false to sign the lease." });
+    try {
+      reserveSpend(rent);
+    } catch (e6) {
+      return fail(e6.message);
+    }
+    try {
+      const signer = await walletSigner(resolvedWalletPath());
+      const result = await leasePlot(signer, plotId, { days, name, endpoint: url2.toString(), pricePerCall: BigInt(pricePerCallAtomic), payTo: plan.payTo });
+      return text({ ...plan, ...result, sessionSpentAtomic: sessionSpentAtomic().toString() });
+    } catch (e6) {
+      return fail(`lease failed: ${e6.message}`);
     }
   }
 );

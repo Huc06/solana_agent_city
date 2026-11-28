@@ -1,0 +1,231 @@
+import { createHash } from "node:crypto";
+import {
+  address,
+  createSolanaRpc,
+  createTransactionMessage,
+  getAddressEncoder,
+  getBase64EncodedWireTransaction,
+  getProgramDerivedAddress,
+  getUtf8Encoder,
+  pipe,
+  appendTransactionMessageInstruction,
+  setTransactionMessageFeePayerSigner,
+  setTransactionMessageLifetimeUsingBlockhash,
+  signTransactionMessageWithSigners,
+  getSignatureFromTransaction,
+  type Address,
+  type ReadonlyUint8Array,
+  type Instruction,
+  type TransactionSigner,
+} from "@solana/kit";
+import { DEVNET_USDC_MINT } from "./config.js";
+
+// The Stoafront Anchor program on devnet (issue #15).
+export const PROGRAM_ID: Address = address("9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1");
+const DEVNET_RPC = process.env.MCP_DEVNET_RPC ?? "https://api.devnet.solana.com";
+const TOKEN_PROGRAM: Address = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+const ASSOCIATED_TOKEN_PROGRAM: Address = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+const SYSTEM_PROGRAM: Address = address("11111111111111111111111111111111");
+
+// Owner of the treasury USDC account that receives rent. Set MCP_TREASURY_OWNER on the server.
+export const TREASURY_OWNER = process.env.MCP_TREASURY_OWNER ?? "CpedPVCVFSvkhzGiCKe8QkCuQrHai4L5zjaANNHuDRLk";
+
+const rpc = createSolanaRpc(DEVNET_RPC);
+const addrEnc = getAddressEncoder();
+const utf8 = getUtf8Encoder();
+
+function disc(name: string): Uint8Array {
+  return new Uint8Array(createHash("sha256").update(name).digest().subarray(0, 8));
+}
+
+function u32(n: number): Uint8Array {
+  const b = new Uint8Array(4);
+  new DataView(b.buffer).setUint32(0, n, true);
+  return b;
+}
+
+function u64(n: bigint): Uint8Array {
+  const b = new Uint8Array(8);
+  new DataView(b.buffer).setBigUint64(0, n, true);
+  return b;
+}
+
+function borshString(s: string): Uint8Array {
+  const bytes = utf8.encode(s);
+  return concat(u32(bytes.length), bytes);
+}
+
+function concat(...parts: ReadonlyUint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let off = 0;
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.length;
+  }
+  return out;
+}
+
+export async function plotPda(plotId: number): Promise<Address> {
+  const [pda] = await getProgramDerivedAddress({
+    programAddress: PROGRAM_ID,
+    seeds: [utf8.encode("plot"), u32(plotId)],
+  });
+  return pda;
+}
+
+export async function associatedTokenAddress(owner: Address): Promise<Address> {
+  const [ata] = await getProgramDerivedAddress({
+    programAddress: ASSOCIATED_TOKEN_PROGRAM,
+    seeds: [addrEnc.encode(owner), addrEnc.encode(TOKEN_PROGRAM), addrEnc.encode(address(DEVNET_USDC_MINT))],
+  });
+  return ata;
+}
+
+function initPlotIx(plot: Address, payer: TransactionSigner, plotId: number): Instruction {
+  return {
+    programAddress: PROGRAM_ID,
+    accounts: [
+      { address: plot, role: 1 },
+      { address: payer.address, role: 3, signer: payer } as never,
+      { address: SYSTEM_PROGRAM, role: 0 },
+    ],
+    data: concat(disc("global:init_plot"), u32(plotId)),
+  } as unknown as Instruction;
+}
+
+function leaseIx(
+  plot: Address,
+  tenant: TransactionSigner,
+  tenantUsdc: Address,
+  treasuryUsdc: Address,
+  args: { days: number; name: string; endpoint: string; pricePerCall: bigint; payTo: Address },
+): Instruction {
+  return {
+    programAddress: PROGRAM_ID,
+    accounts: [
+      { address: plot, role: 1 },
+      { address: tenant.address, role: 3, signer: tenant } as never,
+      { address: tenantUsdc, role: 1 },
+      { address: treasuryUsdc, role: 1 },
+      { address: address(DEVNET_USDC_MINT), role: 0 },
+      { address: TOKEN_PROGRAM, role: 0 },
+    ],
+    data: concat(
+      disc("global:lease"),
+      u32(args.days),
+      borshString(args.name),
+      borshString(args.endpoint),
+      u64(args.pricePerCall),
+      addrEnc.encode(args.payTo),
+    ),
+  } as unknown as Instruction;
+}
+
+async function sendAndConfirm(ixs: Instruction[], feePayer: TransactionSigner): Promise<string> {
+  const { value: blockhash } = await rpc.getLatestBlockhash().send();
+  // The kit message types are strict generics. The steps below are the documented order.
+  let msg: any = pipe(createTransactionMessage({ version: 0 }), (m: any) => setTransactionMessageFeePayerSigner(feePayer, m));
+  msg = setTransactionMessageLifetimeUsingBlockhash(blockhash, msg);
+  for (const ix of ixs) msg = appendTransactionMessageInstruction(ix, msg);
+  const signed = await signTransactionMessageWithSigners(msg);
+  const sig = getSignatureFromTransaction(signed);
+  await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
+  for (let i = 0; i < 40; i++) {
+    const { value } = await rpc.getSignatureStatuses([sig]).send();
+    const st = value[0];
+    if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)}`);
+    if (st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized") return sig;
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  throw new Error("transaction not confirmed in time");
+}
+
+export interface PlotState {
+  plotId: number;
+  tenant: string;
+  payTo: string;
+  pricePerCall: string;
+  paidUntil: number;
+  name: string;
+  endpoint: string;
+  billboardUri: string;
+  address: string;
+}
+
+// Reads every Plot account the program owns on devnet.
+export async function readPlots(): Promise<PlotState[]> {
+  const accounts = await rpc
+    .getProgramAccounts(PROGRAM_ID, {
+      encoding: "base64",
+      filters: [{ memcmp: { offset: 0n, bytes: bs58(disc("account:Plot")) as never, encoding: "base58" } }],
+    })
+    .send();
+  return accounts.map((a) => decodePlot(a.pubkey, Buffer.from(a.account.data[0], "base64")));
+}
+
+const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function bs58(bytes: Uint8Array): string {
+  let n = BigInt("0x" + (Buffer.from(bytes).toString("hex") || "0"));
+  let s = "";
+  while (n > 0n) {
+    s = ALPHABET[Number(n % 58n)] + s;
+    n /= 58n;
+  }
+  for (const b of bytes) {
+    if (b === 0) s = "1" + s;
+    else break;
+  }
+  return s;
+}
+
+function decodePlot(pubkey: string, data: Buffer): PlotState {
+  let o = 8;
+  const plotId = data.readUInt32LE(o); o += 4;
+  const tenant = bs58(data.subarray(o, o + 32)); o += 32;
+  const payTo = bs58(data.subarray(o, o + 32)); o += 32;
+  const pricePerCall = data.readBigUInt64LE(o); o += 8;
+  const paidUntil = Number(data.readBigInt64LE(o)); o += 8;
+  const str = () => {
+    const len = data.readUInt32LE(o); o += 4;
+    const v = data.subarray(o, o + len).toString("utf8"); o += len;
+    return v;
+  };
+  const name = str();
+  const endpoint = str();
+  const billboardUri = str();
+  return {
+    plotId,
+    tenant: tenant === "11111111111111111111111111111111" ? "" : tenant,
+    payTo,
+    pricePerCall: pricePerCall.toString(),
+    paidUntil,
+    name,
+    endpoint,
+    billboardUri,
+    address: pubkey,
+  };
+}
+
+// Creates the plot if it is missing, then leases it. Rent is paid in devnet USDC to the treasury.
+export const RENT_PER_DAY_ATOMIC = 10_000n;
+
+export async function leasePlot(
+  tenant: TransactionSigner,
+  plotId: number,
+  args: { days: number; name: string; endpoint: string; pricePerCall: bigint; payTo: string },
+): Promise<{ initSig?: string; leaseSig: string }> {
+  const plot = await plotPda(plotId);
+  const existing = await rpc.getAccountInfo(plot, { encoding: "base64" }).send();
+  const ixs: Instruction[] = [];
+  let initSig: string | undefined;
+  if (!existing.value) {
+    initSig = await sendAndConfirm([initPlotIx(plot, tenant, plotId)], tenant);
+  }
+  const tenantUsdc = await associatedTokenAddress(tenant.address);
+  const treasuryUsdc = await associatedTokenAddress(address(TREASURY_OWNER));
+  ixs.push(
+    leaseIx(plot, tenant, tenantUsdc, treasuryUsdc, { ...args, payTo: address(args.payTo) }),
+  );
+  const leaseSig = await sendAndConfirm(ixs, tenant);
+  return { initSig, leaseSig };
+}

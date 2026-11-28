@@ -79,3 +79,9 @@ export async function walletBalances(addr: string): Promise<WalletBalances> {
     usdc: (Number(usdcAtomic) / 1e6).toFixed(2),
   };
 }
+
+// Signer for transactions, read from the keypair file. The key is never logged.
+export async function walletSigner(filePath: string) {
+  const bytes = Uint8Array.from(JSON.parse(fs.readFileSync(filePath, "utf8")) as number[]);
+  return createKeyPairSignerFromBytes(bytes);
+}
