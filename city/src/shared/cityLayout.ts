@@ -122,7 +122,7 @@ export const KIOSK_LOTS: KioskLotSpec[] = [
     w: 4.4,
     d: 4.4,
     h: 3.1,
-    rentEstimate: "3.5 SOL / epoch",
+    rentEstimate: "0.01 USDC / day (devnet)",
   },
   {
     id: "kiosk:1",
@@ -134,7 +134,7 @@ export const KIOSK_LOTS: KioskLotSpec[] = [
     w: 4.4,
     d: 4.4,
     h: 3.1,
-    rentEstimate: "4.0 SOL / epoch",
+    rentEstimate: "0.01 USDC / day (devnet)",
   },
   {
     id: "kiosk:2",
@@ -146,7 +146,7 @@ export const KIOSK_LOTS: KioskLotSpec[] = [
     w: 4.4,
     d: 4.4,
     h: 3.1,
-    rentEstimate: "3.0 SOL / epoch",
+    rentEstimate: "0.01 USDC / day (devnet)",
   },
   {
     id: "kiosk:3",
@@ -158,7 +158,7 @@ export const KIOSK_LOTS: KioskLotSpec[] = [
     w: 4.4,
     d: 4.4,
     h: 3.1,
-    rentEstimate: "3.5 SOL / epoch",
+    rentEstimate: "0.01 USDC / day (devnet)",
   },
 ];
 
