@@ -2405,3 +2405,185 @@ body,
     gap: 8px;
   }
 }
+
+/* ============================================================================
+   Design tokens (HeroUI v3 dark theme values, one accent: Solana green).
+   The rules below restyle the floating panels on these tokens. See DESIGN.md.
+   ============================================================================ */
+:root {
+  --hx-surface: oklch(0.2103 0.0059 285.89 / 0.9);
+  --hx-surface-2: oklch(0.257 0.0037 286.14 / 0.9);
+  --hx-border: oklch(0.32 0.006 286.03 / 0.9);
+  --hx-separator: oklch(0.28 0.006 286.03 / 0.9);
+  --hx-fg: oklch(0.9911 0 0);
+  --hx-muted: oklch(0.705 0.015 286.067);
+  --hx-accent: #14f195;
+  --hx-accent-soft: rgba(20, 241, 149, 0.14);
+  --hx-success: oklch(0.7329 0.1935 150.81);
+  --hx-warning: oklch(0.8203 0.1388 76.34);
+  --hx-radius: 8px;
+  --hx-radius-xl: 12px;
+  --hx-radius-2xl: 16px;
+  --hx-shadow-overlay: inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 16px 40px oklch(0 0 0 / 0.38);
+}
+
+.hud-header,
+.how-card,
+.how-pill,
+.minimap-card,
+.service-call-panel,
+.earnings-panel,
+.dock-panel {
+  background: var(--hx-surface);
+  border: 1px solid var(--hx-border);
+  border-radius: var(--hx-radius-2xl);
+  box-shadow: var(--hx-shadow-overlay);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+.how-pill { border-radius: 999px; }
+
+/* Sentence case, not all caps (labels read faster) */
+.how-kicker,
+.service-call-title,
+.dock-group-label {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.how-kicker { font-size: 0.8rem; }
+
+/* Scroll without showing a scrollbar */
+.service-call-panel,
+.how-card,
+.earnings-panel,
+.dock-panel,
+.worldmap-panel {
+  scrollbar-width: none;
+}
+.service-call-panel::-webkit-scrollbar,
+.how-card::-webkit-scrollbar,
+.earnings-panel::-webkit-scrollbar,
+.dock-panel::-webkit-scrollbar,
+.worldmap-panel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Seller panel: header with a Hide/Show toggle; collapses to the header */
+.service-call-panel { padding: 0; overflow: auto; }
+.service-call-panel.is-collapsed { max-height: none; overflow: visible; }
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.service-call-panel:not(.is-collapsed) .panel-head { border-bottom: 1px solid var(--hx-separator); }
+.panel-head-text { min-width: 0; }
+.panel-head-meta { font-size: 0.75rem; color: var(--hx-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.panel-toggle {
+  appearance: none;
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--hx-radius-xl);
+  border: 1px solid var(--hx-border);
+  background: var(--hx-surface-2);
+  color: var(--hx-fg);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-toggle:hover { border-color: var(--hx-accent); }
+.panel-toggle:focus-visible { outline: 2px solid var(--hx-accent); outline-offset: 2px; }
+.panel-body { padding: 4px 16px 16px; }
+.panel-body .service-call-sub { margin: 8px 0 4px; }
+
+.seller-list,
+.receipt-list { list-style: none; margin: 0; padding: 0; }
+.seller-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--hx-separator);
+}
+.seller-row:last-child { border-bottom: none; }
+.seller-name { font-size: 0.86rem; font-weight: 650; color: var(--hx-fg); }
+.seller-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--hx-surface-2);
+  border: 1px solid var(--hx-border);
+  color: var(--hx-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chip-success { color: var(--hx-success); border-color: color-mix(in oklch, var(--hx-success) 45%, transparent); background: color-mix(in oklch, var(--hx-success) 12%, transparent); }
+.chip-warning { color: var(--hx-warning); border-color: color-mix(in oklch, var(--hx-warning) 45%, transparent); background: color-mix(in oklch, var(--hx-warning) 12%, transparent); }
+.chip-icon { width: 12px; height: 12px; }
+.seller-desc {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--hx-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.btn-primary-soft {
+  appearance: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--hx-radius-xl);
+  border: 1px solid color-mix(in oklch, var(--hx-accent) 45%, transparent);
+  background: var(--hx-accent-soft);
+  color: var(--hx-accent);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.btn-primary-soft:hover { background: rgba(20, 241, 149, 0.24); }
+.btn-primary-soft:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary-soft:focus-visible { outline: 2px solid var(--hx-accent); outline-offset: 2px; }
+
+.section-title { margin: 14px 0 0; font-size: 0.82rem; font-weight: 650; color: var(--hx-fg); }
+
+/* Purchases as receipts: amount, seller and payer, age; the whole row opens the transaction */
+.receipt-list { display: grid; gap: 6px; margin-top: 8px; }
+.receipt {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--hx-radius-xl);
+  background: var(--hx-surface-2);
+  border: 1px solid transparent;
+  color: inherit;
+  text-decoration: none;
+}
+.receipt:hover { border-color: var(--hx-border); }
+.receipt:focus-visible { outline: 2px solid var(--hx-accent); outline-offset: 2px; }
+.receipt-amount { font-weight: 750; color: var(--hx-accent); font-variant-numeric: tabular-nums; font-size: 0.86rem; }
+.receipt-unit { margin-left: 3px; font-size: 0.66rem; font-weight: 600; color: var(--hx-muted); }
+.receipt-route { display: flex; flex-direction: column; min-width: 0; }
+.receipt-seller { font-size: 0.78rem; color: var(--hx-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.receipt-payer { font-size: 0.7rem; color: var(--hx-muted); font-family: var(--font-mono); }
+.receipt-time { font-size: 0.7rem; color: var(--hx-muted); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 900px) {
+  .service-call-panel.is-collapsed { max-height: none; }
+}

@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CAMERA_PRESETS, DISTRICTS } from "../shared/cityLayout";
 import type { AgentId, CityProperty, DistrictId, WeatherState } from "../shared/types";
-import { AgentTooltip } from "./agents/AgentTooltip";
 import { type AudioZoneId, useAudio } from "./audio/useAudio";
 import { CityIntroOverlay, type IntroSpawnPreset } from "./hud/CityIntroOverlay";
-import { GlobalActivityFeed } from "./hud/GlobalActivityFeed";
 import { HowItWorks } from "./hud/HowItWorks";
 import { PropertyPanel } from "./hud/PropertyPanel";
 import { WalletButton } from "./wallet/WalletButton";
@@ -268,7 +266,7 @@ function CityApp() {
         onUpdateAudioListener={updateSpatialListener}
       />
 
-      {!introOpen && <ServiceCallPanel />}
+      {!introOpen && <ServiceCallPanel dockOpen={!dockCollapsed} />}
       {!introOpen && <YourEarnings />}
 
       {introOpen && (
@@ -316,11 +314,13 @@ function CityApp() {
         </div>
       </header>
 
-      <HowItWorks />
+      <HowItWorks dockOpen={!dockCollapsed} />
 
-      <p className="hud-hint" aria-hidden="true">
-        Drag to orbit · Scroll to zoom · Click a building · M for the world map
-      </p>
+      {dockCollapsed && (
+        <p className="hud-hint" aria-hidden="true">
+          Drag to orbit · Scroll to zoom · Click a building · M for the world map
+        </p>
+      )}
 
       {/* Top-right 2D top-down city minimap */}
       <Minimap
@@ -395,202 +395,29 @@ function CityApp() {
                 </button>
               ))}
             </div>
-
-            <div className="dock-group">
-              <span className="dock-group-label">Tour</span>
-              <button
-                type="button"
-                className="nav-btn"
-                onClick={replayIntro}
-                title="Show the intro flyover again"
-              >
-                Replay Intro
-              </button>
-            </div>
-
-            <div className="dock-group">
-              <span className="dock-group-label">Weather</span>
-              {WEATHER_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={`nav-btn${weather === opt.id ? " is-active" : ""}`}
-                  onClick={() => setWeather(opt.id)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
           </div>
 
-          <div className="dock-divider" />
-
           <div className="dock-row">
-            <div className="dock-group">
-              <span className="dock-group-label">Sun Cycle</span>
-              {TIME_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  className="nav-btn"
-                  onClick={() => setTimeOfDay(preset.hour)}
-                >
-                  {preset.label}
-                </button>
-              ))}
-              <input
-                type="range"
-                min={0}
-                max={23.75}
-                step={0.25}
-                value={Number(timeOfDay.toFixed(2))}
-                onChange={(e) => setTimeOfDay(Number(e.target.value))}
-                className="time-slider"
-                aria-label="Time of day"
-              />
-              <span className="time-readout">{formatHour(timeOfDay)}</span>
-            </div>
-
-            <div className="dock-group">
-              <span className="dock-group-label">Audio</span>
-              <button
-                type="button"
-                className={`nav-btn${audioEnabled ? " is-active" : ""}`}
-                onClick={toggleAudio}
-                aria-pressed={audioEnabled}
-              >
-                {audioEnabled ? "Sound On" : "Sound Off"}
-              </button>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
-                value={audioVolume}
-                onChange={(e) => setAudioVolume(Number(e.target.value))}
-                className="audio-slider"
-                aria-label="Master audio volume"
-              />
-              <span className="audio-zone-readout">
-                {AUDIO_ZONE_LABELS[audioLevels.dominantZone]}
-              </span>
-            </div>
-
-            <div className="dock-group">
-              <span className="dock-group-label">Party</span>
-              <button
-                type="button"
-                className={`nav-btn${partyMode ? " is-party" : ""}`}
-                onClick={() => setPartyMode(!partyMode)}
-                aria-pressed={partyMode}
-                title="Turn on city-wide disco lighting and plaza dancing"
-              >
-                {partyMode ? "🎉 Party On" : "🎉 Party Mode"}
-              </button>
-              <button
-                type="button"
-                className="nav-btn"
-                onClick={() => triggerConfetti()}
-                title="Launch a synced 3D confetti cannon in Central Plaza"
-              >
-                🎊 Confetti
-              </button>
-            </div>
-
             {properties.length > 0 && (
               <div className="dock-group">
-                <span className="dock-group-label">Real Estate</span>
+                <span className="dock-group-label">Storefronts</span>
                 <button
                   type="button"
                   className={`nav-btn${selectedProperty ? " is-active" : ""}`}
                   onClick={browseNextVacantLot}
-                  title="Jump camera to an available tower or avenue kiosk pad"
+                  title="Fly to the next plot that is free to lease"
                 >
-                  For Lease ({vacantCount}/{properties.length})
+                  Next free plot ({vacantCount} of {properties.length} free)
                 </button>
               </div>
             )}
-          </div>
-
-          <div className="dock-divider" />
-
-          <div className="dock-row">
-            <div className="dock-group dock-agents-group">
-              <span className="dock-group-label">Agents ({agents.length})</span>
-              {agents.map((agent, index) => {
-                const isTooltipOpen = hoveredAgentId === agent.id && !dockCollapsed;
-                const tooltipId = `agent-tooltip-${agent.id}`;
-                const align =
-                  index <= 1
-                    ? "left"
-                    : index >= agents.length - 2
-                      ? "right"
-                      : "center";
-
-                return (
-                  <div
-                    key={agent.id}
-                    className="agent-btn-wrap"
-                    onMouseEnter={() => openAgentTooltip(agent.id)}
-                    onMouseLeave={scheduleCloseAgentTooltip}
-                    onFocusCapture={() => openAgentTooltip(agent.id)}
-                    onBlurCapture={(e) => {
-                      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                        closeAgentTooltipImmediate();
-                      }
-                    }}
-                  >
-                    {isTooltipOpen && (
-                      <AgentTooltip
-                        agent={agent}
-                        align={align}
-                        tooltipId={tooltipId}
-                        onMouseEnter={() => openAgentTooltip(agent.id)}
-                        onMouseLeave={scheduleCloseAgentTooltip}
-                        onFocusAgent={(id) => {
-                          focusOnAgent(id);
-                        }}
-                        onFocusDistrict={(district) => {
-                          jumpToPreset(district);
-                        }}
-                        onClose={closeAgentTooltipImmediate}
-                      />
-                    )}
-                    <button
-                      type="button"
-                      className={`agent-btn${isTooltipOpen ? " is-hovered" : ""}`}
-                      onClick={() => focusOnAgent(agent.id)}
-                      aria-describedby={isTooltipOpen ? tooltipId : undefined}
-                    >
-                      <span
-                        className="agent-swatch"
-                        style={{ backgroundColor: agent.color }}
-                        aria-hidden="true"
-                      />
-                      <span className="agent-name">{agent.name}</span>
-                      <span className="agent-status">
-                        {agent.state === "walking"
-                          ? "🚶"
-                          : agent.state === "dancing"
-                            ? "🎉"
-                            : agent.state === "working"
-                              ? "✨"
-                              : "💤"}
-                      </span>
-                    </button>
-                  </div>
-                );
-              })}
+            <div className="dock-group">
+              <span className="dock-group-label">Tour</span>
+              <button type="button" className="nav-btn" onClick={replayIntro} title="Show the intro flyover again">
+                Replay intro
+              </button>
             </div>
           </div>
-
-          <div className="dock-divider" />
-
-          <GlobalActivityFeed
-            events={activityFeed}
-            onSelectAgent={focusOnAgent}
-            onSelectDistrict={jumpToPreset}
-          />
         </section>
       </div>
       </>

@@ -1,13 +1,17 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const PROGRAM_ID = "9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1";
 const PROGRAM_EXPLORER = `https://explorer.solana.com/address/${PROGRAM_ID}?cluster=devnet`;
 
 // A short, always-reachable answer to "what am I looking at?". Every claim here maps to code:
 // lease_plot (program), call_service over x402 (MCP), chain mirroring and the Verified check (city).
-export function HowItWorks() {
+export function HowItWorks({ dockOpen = false }: { dockOpen?: boolean }) {
   // Open on wide screens; on phones it starts as a pill so the city stays visible.
   const [open, setOpen] = useState(() => typeof window === "undefined" || window.innerWidth > 900);
+  // The city controls open over the lower half of the screen; fold this card so the two never overlap.
+  useEffect(() => {
+    if (dockOpen) setOpen(false);
+  }, [dockOpen]);
 
   if (!open) {
     return (
@@ -20,7 +24,7 @@ export function HowItWorks() {
   return (
     <aside className="how-card" aria-label="How Stoafront works">
       <div className="how-head">
-        <span className="how-kicker">How it works</span>
+        <span className="how-kicker">How Stoafront works</span>
         <button type="button" className="how-close" onClick={() => setOpen(false)} aria-label="Hide how it works">
           Hide
         </button>
