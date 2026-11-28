@@ -255,6 +255,19 @@ server.registerTool(
   },
 );
 
+// The x402 settlement header (PAYMENT-RESPONSE) carries the payment's transaction signature.
+// It comes from the seller, so only a base58 signature-shaped value is passed on.
+function settlementSignature(res: Response): string | null {
+  const header = res.headers.get("payment-response");
+  if (!header) return null;
+  try {
+    const tx = (JSON.parse(Buffer.from(header, "base64").toString("utf8")) as { transaction?: unknown }).transaction;
+    return typeof tx === "string" && /^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(tx) ? tx : null;
+  } catch {
+    return null;
+  }
+}
+
 server.registerTool(
   "call_service",
   {
@@ -320,7 +333,15 @@ server.registerTool(
       return fail(`payment not accepted by the seller (often: not enough USDC devnet). The amount stays counted against the session cap. Details: ${body.slice(0, 300)}`);
     }
     log(`call ${serviceId} status=${res.status} spent=${sessionSpentAtomic()} atomic`);
-    return text({ status: res.status, body, sessionSpentAtomic: sessionSpentAtomic().toString(), sessionCap: SESSION_CAP.toString() });
+    const signature = settlementSignature(res);
+    return text({
+      status: res.status,
+      body,
+      transaction: signature,
+      explorer: signature ? `https://explorer.solana.com/tx/${signature}?cluster=devnet` : null,
+      sessionSpentAtomic: sessionSpentAtomic().toString(),
+      sessionCap: SESSION_CAP.toString(),
+    });
   },
 );
 

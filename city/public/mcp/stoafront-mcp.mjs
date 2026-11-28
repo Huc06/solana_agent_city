@@ -72910,6 +72910,16 @@ server.registerTool(
     return text(city ? all.filter((s2) => s2.city === city) : all);
   }
 );
+function settlementSignature(res) {
+  const header = res.headers.get("payment-response");
+  if (!header) return null;
+  try {
+    const tx = JSON.parse(Buffer.from(header, "base64").toString("utf8")).transaction;
+    return typeof tx === "string" && /^[1-9A-HJ-NP-Za-km-z]{64,90}$/.test(tx) ? tx : null;
+  } catch {
+    return null;
+  }
+}
 server.registerTool(
   "call_service",
   {
@@ -72961,7 +72971,15 @@ server.registerTool(
       return fail(`payment not accepted by the seller (often: not enough USDC devnet). The amount stays counted against the session cap. Details: ${body.slice(0, 300)}`);
     }
     log(`call ${serviceId} status=${res.status} spent=${sessionSpentAtomic()} atomic`);
-    return text({ status: res.status, body, sessionSpentAtomic: sessionSpentAtomic().toString(), sessionCap: SESSION_CAP.toString() });
+    const signature = settlementSignature(res);
+    return text({
+      status: res.status,
+      body,
+      transaction: signature,
+      explorer: signature ? `https://explorer.solana.com/tx/${signature}?cluster=devnet` : null,
+      sessionSpentAtomic: sessionSpentAtomic().toString(),
+      sessionCap: SESSION_CAP.toString()
+    });
   }
 );
 server.registerTool(
