@@ -2786,3 +2786,16 @@ body,
 .lb-bar { display: block; height: 4px; border-radius: 999px; background: var(--hx-surface-2); overflow: hidden; }
 .lb-bar span { display: block; height: 100%; border-radius: 999px; background: var(--hx-accent); }
 .lb-stats { grid-column: 2; font-size: 0.7rem; color: var(--hx-muted); font-variant-numeric: tabular-nums; }
+
+/* An unverified storefront: say plainly that agents refuse it, and why */
+.refusal-note {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--hx-radius-xl);
+  border: 1px solid color-mix(in oklch, var(--hx-warning) 45%, transparent);
+  background: color-mix(in oklch, var(--hx-warning) 10%, transparent);
+  color: var(--hx-fg);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+.refusal-note strong { color: var(--hx-warning); }
