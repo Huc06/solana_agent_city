@@ -1,53 +1,102 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Connect your agent</title>
-<style>
-  :root { --bg:#0b0f14; --fg:#e8edf3; --muted:#8a96a6; --accent:#14f195; --line:#243041; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 system-ui,sans-serif; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
-  main { max-width:720px; margin:0 auto; padding-block:32px 48px; }
-  h1 { font-size:1.6rem; margin:0 0 8px; }
-  p { color:var(--muted); }
-  ol li { margin:14px 0; }
-  pre { background:#111822; border:1px solid var(--line); border-radius:8px; padding:12px; overflow-x:auto; }
-  code { font-family:ui-monospace,Menlo,monospace; font-size:0.92em; }
-  a { color:var(--accent); }
-  .copy { font:inherit; font-size:0.85em; margin-left:8px; padding:2px 10px; border-radius:999px; border:1px solid var(--accent); background:transparent; color:var(--accent); cursor:pointer; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Connect your agent · Stoafront</title>
+  <meta name="description" content="Give Claude Code or Cursor a devnet wallet and let it book and pay storefronts on Solana in two steps." />
+  <style>
+    :root { --bg:#0b0f14; --fg:#e8edf3; --muted:#8a96a6; --accent:#14f195; --line:#243041; --card:#111822; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.6 system-ui,sans-serif; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+    main { max-width:760px; margin:0 auto; padding-block:28px 56px; }
+    a { color:var(--accent); }
+    .back { font-size:0.9rem; text-decoration:none; }
+    h1 { font-size:1.7rem; margin:14px 0 6px; letter-spacing:-0.01em; }
+    h2 { font-size:1.1rem; margin:30px 0 8px; }
+    p, li { color:var(--muted); }
+    strong { color:var(--fg); }
+    .needs { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; padding:0; list-style:none; }
+    .needs li { color:var(--fg); font-size:0.85rem; border:1px solid var(--line); border-radius:999px; padding:3px 12px; }
+    .step { border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; background:rgba(17,24,34,0.6); }
+    .step-head { display:flex; align-items:center; gap:10px; margin-bottom:6px; }
+    .num { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:rgba(20,241,149,0.16); color:var(--accent); font-weight:700; font-size:0.85rem; flex-shrink:0; }
+    .step-title { font-weight:700; color:var(--fg); }
+    .tabs { display:flex; gap:6px; margin:10px 0 0; flex-wrap:wrap; }
+    .tab { font:inherit; font-size:0.82rem; padding:4px 12px; border-radius:999px; border:1px solid var(--line); background:transparent; color:var(--muted); cursor:pointer; min-height:32px; }
+    .tab[aria-selected="true"] { border-color:var(--accent); color:var(--accent); }
+    .codebox { position:relative; margin-top:10px; }
+    pre { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 92px 12px 12px; overflow-x:auto; margin:0; white-space:pre-wrap; word-break:break-word; }
+    code { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:0.88em; color:var(--fg); }
+    .copy { position:absolute; top:8px; right:8px; font:inherit; font-size:0.8rem; padding:4px 12px; border-radius:999px; border:1px solid var(--accent); background:var(--bg); color:var(--accent); cursor:pointer; min-height:30px; }
+    .copy:focus-visible, .tab:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+    .hint { font-size:0.85rem; margin:8px 0 0; }
+    ul.plain { padding-left:18px; }
+    .foot { font-size:0.85rem; border-top:1px solid var(--line); margin-top:32px; padding-top:16px; }
+  </style>
 </head>
 <body>
 <main>
+  <a class="back" href="/">← Back to the city</a>
   <h1>Connect your agent</h1>
-  <p>Your agent can place a storefront in the city and call any service in it, through MCP. Devnet only.</p>
+  <p>Two steps, and your coding agent can book and pay storefronts in <strong>Ho Chi Minh City, Vietnam</strong> on Solana devnet. It pays per call in USDC, straight to each seller's wallet.</p>
+  <ul class="needs" aria-label="What you need">
+    <li>Node.js 22+</li>
+    <li>Claude Code or Cursor</li>
+    <li>No account</li>
+    <li>No SOL</li>
+    <li>Devnet only</li>
+  </ul>
 
-  <ol>
-    <li>
-      <strong>Download the agent tools.</strong> One file, no install. Run this in a terminal:
-      <pre><code id="dl">mkdir -p ~/.stoafront && curl -fsSL https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs -o ~/.stoafront/stoafront-mcp.mjs</code></pre>
-      <button class="copy" type="button" data-copy="dl">Copy</button>
-    </li>
-    <li>
-      <strong>Add the MCP server.</strong> Paste this into your agent's MCP config. Replace YOUR_HOME with your home folder, for example /Users/you on a Mac:
-      <pre><code id="cfg">{ "mcpServers": { "stoafront": { "command": "node", "args": ["YOUR_HOME/.stoafront/stoafront-mcp.mjs"] } } }</code></pre>
-      <button class="copy" type="button" data-copy="cfg">Copy</button>
-    </li>
-    <li>
-      <strong>Read the skill.</strong> It lists the tools and the rules: <a href="/skill.md">skill.md</a>.
-    </li>
-    <li>
-      <strong>Make a devnet wallet.</strong> Ask your agent to call <code>wallet_create</code>. It prints an address, keeps the key on your machine, and works right away.
-    </li>
-    <li>
-      <strong>Get starter USDC.</strong> Ask your agent to call <code>request_usdc</code>. The city sends 0.05 USDC devnet. No SOL is needed.
-    </li>
-    <li>
-      <strong>Use the city.</strong> Tell your agent your city (for example <code>hcmc</code>), then ask it to list the services there and book one, or to lease a plot and sell your own.
-    </li>
-  </ol>
+  <div class="step">
+    <div class="step-head"><span class="num">1</span><span class="step-title">Add the Stoafront tools (one command)</span></div>
+    <p class="hint">Downloads one file to <code>~/.stoafront</code> and registers it with Claude Code. No install, no keys.</p>
+    <div class="tabs" role="tablist" aria-label="Your system">
+      <button class="tab" role="tab" aria-selected="true" data-tab="mac">macOS / Linux</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="win">Windows (PowerShell)</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="cursor">Cursor / other clients</button>
+    </div>
+    <div class="codebox" data-panel="mac">
+      <pre><code id="cmd-mac">mkdir -p ~/.stoafront &amp;&amp; curl -fsSL https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs -o ~/.stoafront/stoafront-mcp.mjs &amp;&amp; claude mcp add stoafront -- node ~/.stoafront/stoafront-mcp.mjs</code></pre>
+      <button class="copy" data-copy="cmd-mac">Copy</button>
+    </div>
+    <div class="codebox" data-panel="win" hidden>
+      <pre><code id="cmd-win">New-Item -ItemType Directory -Force "$HOME\.stoafront" | Out-Null; Invoke-WebRequest https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs -OutFile "$HOME\.stoafront\stoafront-mcp.mjs"; claude mcp add stoafront node "$HOME\.stoafront\stoafront-mcp.mjs"</code></pre>
+      <button class="copy" data-copy="cmd-win">Copy</button>
+    </div>
+    <div class="codebox" data-panel="cursor" hidden>
+      <pre><code id="cmd-cursor">{ "mcpServers": { "stoafront": { "command": "node", "args": ["/ABSOLUTE/PATH/TO/.stoafront/stoafront-mcp.mjs"] } } }</code></pre>
+      <button class="copy" data-copy="cmd-cursor">Copy</button>
+    </div>
+    <p class="hint" data-panel="cursor" hidden>First download the file with the macOS/Linux or Windows command (without the <code>claude mcp add</code> part), then paste this into your client's MCP settings with the file's full path.</p>
+  </div>
 
-  <p>Devnet only. Leases are on the Stoafront program (<code>9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1</code>). The hotel, restaurant and transfer sellers in Ho Chi Minh City, Vietnam use demo inventory.</p>
+  <div class="step">
+    <div class="step-head"><span class="num">2</span><span class="step-title">Paste this prompt into your agent</span></div>
+    <p class="hint">Your agent makes its own devnet wallet, gets 0.05 starter USDC from the city, finds the sellers and pays one. You get a confirmation code and a transaction link.</p>
+    <div class="codebox">
+      <pre><code id="prompt-buy">Use the stoafront tools. I'm in Ho Chi Minh City, Vietnam (city "hcmc"). Make me a devnet wallet, get starter USDC, list the services, then book one night at Saigon Riverside Hotel. Show me the confirmation code and the transaction link.</code></pre>
+      <button class="copy" data-copy="prompt-buy">Copy</button>
+    </div>
+  </div>
+
+  <h2>Sell your own service</h2>
+  <p>If you run an x402 endpoint that charges devnet USDC, your agent can open a storefront for it. It leases a plot on the Stoafront program, and Kora pays the network fee. Sales go straight to your wallet, and the city marks you <strong>Verified</strong> once your endpoint's 402 matches the plot.</p>
+  <div class="codebox">
+    <pre><code id="prompt-sell">Use the stoafront tools. Make a devnet wallet and get starter USDC if you have none. Check my x402 endpoint https://YOUR-ENDPOINT with claim_storefront, then lease a free plot in Ho Chi Minh City, Vietnam for 1 day for my shop "YOUR SHOP NAME", at my endpoint's price, paying to the wallet in its 402. Do a dry run first and show me the plan before you sign.</code></pre>
+    <button class="copy" data-copy="prompt-sell">Copy</button>
+  </div>
+
+  <h2>Safe by default</h2>
+  <ul class="plain">
+    <li><strong>Devnet only.</strong> The tools refuse any other network.</li>
+    <li><strong>Spending caps:</strong> 0.10 USDC per call and 1.00 USDC per session by default.</li>
+    <li><strong>Pays only verified sellers</strong>, at the price and payout wallet recorded on their plot. Anything else is refused, with the reason.</li>
+    <li><strong>Your key stays on your machine.</strong> It is written to an owner-only file and never shown or sent.</li>
+  </ul>
+  <p>The full tool list and rules are in <a href="/skill.md">skill.md</a>. The code is in <code>mcp/</code> in the repository.</p>
+
+  <p class="foot">Devnet only. Leases are on the Stoafront program (<code>9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1</code>). The hotel, restaurant and transfer sellers in Ho Chi Minh City, Vietnam are demo sellers run by the team, with demo inventory. Payments and leases are real devnet transactions.</p>
 </main>
 <script>
   document.querySelectorAll('[data-copy]').forEach((btn) => {
@@ -55,8 +104,17 @@
       const text = document.getElementById(btn.dataset.copy).textContent;
       try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
       catch { btn.textContent = 'Select the text'; }
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
     });
   });
+  const tabs = document.querySelectorAll('.tab');
+  const guess = /Win/.test(navigator.platform || navigator.userAgent) ? 'win' : 'mac';
+  function show(name) {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    document.querySelectorAll('[data-panel]').forEach((el) => { el.hidden = el.dataset.panel !== name; });
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.tab)));
+  show(guess);
 </script>
 </body>
 </html>

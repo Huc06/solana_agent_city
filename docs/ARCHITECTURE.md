@@ -95,7 +95,7 @@ sequenceDiagram
     end
 ```
 
-The refusal step is in `mcp/src/index.ts` (`call_service`) and `mcp/src/checks.ts`. Caps are in `mcp/src/config.ts`: 0.10 USDC per call and 1.00 USDC per session by default.
+The refusal step is in `mcp/src/index.ts` (`call_service`) and `mcp/src/checks.ts`. Settling only on 2xx is the behaviour of `@x402/express` 2.32.0 `paymentMiddleware`, which cancels settlement when the handler answers with `res.statusCode >= 400`. Caps are in `mcp/src/config.ts`: 0.10 USDC per call and 1.00 USDC per session by default.
 
 ## Plot lifecycle
 
