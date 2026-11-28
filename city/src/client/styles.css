@@ -2769,3 +2769,20 @@ body,
 }
 .raw-call .plot-command::-webkit-scrollbar { display: none; }
 .lease-step-foot { margin: 0; font-size: 0.74rem; color: var(--hx-muted); }
+
+/* Top sellers: ranked by recent on-chain purchases */
+.leaderboard { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 8px; }
+.leaderboard li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 8px; align-items: center; }
+.lb-rank { grid-row: span 2; font-size: 0.78rem; font-weight: 700; color: var(--hx-muted); font-variant-numeric: tabular-nums; text-align: center; }
+.leaderboard li:first-child .lb-rank { color: var(--hx-accent); }
+.lb-main { display: grid; gap: 4px; min-width: 0; }
+.lb-name {
+  appearance: none; border: none; background: none; padding: 0; text-align: left; cursor: pointer;
+  font: inherit; font-size: 0.8rem; font-weight: 650; color: var(--hx-fg);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lb-name:hover { color: var(--hx-accent); }
+.lb-name:focus-visible { outline: 2px solid var(--hx-accent); outline-offset: 2px; border-radius: 4px; }
+.lb-bar { display: block; height: 4px; border-radius: 999px; background: var(--hx-surface-2); overflow: hidden; }
+.lb-bar span { display: block; height: 100%; border-radius: 999px; background: var(--hx-accent); }
+.lb-stats { grid-column: 2; font-size: 0.7rem; color: var(--hx-muted); font-variant-numeric: tabular-nums; }

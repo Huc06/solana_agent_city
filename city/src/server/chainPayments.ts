@@ -157,10 +157,33 @@ export async function refreshPayments(plots: OnchainPlot[], notSales: string[] =
 
 // Recent payments, newest first. `exclude` lists the city's own wallets (demo buyer, faucet), so
 // the distinct-payer count only counts outside wallets.
+export interface SellerStats {
+  plotId: number;
+  seller: string;
+  purchases: number;
+  amountAtomic: string;
+  payers: number;
+}
+
 export function recentPayments(exclude: string[] = []): {
   payments: ChainPayment[];
   distinctPayers: number;
+  totalPurchases: number;
+  sellers: SellerStats[];
 } {
   const outside = new Set(events.map((e) => e.payer).filter((p): p is string => Boolean(p) && !exclude.includes(p!)));
-  return { payments: events.slice(0, 20), distinctPayers: outside.size };
+  // Totals per seller over the purchases kept here (the latest signatures of each seller's account),
+  // ranked by number of purchases, then by USDC.
+  const bySeller = new Map<number, { seller: string; purchases: number; amount: bigint; payers: Set<string> }>();
+  for (const e of events) {
+    const row = bySeller.get(e.plotId) ?? { seller: e.seller, purchases: 0, amount: 0n, payers: new Set<string>() };
+    row.purchases += 1;
+    row.amount += BigInt(e.amountAtomic);
+    if (e.payer) row.payers.add(e.payer);
+    bySeller.set(e.plotId, row);
+  }
+  const sellers = [...bySeller.entries()]
+    .map(([plotId, r]) => ({ plotId, seller: r.seller, purchases: r.purchases, amountAtomic: r.amount.toString(), payers: r.payers.size }))
+    .sort((a, b) => b.purchases - a.purchases || Number(BigInt(b.amountAtomic) - BigInt(a.amountAtomic)));
+  return { payments: events.slice(0, 20), distinctPayers: outside.size, totalPurchases: events.length, sellers };
 }

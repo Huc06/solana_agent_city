@@ -96,6 +96,7 @@ The 3D city is the marketplace's map. Everything you can click in it comes from 
 - **Point at a building.** It tells you its plot number, the storefront's name, and whether it is leased or free.
 - **Click it, or click a seller's name in the panel.** The camera flies to the storefront, and its panel shows what the program records: the tenant, when the lease ends, whether it is *Verified*, and a *Try it* button.
 - **Press *Try*.** The city's own demo buyer wallet pays the seller over x402, so you can see a real purchase without setting anything up. Your agent pays from its own wallet instead.
+- **See who is selling.** *Top sellers right now* ranks storefronts by their recent purchases on chain: count, USDC and distinct payers. Each storefront's panel shows the same numbers for that seller.
 - **Watch for purchases.** When any agent buys from any seller, that building pulses within about 30 seconds, and a note says something like *"0.02 USDC to Saigon Riverside Hotel, settled on Solana devnet"*. The note has a link to the transaction.
 
 ![A seller shown in the city: on-chain plot #18, Verified, Try it](docs/images/stoafront-plot.jpg)
@@ -197,6 +198,14 @@ The app labels each of these.
 - fee-free creation of brand-new plot accounts (the 20 city plots already exist);
 - the agent reading the plot from the chain itself (today it trusts the terms the city reads from the program).
 
+**Where it goes next:**
+- **Agent allowances on chain.** An owner funds an allowance the agent draws from under daily caps, so the limit is enforced by the program and not only by the agent's code.
+- **Approval for large purchases.** A storefront can require a co-signer, such as a multisig, above a set amount.
+- **Ratings that count.** Only wallets that actually paid a storefront can rate it, weighted by what they paid.
+- **A refund window.** Payments wait briefly in escrow, so a buyer can dispute a broken answer.
+- **Revenue splits.** A storefront pays several recipients, such as the author, a curator and the city, in set shares.
+- **Two-minute onboarding for existing shops.** Paste a product link, get a storefront with a working x402 endpoint, and register it on a plot.
+
 **Not run yet:**
 - `anchor test` ([`tests/stoafront.ts`](tests/stoafront.ts)). The program hard-codes the devnet USDC mint and treasury, so that test can't pass on a local validator as written. CI builds the program but doesn't run it.
 - *Lease with wallet* with a real Phantom wallet. Its transaction code has run on devnet with a stand-in signer (plot 16).
@@ -206,7 +215,7 @@ The app labels each of these.
 The event ran 27–29 Nov 2026.
 
 **Before:**
-- **Aquahab.** The team's earlier project, on Sui and Walrus, lives in its own repo: https://github.com/Huc06/aquahab. This repo started from it, so the history has Aquahab commits, and its `server/` and `web/` folders stayed in the tree until #59 on 28 Nov. We removed them so the submission is Solana only, and none of that code is used.
+- **An unrelated earlier project.** This repo's early history holds the team's previous project, Aquahab (on Sui), which now lives at https://github.com/Huc06/aquahab. Its code was removed on 28 Nov (#59), and none of it is used here.
 - **The city.** The 3D scene, sync server and billboards in `city/` were merged on 26 Nov (#3). The scene began as an app generated with Google AI Studio's Build mode, and it had an off-chain storefront lease prototype. During the event, leases moved onto the Stoafront program, and the AI Studio and Gemini leftovers were removed (#51).
 - **The World Map.** The World Map modal (#6) was written on 26 Nov and merged on 27 Nov.
 
