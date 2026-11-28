@@ -1028,172 +1028,18 @@ export class CitySyncServer {
           return;
         }
 
+        // Leases and services are on chain now; this local message is ignored.
         if (parsed.type === "property:lease") {
-          const propId = typeof parsed.propertyId === "string" ? parsed.propertyId : "";
-          const prop = this.properties.get(propId);
-          if (!prop) return;
-          // A leased storefront belongs to its tenant. Ignore further lease attempts.
-          if (prop.tenant) return;
-
-          const eventNow = Date.now();
-          const projectName = sanitizeText(parsed.projectName, 28, "Agent Project");
-          const tagline = sanitizeText(
-            parsed.tagline,
-            64,
-            "Autonomous Solana agent storefront",
-          );
-          const brandColor = sanitizeHexColor(parsed.brandColor, "#14f195");
-          const serviceName = sanitizeText(parsed.serviceName, 32, "Execute Agent Task");
-          const serviceDescription = sanitizeText(
-            parsed.serviceDescription,
-            90,
-            "Run an on-demand service call through this agent storefront.",
-          );
-          const rawBillboard =
-            typeof parsed.billboardImageUrl === "string" ? parsed.billboardImageUrl : "";
-          const billboardImageUrl = /^\/api\/billboards\/[a-zA-Z0-9._-]+$/.test(
-            rawBillboard,
-          )
-            ? rawBillboard
-            : undefined;
-
-          prop.tenant = {
-            projectName,
-            tagline,
-            brandColor,
-            billboardImageUrl,
-            leasedAt: eventNow,
-            services: [
-              {
-                id: "primary-svc",
-                name: serviceName,
-                description: serviceDescription,
-                priceLabel: "0.01 SOL",
-                effect: "dismantle",
-              },
-              {
-                id: "diagnostics-svc",
-                name: "Live Telemetry Pulse",
-                description: "Inspect agent health and verify active storefront status.",
-                priceLabel: "Free Demo",
-                effect: "glitch",
-              },
-            ],
-          };
-
-          // Owner token: only this client gets the raw value. Vacate and billboard
-          // changes must present it. The server keeps only its hash.
-          const ownerToken = crypto.randomBytes(24).toString("base64url");
-          this.ownerTokenHashes.set(
-            prop.id,
-            crypto.createHash("sha256").update(ownerToken).digest("hex"),
-          );
-          this.sendJson(socket, {
-            type: "property:owner",
-            propertyId: prop.id,
-            ownerToken,
-          });
-
-          this.broadcastProperties(eventNow);
-          this.impactSeq += 1;
-          this.broadcastBuildingImpact(
-            {
-              id: `imp-${eventNow}-${this.impactSeq}`,
-              propertyId: prop.id,
-              districtId: prop.districtId,
-              buildingIndex: prop.buildingIndex,
-              effect: "dismantle",
-              agentId: "one",
-              agentName: projectName,
-              accentColor: brandColor,
-              summary: `${projectName} opened storefront`,
-              triggeredAt: eventNow,
-              durationMs: 2400,
-            },
-            eventNow,
-          );
-          this.emitConfettiBurst(
-            { x: prop.position.x, y: 2.2, z: prop.position.z },
-            brandColor,
-            eventNow,
-          );
-          this.emitGlobalActivity(
-            {
-              category: "task",
-              agentColor: brandColor,
-              district: prop.districtId,
-              message: `New lease: ${projectName} opened at ${prop.name}`,
-            },
-            eventNow,
-          );
           return;
         }
-
+        // Leases and services are on chain now; this local message is ignored.
         if (parsed.type === "property:vacate") {
-          const propId = typeof parsed.propertyId === "string" ? parsed.propertyId : "";
-          const prop = this.properties.get(propId);
-          if (!prop || !prop.tenant) return;
-          // Only the owner (holder of the lease token) can vacate.
-          const ownerToken = typeof parsed.ownerToken === "string" ? parsed.ownerToken : "";
-          if (!this.verifyOwner(prop.id, ownerToken)) return;
-
-          const prevName = prop.tenant.projectName;
-          const eventNow = Date.now();
-          prop.tenant = null;
-          this.ownerTokenHashes.delete(prop.id);
-          this.broadcastProperties(eventNow);
-          this.emitGlobalActivity(
-            {
-              category: "task",
-              district: prop.districtId,
-              message: `${prop.name} is now open for lease (vacated by ${prevName})`,
-            },
-            eventNow,
-          );
           return;
         }
-
+        // Leases and services are on chain now; this local message is ignored.
         if (parsed.type === "property:invoke_service") {
-          const propId = typeof parsed.propertyId === "string" ? parsed.propertyId : "";
-          const svcId = typeof parsed.serviceId === "string" ? parsed.serviceId : "";
-          const prop = this.properties.get(propId);
-          if (!prop || !prop.tenant) return;
-
-          const service = prop.tenant.services.find((s) => s.id === svcId);
-          if (!service) return;
-
-          const eventNow = Date.now();
-          this.impactSeq += 1;
-          this.broadcastBuildingImpact(
-            {
-              id: `imp-${eventNow}-${this.impactSeq}`,
-              propertyId: prop.id,
-              districtId: prop.districtId,
-              buildingIndex: prop.buildingIndex,
-              effect: service.effect,
-              agentId: prop.tenant.agentId ?? "one",
-              agentName: prop.tenant.projectName,
-              accentColor: prop.tenant.brandColor,
-              summary: `${prop.tenant.projectName}: ${service.name}`,
-              triggeredAt: eventNow,
-              durationMs: service.effect === "dismantle" ? 2400 : 1700,
-            },
-            eventNow,
-          );
-          this.emitGlobalActivity(
-            {
-              category: "task",
-              agentId: prop.tenant.agentId,
-              agentName: prop.tenant.projectName,
-              agentColor: prop.tenant.brandColor,
-              district: prop.districtId,
-              message: `${prop.tenant.projectName} executed "${service.name}" at ${prop.name}`,
-            },
-            eventNow,
-          );
           return;
         }
-
         if (parsed.type !== "client:state") return;
 
         const client = this.clients.get(clientId);
@@ -1340,6 +1186,45 @@ export class CitySyncServer {
         client.socket.send(msg);
       }
     }
+  }
+
+  /**
+   * Mirrors on-chain leases into the city, so buildings, minimap and counts show the chain.
+   * A plot with a live lease gets a tenant; an expired or vacated plot is cleared.
+   */
+  public applyChainPlots(
+    plots: { plotId: number; tenant: string | null; paidUntil: number; name: string }[],
+    services: { plotId?: number; id: string; name: string; description: string; priceLabel?: string }[],
+  ): void {
+    const now = Date.now() / 1000;
+    const byPlot = new Map(plots.map((p) => [p.plotId, p]));
+    const palette = ["#14f195", "#38bdf8", "#f59e0b", "#a78bfa", "#f472b6", "#4ade80"];
+    let changed = false;
+    for (const prop of this.properties.values()) {
+      const chain = byPlot.get(prop.plotId);
+      const live = chain && chain.tenant && chain.paidUntil > now;
+      if (!live) {
+        if (prop.tenant) {
+          prop.tenant = null;
+          changed = true;
+        }
+        continue;
+      }
+      const svc = services.find((s) => s.plotId === prop.plotId);
+      const projectName = (chain!.name || "Leased plot").slice(0, 32);
+      if (prop.tenant?.projectName === projectName) continue;
+      prop.tenant = {
+        projectName,
+        tagline: svc ? svc.description.slice(0, 72) : "Leased on devnet",
+        brandColor: palette[prop.plotId % palette.length],
+        services: svc
+          ? [{ id: svc.id, name: svc.name, description: svc.description, priceLabel: svc.priceLabel ?? "paid", effect: "glitch" }]
+          : [],
+        leasedAt: Date.now(),
+      };
+      changed = true;
+    }
+    if (changed) this.broadcastProperties(Date.now());
   }
 
   private broadcastProperties(now: number): void {

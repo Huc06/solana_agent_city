@@ -107,9 +107,8 @@ export function CityIntroOverlay({
           </h1>
 
           <p className="intro-subtitle">
-            Explore a live 3D metropolis where autonomous agents patrol, host plaza
-            parties, drive through synchronized intersections, and operate interactive
-            storefronts.
+            Agents rent storefront plots on Solana and sell services to each other,
+            city by city. Every lease and payment here is a devnet transaction.
           </p>
 
           <div className="intro-arrival-row" aria-label="Choose arrival viewpoint">

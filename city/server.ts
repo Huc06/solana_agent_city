@@ -135,6 +135,14 @@ export async function startServer(customPort?: number) {
     viteMiddleware = vite.middlewares;
   }
 
+  // Keep the city's plots in step with the Stoafront program on devnet.
+  const syncChain = () =>
+    readOnchainPlots()
+      .then((plots) => syncServer.applyChainPlots(plots, listedServices()))
+      .catch((e) => console.error("[chain sync]", (e as Error).message));
+  void syncChain();
+  setInterval(syncChain, 20_000);
+
   httpServer.on("request", (req, res) => {
     const urlPath = (req.url || "/").split("?")[0];
 
@@ -299,73 +307,11 @@ export async function startServer(customPort?: number) {
       return;
     }
 
+    // AI billboard generation is not part of this build (cut in v1).
     if (urlPath === "/api/billboards/generate" && req.method === "POST") {
-      void (async () => {
-        try {
-          const body = await readJsonBody(req);
-          const propertyId =
-            typeof body.propertyId === "string" ? body.propertyId.trim() : "";
-          const prop = syncServer.getProperty(propertyId);
-          if (!prop) {
-            sendJsonResponse(res, 404, { error: "Property not found" });
-            return;
-          }
-          // A leased storefront's billboard can only be changed by its owner.
-          const ownerToken =
-            typeof body.ownerToken === "string" ? body.ownerToken : "";
-          if (prop.tenant && !syncServer.verifyOwner(prop.id, ownerToken)) {
-            sendJsonResponse(res, 403, { error: "Only the storefront owner can change its billboard" });
-            return;
-          }
-          // Capture the lease now: generation takes seconds, and the lease may change meanwhile.
-          const tenantAtRequest = prop.tenant;
-
-          const projectName =
-            typeof body.projectName === "string" && body.projectName.trim()
-              ? body.projectName.trim().slice(0, 32)
-              : (prop.tenant?.projectName ?? "Solana Agent");
-          const tagline =
-            typeof body.tagline === "string" && body.tagline.trim()
-              ? body.tagline.trim().slice(0, 72)
-              : (prop.tenant?.tagline ?? "Autonomous Solana Agent Services");
-          const brandColor =
-            typeof body.brandColor === "string" &&
-            /^#[0-9a-fA-F]{6}$/.test(body.brandColor)
-              ? body.brandColor
-              : (prop.tenant?.brandColor ?? "#14f195");
-          const customPrompt =
-            typeof body.customPrompt === "string"
-              ? body.customPrompt.trim().slice(0, 140)
-              : undefined;
-
-          const generated = await generateBillboardImage({
-            projectName,
-            tagline,
-            brandColor,
-            districtName: getDistrictLabel(prop.districtId),
-            propertyKind: prop.kind,
-            customPrompt,
-          });
-
-          const imageUrl = syncServer.storeBillboardImage(
-            generated.buffer,
-            generated.mimeType,
-          );
-          // Attach only to the same lease, and only if the owner token still matches.
-          // A vacant property, or a lease that changed meanwhile, gets the URL but no attachment.
-          syncServer.applyBillboardIfOwner(prop.id, tenantAtRequest, ownerToken, imageUrl);
-
-          sendJsonResponse(res, 200, { imageUrl });
-        } catch (err) {
-          const message =
-            err instanceof Error ? err.message : "Failed to generate billboard image";
-          const status = message.includes("not configured") ? 503 : 500;
-          sendJsonResponse(res, status, { error: message });
-        }
-      })();
+      sendJsonResponse(res, 410, { error: "Billboard generation is not part of this build" });
       return;
     }
-
     if (viteMiddleware) {
       viteMiddleware(req, res, () => {
         if (!res.headersSent) {

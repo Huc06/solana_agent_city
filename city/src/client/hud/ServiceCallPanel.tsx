@@ -81,7 +81,7 @@ export function ServiceCallPanel() {
 
   return (
     <aside className="service-call-panel" aria-label="Live storefront services">
-      <div className="service-call-title">Live services (devnet)</div>
+      <div className="service-call-title">Try a seller (paid by the city&apos;s demo buyer)</div>
       {services.map((svc) => (
         <div key={svc.id} className="service-call-row">
           <div>

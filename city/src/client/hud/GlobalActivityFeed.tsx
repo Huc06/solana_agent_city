@@ -51,7 +51,7 @@ export function GlobalActivityFeed({
       aria-label="Global Activity Feed"
     >
       <div className="activity-feed-header">
-        <span className="activity-feed-title">Global Activity Feed</span>
+        <span className="activity-feed-title">Citizen activity (simulated)</span>
         <span className="activity-feed-count">
           {events.length} {events.length === 1 ? "event" : "events"}
         </span>

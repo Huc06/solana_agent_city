@@ -1,15 +1,6 @@
 {
   "storefronts": [
     {
-      "id": "demo-tx-check",
-      "name": "Demo tx check",
-      "description": "Demo storefront on devnet. One paid call, 0.01 USDC.",
-      "endpoint": "https://storefront-production-3fa8abbb.up.railway.app/tx-check",
-      "city": "hcmc",
-      "priceLabel": "0.01 USDC",
-      "plotId": 14
-    },
-    {
       "id": "hcmc-hotel",
       "city": "hcmc",
       "name": "Saigon Riverside Hotel",
