@@ -26,7 +26,9 @@ import { DEVNET_USDC_MINT } from "./config.js";
 // The Stoafront Anchor program on devnet (issue #15).
 export const PROGRAM_ID: Address = address("9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1");
 const DEVNET_RPC = process.env.MCP_DEVNET_RPC ?? "https://api.devnet.solana.com";
-const KORA_RPC_URL = process.env.KORA_RPC_URL;
+// The city's fee sponsor by default, so a new user needs no SOL. Set KORA_RPC_URL=off to pay fees yourself.
+const KORA_RPC_URL =
+  process.env.KORA_RPC_URL === "off" ? undefined : (process.env.KORA_RPC_URL ?? "https://kora-production-f357923a.up.railway.app");
 const TOKEN_PROGRAM: Address = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 const ASSOCIATED_TOKEN_PROGRAM: Address = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 const SYSTEM_PROGRAM: Address = address("11111111111111111111111111111111");
@@ -178,11 +180,16 @@ async function sendAndConfirm(ixs: Instruction[], user: TransactionSigner): Prom
       lastValidBlockHeight: BigInt(Number.MAX_SAFE_INTEGER),
     });
     const userSigned = await partiallySignTransactionMessageWithSigners(msg);
-    const { signature } = await kora.signAndSendTransaction({
-      signer_key: koraFeePayer.address,
-      transaction: getBase64EncodedWireTransaction(userSigned),
-    });
-    return signature;
+    let signature: string;
+    try {
+      ({ signature } = await kora.signAndSendTransaction({
+        signer_key: koraFeePayer.address,
+        transaction: getBase64EncodedWireTransaction(userSigned),
+      }));
+    } catch (e) {
+      throw new NotSentError((e as Error).message);
+    }
+    return waitConfirmed(signature);
   }
 
   const { value: blockhash } = await rpc.getLatestBlockhash().send();
@@ -193,8 +200,13 @@ async function sendAndConfirm(ixs: Instruction[], user: TransactionSigner): Prom
   } catch (e) {
     throw new NotSentError((e as Error).message);
   }
+  return waitConfirmed(sig);
+}
+
+// Waits for a confirmed status and surfaces a program error instead of reporting success.
+async function waitConfirmed(sig: string): Promise<string> {
   for (let i = 0; i < 40; i++) {
-    const { value } = await rpc.getSignatureStatuses([sig]).send();
+    const { value } = await rpc.getSignatureStatuses([sig as never]).send();
     const st = value[0];
     if (st?.err) throw new Error(`transaction failed: ${JSON.stringify(st.err)}`);
     if (st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized") return sig;
