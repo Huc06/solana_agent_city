@@ -72568,7 +72568,6 @@ async function sendAndConfirm(ixs, user) {
       lastValidBlockHeight: BigInt(Number.MAX_SAFE_INTEGER)
     });
     const userSigned = await partiallySignTransactionMessageWithSigners(msg);
-    const localSig = getSignatureFromTransaction(userSigned);
     try {
       const { signature } = await kora.signAndSendTransaction({
         signer_key: koraFeePayer.address,
@@ -72576,11 +72575,6 @@ async function sendAndConfirm(ixs, user) {
       });
       return waitConfirmed(signature);
     } catch (e6) {
-      for (let i = 0; i < 8; i++) {
-        const { value } = await rpc.getSignatureStatuses([localSig]).send();
-        if (value[0]) return waitConfirmed(localSig);
-        await new Promise((r) => setTimeout(r, 1500));
-      }
       const rejected = /validation|not allowed|invalid|insufficient|simulation/i.test(e6.message);
       if (rejected) throw new NotSentError(e6.message);
       throw new Error(`Kora send unclear, spend kept reserved: ${e6.message}`);
