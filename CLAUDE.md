@@ -22,6 +22,7 @@ cd city && pnpm lint && pnpm test:wallet-lease && pnpm build
 cd city && pnpm dev                                    # http://localhost:3001
 cd mcp && pnpm check && pnpm bundle
 anchor build                                            # Anchor 1.2.2; CI builds it in anchor-build.yml
+node scripts/verify.mjs                                 # checks the README's claims from public devnet state
 ```
 
 ## Rules

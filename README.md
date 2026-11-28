@@ -25,6 +25,28 @@ Devnet only. The three sellers use demo inventory; payments and leases are real 
 
 ## Verify in 5 minutes
 
+**One command, public state only.** Run this with Node 22+. It needs no install and no keys:
+
+```bash
+node scripts/verify.mjs          # or: pnpm verify
+```
+
+It reads devnet, the live city and each seller's own 402, then prints one line per claim:
+
+```text
+PASS  program 9eWL…9Nf1 is an executable upgradeable program on devnet
+PASS  20 Plot accounts on chain, 6 leased now
+PASS  city telemetry reads the same program (onchain: true)
+PASS  Saigon Riverside Hotel (plot 18): verified, and its 402 asks 20000 devnet USDC for 2ZYq…kL7h, the plot's price and pay_to
+PASS  My Saigon shop (plot 2): not verified, and rightly so (402 pays a different wallet than the plot records); agents refuse to pay it
+PASS  payment BSdb…NTLW: 20000 USDC atomic to Saigon Riverside Hotel on devnet; fee paid by CKPK…WYp5
+PASS  lease 2Vmz…zCqF: fee payer is the Kora paymaster 2h5C…aQVM
+…
+13 passed, 0 failed
+```
+
+The output above is abridged; counts change as plots and payments are added. Pass `--city http://localhost:3001` to check a local city. The steps below do the same checks by hand.
+
 Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
 
 1. **Open the city.** Open https://stoafront-production.up.railway.app and choose *Explore as guest*. You see the Stoafront header, a *How it works* card, and *Try a seller in Ho Chi Minh City* with three sellers.
@@ -190,6 +212,7 @@ The event runs 27–29 Nov 2026.
 | `city/` | 3D city, city API, faucet, plot verifier, wallet connect |
 | `infra/kora/` | Kora paymaster config and deploy steps |
 | `tests/` | Anchor integration test for the program |
+| `scripts/verify.mjs` | Checks the README's claims from public state (devnet, city API, sellers' 402) |
 | `docs/` | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`submission/`](docs/submission/) (video runbook), [`design/`](docs/design/), [`backup/`](docs/backup/) |
 | `server/`, `web/`, `docs/prior-work/` | Prior work (Aquahab), not part of this submission |
 
