@@ -204,31 +204,34 @@ server.registerTool(
   {
     title: "Send earnings to the owner",
     description:
-      "Move USDC devnet from this agent's wallet to the owner's wallet. dryRun (the default) shows the plan. The amount counts against the session cap. The destination must already hold USDC.",
+      "Move USDC devnet from this agent's wallet to the owner's wallet. The owner is fixed by the user in the MCP config (MCP_OWNER_WALLET) and cannot be changed by this tool. dryRun (the default) shows the plan. The amount counts against the session cap.",
     inputSchema: {
-      to: z.string().min(32).max(44).describe("owner's devnet wallet address"),
       amountAtomic: z.string().regex(/^\d+$/).describe("USDC in base units (1 USDC = 1000000)"),
       dryRun: z.boolean().default(true),
     },
   },
-  async ({ to, amountAtomic, dryRun }) => {
-    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
+  async ({ amountAtomic, dryRun }) => {
+    // The destination comes only from the user's config, never from the model or a tool result,
+    // so text injected by a seller cannot redirect funds.
+    const owner = process.env.MCP_OWNER_WALLET;
+    if (!owner) return fail("MCP_OWNER_WALLET is not set in the MCP config; ask the user to add their own wallet address there");
     try {
-      address(to);
+      address(owner);
     } catch {
-      return fail("to is not a valid Solana address");
+      return fail("MCP_OWNER_WALLET is not a valid Solana address");
     }
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
     const amount = BigInt(amountAtomic);
     if (amount <= 0n) return fail("amount must be positive");
-    if (dryRun) return text({ dryRun: true, to, amountAtomic, network: "devnet", note: "Run again with dryRun false to send." });
+    if (dryRun) return text({ dryRun: true, to: owner, amountAtomic, network: "devnet", note: "Run again with dryRun false to send to the owner." });
     try {
       reserve(amount);
     } catch (e) {
       return fail((e as Error).message);
     }
     try {
-      const signature = await withdrawUsdc(await walletSigner(resolvedWalletPath()), to, amount);
-      return text({ to, amountAtomic, signature, explorer: `https://explorer.solana.com/tx/${signature}?cluster=devnet` });
+      const signature = await withdrawUsdc(await walletSigner(resolvedWalletPath()), owner, amount);
+      return text({ to: owner, amountAtomic, signature, explorer: `https://explorer.solana.com/tx/${signature}?cluster=devnet` });
     } catch (e) {
       if (e instanceof NotSentError) releaseSpend(amount);
       return fail(`withdraw failed: ${(e as Error).message}`);
