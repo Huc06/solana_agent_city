@@ -72451,7 +72451,7 @@ var KoraClient = class {
 // src/chain.ts
 var PROGRAM_ID = address("9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1");
 var DEVNET_RPC2 = process.env.MCP_DEVNET_RPC ?? "https://api.devnet.solana.com";
-var KORA_RPC_URL = process.env.KORA_RPC_URL;
+var KORA_RPC_URL = process.env.KORA_RPC_URL === "off" ? void 0 : process.env.KORA_RPC_URL ?? "https://kora-production-f357923a.up.railway.app";
 var TOKEN_PROGRAM = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 var ASSOCIATED_TOKEN_PROGRAM = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 var SYSTEM_PROGRAM = address("11111111111111111111111111111111");
@@ -72568,11 +72568,16 @@ async function sendAndConfirm(ixs, user) {
       lastValidBlockHeight: BigInt(Number.MAX_SAFE_INTEGER)
     });
     const userSigned = await partiallySignTransactionMessageWithSigners(msg);
-    const { signature } = await kora.signAndSendTransaction({
-      signer_key: koraFeePayer.address,
-      transaction: getBase64EncodedWireTransaction(userSigned)
-    });
-    return signature;
+    let signature;
+    try {
+      ({ signature } = await kora.signAndSendTransaction({
+        signer_key: koraFeePayer.address,
+        transaction: getBase64EncodedWireTransaction(userSigned)
+      }));
+    } catch (e6) {
+      throw new NotSentError(e6.message);
+    }
+    return waitConfirmed(signature);
   }
   const { value: blockhash } = await rpc.getLatestBlockhash().send();
   const signed = await signTransactionMessageWithSigners(buildTransactionMessage(ixs, user, blockhash));
@@ -72582,6 +72587,9 @@ async function sendAndConfirm(ixs, user) {
   } catch (e6) {
     throw new NotSentError(e6.message);
   }
+  return waitConfirmed(sig);
+}
+async function waitConfirmed(sig) {
   for (let i = 0; i < 40; i++) {
     const { value } = await rpc.getSignatureStatuses([sig]).send();
     const st = value[0];
