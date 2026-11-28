@@ -7,6 +7,7 @@ import { getDistrictLabel } from "./src/shared/cityLayout";
 import { generateBillboardImage } from "./src/server/billboardGenerator";
 import { CitySyncServer } from "./src/server/syncServer";
 import { STOAFRONT_PROGRAM_ID, readOnchainPlots } from "./src/server/chainPlots";
+import { verifyPlot } from "./src/server/plotVerifier";
 import { buyerStatus, callService, listedServices, recentCalls } from "./src/server/serviceCalls";
 import { FaucetError, sendStarterUsdc } from "./src/server/faucet";
 
@@ -262,7 +263,15 @@ export async function startServer(customPort?: number) {
           plots: [],
         };
         try {
-          chain = { ok: true, program: STOAFRONT_PROGRAM_ID, plots: await readOnchainPlots() };
+          const plots = await readOnchainPlots();
+          const now = Date.now() / 1000;
+          // Leased plots carry a check of their endpoint's 402 against the plot's price and payout.
+          const withChecks = await Promise.all(
+            plots.map(async (p) =>
+              p.tenant && p.paidUntil > now ? { ...p, verification: await verifyPlot(p) } : p,
+            ),
+          );
+          chain = { ok: true, program: STOAFRONT_PROGRAM_ID, plots: withChecks };
         } catch (e) {
           chain.error = (e as Error).message;
         }

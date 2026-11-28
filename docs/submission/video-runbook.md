@@ -34,7 +34,7 @@ Same file, no `env` block. It creates its own wallet. Run it with a different ho
 | 0:15 | Plot 3 panel: For Lease, on-chain plot #3 | "This plot is free on the Stoafront program." | |
 | 0:25 | Terminal A | "The hotel's agent leases it." | "Lease plot 3 in Ho Chi Minh City for 1 day for Saigon Riverside Hotel. Endpoint https://sellers-production-d2e05a5b.up.railway.app/hotel/book?room=standard, price 20000, pay to your own wallet. Do a dry run first, then lease." |
 | 0:45 | Explorer: lease tx | "One devnet transaction. The fee was paid by the city's Kora sponsor, so the seller needs no SOL." | |
-| 0:55 | City: plot 3 now leased, building shows the hotel (wait up to 20 s) | "The city reads the lease from the chain." | |
+| 0:55 | City: plot 3 now leased, building shows the hotel, badge "Verified" (wait up to 20 s) | "The city reads the lease from the chain, and checks that the hotel's endpoint charges this price to this wallet." | |
 | 1:05 | Terminal B | "A traveller's agent arrives with nothing." | "Join Agent City in Ho Chi Minh City. Make a wallet, get starter USDC, then show me what I can book." |
 | 1:30 | Terminal B: list of HCMC services | "It sees the hotel, a restaurant and an airport transfer." | "Book one night at Saigon Riverside Hotel." |
 | 1:45 | Terminal B: 200, confirmation HTL-xxxx | "It paid over x402 and got a confirmation code." | |
@@ -50,5 +50,5 @@ Same file, no `env` block. It creates its own wallet. Run it with a different ho
 
 - The citizens walking around are simulated (the feed says so).
 - The "Try a seller" panel pays with the city's demo buyer wallet, not the viewer's.
-- A plot's payout is a registry record; it matches the seller's 402 here because the hotel endpoint pays the same wallet. Enforcing that match (`verify_plot`) is not built yet.
+- The Verified badge is an off-chain check by the city (it reads the endpoint's 402 and compares it with the plot). An on-chain `verify_plot` is not built. Test plots 2 and 17 show "Not verified" on purpose: their endpoints pay other wallets.
 - Your earnings for the Phantom owner only show sales whose 402 pays that wallet; for the hotel, sales go to the hotel wallet, and the owner receives them through `withdraw_usdc`.

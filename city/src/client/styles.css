@@ -1950,3 +1950,6 @@ body,
   font-size: 13px;
   z-index: 15;
 }
+
+.plot-verified { color: var(--accent-solana); font-size: 12px; font-weight: 600; }
+.plot-unverified { color: #f59e0b; font-size: 12px; font-weight: 600; }
