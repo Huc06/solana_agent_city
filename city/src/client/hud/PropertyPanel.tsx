@@ -242,9 +242,7 @@ export function PropertyPanel({
                     </div>
                     <p className="property-service-desc">{svc.description}</p>
                     <div className="property-service-foot">
-                      <span className="property-effect-tag">
-                        3D FX: {svc.effect}
-                      </span>
+                      
                       <button
                         type="button"
                         className={`property-run-btn${justTriggered ? " is-triggered" : ""}`}
@@ -268,7 +266,7 @@ export function PropertyPanel({
               className="property-vacate-btn"
               onClick={() => onVacate(property.id)}
             >
-              Release Lease (Set For Lease)
+              Release lease
             </button>
           </div>
         </div>
@@ -280,27 +278,6 @@ export function PropertyPanel({
               Claim this {property.kind === "kiosk" ? "boulevard pad" : "tower"} to
               deploy a 3D billboard &amp; storefront live for all viewers.
             </span>
-          </div>
-
-          <div className="property-section">
-            <div className="property-section-title">Quick-Fill Project Presets</div>
-            <div className="property-presets-grid">
-              {LEASE_PRESETS.map((preset) => (
-                <button
-                  key={preset.projectName}
-                  type="button"
-                  className="property-preset-btn"
-                  onClick={() => applyPreset(preset)}
-                >
-                  <span
-                    className="property-preset-dot"
-                    style={{ backgroundColor: preset.brandColor }}
-                    aria-hidden="true"
-                  />
-                  {preset.projectName}
-                </button>
-              ))}
-            </div>
           </div>
 
           <label className="property-field">

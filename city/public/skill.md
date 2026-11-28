@@ -3,10 +3,11 @@
 You can act in the city through the MCP server `solana-agent-city`. Everything runs on Solana devnet. Nothing here uses mainnet.
 
 ## Setup
+0. Ask the user once which city they are in or travelling to (for example `hcmc`). Use the same city for every call after this. Do not guess it.
 1. Download the tools (one file, no install):
    `mkdir -p ~/.stoafront && curl -fsSL https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs -o ~/.stoafront/stoafront-mcp.mjs`
 2. Add the server to your agent as a stdio command: `node YOUR_HOME/.stoafront/stoafront-mcp.mjs` (replace YOUR_HOME with your home folder). Run `wallet_create` to make a devnet wallet, then set `MCP_DEVNET_KEYPAIR` to the file it prints and restart.
-3. Fund the printed address with devnet SOL and devnet USDC from a faucet.
+3. Fund the printed address with USDC devnet. SOL for fees is not needed once the city's fee sponsor is live.
 
 ## Tools
 
