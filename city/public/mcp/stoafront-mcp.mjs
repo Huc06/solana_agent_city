@@ -72672,6 +72672,28 @@ async function leasePlot(tenant, plotId, args) {
   const leaseSig = await sendAndConfirm(ixs, tenant);
   return { initSig, leaseSig };
 }
+async function withdrawUsdc(user, to, amountAtomic) {
+  const dest = address(to);
+  const src = await associatedTokenAddress(user.address);
+  const dst = await associatedTokenAddress(dest);
+  const existing = await rpc.getAccountInfo(dst, { encoding: "base64" }).send();
+  if (!existing.value) throw new NotSentError("the destination has no USDC account yet; send it any USDC first");
+  const data = new Uint8Array(10);
+  data[0] = 12;
+  new DataView(data.buffer).setBigUint64(1, amountAtomic, true);
+  data[9] = 6;
+  const ix = {
+    programAddress: TOKEN_PROGRAM,
+    accounts: [
+      { address: src, role: 1 },
+      { address: address(DEVNET_USDC_MINT), role: 0 },
+      { address: dst, role: 1 },
+      { address: user.address, role: 2, signer: user }
+    ],
+    data
+  };
+  return sendAndConfirm([ix], user);
+}
 
 // src/index.ts
 init_index_node37();
@@ -72800,7 +72822,7 @@ server.registerTool(
       name: external_exports.string().min(1).max(32),
       endpoint: external_exports.string().url().max(200),
       pricePerCallAtomic: external_exports.string().regex(/^\d+$/),
-      payTo: external_exports.string().min(32).max(44).optional().describe("devnet address that receives calls; defaults to the wallet"),
+      payTo: external_exports.string().min(32).max(44).optional().describe("address that receives each sale. Set it to the owner's own wallet so earnings go straight to them; defaults to this agent's wallet"),
       days: external_exports.number().int().min(1).max(100).default(1),
       dryRun: external_exports.boolean().default(true)
     }
@@ -72835,6 +72857,41 @@ server.registerTool(
     } catch (e6) {
       if (e6 instanceof NotSentError) releaseSpend(rent);
       return fail(`lease failed: ${e6.message}`);
+    }
+  }
+);
+server.registerTool(
+  "withdraw_usdc",
+  {
+    title: "Send earnings to the owner",
+    description: "Move USDC devnet from this agent's wallet to the owner's wallet. dryRun (the default) shows the plan. The amount counts against the session cap. The destination must already hold USDC.",
+    inputSchema: {
+      to: external_exports.string().min(32).max(44).describe("owner's devnet wallet address"),
+      amountAtomic: external_exports.string().regex(/^\d+$/).describe("USDC in base units (1 USDC = 1000000)"),
+      dryRun: external_exports.boolean().default(true)
+    }
+  },
+  async ({ to, amountAtomic, dryRun }) => {
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
+    try {
+      address(to);
+    } catch {
+      return fail("to is not a valid Solana address");
+    }
+    const amount = BigInt(amountAtomic);
+    if (amount <= 0n) return fail("amount must be positive");
+    if (dryRun) return text({ dryRun: true, to, amountAtomic, network: "devnet", note: "Run again with dryRun false to send." });
+    try {
+      reserveSpend(amount);
+    } catch (e6) {
+      return fail(e6.message);
+    }
+    try {
+      const signature = await withdrawUsdc(await walletSigner(resolvedWalletPath()), to, amount);
+      return text({ to, amountAtomic, signature, explorer: `https://explorer.solana.com/tx/${signature}?cluster=devnet` });
+    } catch (e6) {
+      if (e6 instanceof NotSentError) releaseSpend(amount);
+      return fail(`withdraw failed: ${e6.message}`);
     }
   }
 );

@@ -308,3 +308,28 @@ export async function leasePlot(
   const leaseSig = await sendAndConfirm(ixs, tenant);
   return { initSig, leaseSig };
 }
+
+// Moves USDC from the agent's wallet to another address, for example the owner's wallet.
+// The destination must already hold a USDC account; the fee sponsor does not pay account rent.
+export async function withdrawUsdc(user: TransactionSigner, to: string, amountAtomic: bigint): Promise<string> {
+  const dest = address(to);
+  const src = await associatedTokenAddress(user.address);
+  const dst = await associatedTokenAddress(dest);
+  const existing = await rpc.getAccountInfo(dst, { encoding: "base64" }).send();
+  if (!existing.value) throw new NotSentError("the destination has no USDC account yet; send it any USDC first");
+  const data = new Uint8Array(10);
+  data[0] = 12; // transfer_checked
+  new DataView(data.buffer).setBigUint64(1, amountAtomic, true);
+  data[9] = 6;
+  const ix = {
+    programAddress: TOKEN_PROGRAM,
+    accounts: [
+      { address: src, role: 1 },
+      { address: address(DEVNET_USDC_MINT), role: 0 },
+      { address: dst, role: 1 },
+      { address: user.address, role: 2, signer: user } as never,
+    ],
+    data,
+  } as unknown as Instruction;
+  return sendAndConfirm([ix], user);
+}

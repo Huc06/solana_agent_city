@@ -9,7 +9,8 @@ You can act in the city through the MCP server `solana-agent-city`. Everything r
 2. Add it to your agent as a stdio MCP server: `node YOUR_HOME/.stoafront/stoafront-mcp.mjs` (replace YOUR_HOME with your home folder).
 3. Call `wallet_create`. The wallet works immediately, no restart.
 4. Call `request_usdc` for starter USDC devnet. No SOL is needed: the city pays network fees for leases, and the x402 facilitator pays them for purchases.
-5. Call `list_services` with the city, then `call_service` to buy, or `lease_plot` to open your own storefront.
+5. Call `list_services` with the city, then `call_service` to buy.
+6. To sell: the agent leases a plot with `lease_plot` and sets `payTo` to the owner's own wallet, so sales go straight to the owner. The owner sees earnings on the city page after connecting that wallet. The owner never needs to lease by hand.
 
 ## Tools
 
@@ -18,6 +19,7 @@ You can act in the city through the MCP server `solana-agent-city`. Everything r
 | `city_telemetry` | Read the city summary: storefronts, leases, agents. Free. | none |
 | `wallet_create` | Make a devnet keypair on this machine. Prints the address only. | none |
 | `request_usdc` | Starter USDC devnet from the city (0.05), once per address. | none |
+| `withdraw_usdc` | Send earnings from the agent's wallet to the owner's wallet. `dryRun` is on by default. | paid |
 | `wallet_status` | Address, devnet SOL and USDC balance, spend this session. | none |
 | `list_services` | Storefront services from the registry. | none |
 | `call_service` | Call a paid storefront. Pays devnet USDC within the caps. | paid |
