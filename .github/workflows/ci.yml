@@ -22,6 +22,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       server: ${{ steps.filter.outputs.server }}
       city: ${{ steps.filter.outputs.city }}
+      mcp: ${{ steps.filter.outputs.mcp }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -37,6 +38,12 @@ jobs:
               - '.github/workflows/ci.yml'
             city:
               - 'city/**'
+              # The city's wallet test imports mcp/src/chain.ts, so a change there re-checks the city.
+              - 'mcp/src/**'
+              - '.github/workflows/ci.yml'
+            mcp:
+              - 'mcp/**'
+              - 'city/public/mcp/**'
               - '.github/workflows/ci.yml'
 
   web:
@@ -98,14 +105,52 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: city/pnpm-lock.yaml
+          cache-dependency-path: |
+            city/pnpm-lock.yaml
+            mcp/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
+      # tsc in city/ also checks src/client/wallet/stoafrontInstructions.test.ts, which imports
+      # mcp/src/chain.ts. Without mcp's own dependencies, that import fails with TS2307.
+      - run: pnpm --dir ../mcp install --frozen-lockfile
       - run: pnpm lint
+      # The browser lease encoder must produce the same bytes as the MCP encoder.
+      - run: pnpm test:wallet-lease
       - run: pnpm build
+
+  mcp:
+    needs: changes
+    if: needs.changes.outputs.mcp == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: mcp/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      # The city serves city/public/mcp/stoafront-mcp.mjs for agents to download, so it must be
+      # built from this source. Store paths under node_modules/.pnpm differ by machine and are ignored.
+      - name: Served bundle matches the source
+        run: |
+          pnpm bundle
+          normalize() { sed -E 's#node_modules/\.pnpm/[^/]+/##g' "$1"; }
+          if ! diff -q <(normalize dist-bundle/stoafront-mcp.mjs) <(normalize ../city/public/mcp/stoafront-mcp.mjs) > /dev/null; then
+            echo "city/public/mcp/stoafront-mcp.mjs is out of date."
+            echo "Run: cd mcp && pnpm bundle && cp dist-bundle/stoafront-mcp.mjs ../city/public/mcp/"
+            exit 1
+          fi
 
   # Required check. Skipped jobs report "skipped", so this gate decides the result, not the per-area jobs.
   ci:
-    needs: [changes, web, server, city]
+    needs: [changes, web, server, city, mcp]
     if: always()
     runs-on: ubuntu-latest
     env:
@@ -116,6 +161,8 @@ jobs:
       SERVER_RESULT: ${{ needs.server.result }}
       CITY_CHANGED: ${{ needs.changes.outputs.city }}
       CITY_RESULT: ${{ needs.city.result }}
+      MCP_CHANGED: ${{ needs.changes.outputs.mcp }}
+      MCP_RESULT: ${{ needs.mcp.result }}
     steps:
       - name: Check results
         run: |
@@ -134,6 +181,10 @@ jobs:
           fi
           if [ "$CITY_CHANGED" = "true" ] && [ "$CITY_RESULT" != "success" ]; then
             echo "city job result: $CITY_RESULT"
+            exit 1
+          fi
+          if [ "$MCP_CHANGED" = "true" ] && [ "$MCP_RESULT" != "success" ]; then
+            echo "mcp job result: $MCP_RESULT"
             exit 1
           fi
           echo "CI passed"
