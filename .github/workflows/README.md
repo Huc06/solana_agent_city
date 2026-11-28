@@ -11,7 +11,6 @@
 |---|---|---|---|
 | `city` | `city/**` or `mcp/src/**` changes | Typecheck, the browser lease encoder against the MCP encoder, Vite build | `cd mcp && pnpm install && cd ../city && pnpm install && pnpm lint && pnpm test:wallet-lease && pnpm build` |
 | `mcp` | `mcp/**` or `city/public/mcp/**` changes | Typecheck; the bundle the city serves (`city/public/mcp/stoafront-mcp.mjs`) matches a fresh build of `mcp/src` | `cd mcp && pnpm install && pnpm check && pnpm bundle` |
-| `web`, `server` | `web/**`, `server/**` changes | Prior work (Aquahab): typecheck, lint, tests | `cd web && pnpm check`, `cd server && pnpm check` |
 
 After changing `mcp/src`, rebuild the served file: `cd mcp && pnpm bundle && cp dist-bundle/stoafront-mcp.mjs ../city/public/mcp/`.
 

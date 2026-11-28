@@ -12,7 +12,6 @@ Stoafront: agent storefronts on Solana, city by city. Devnet only. The product o
 | `mcp/examples/sellers-hcmc/` | Three demo sellers (x402 endpoints) |
 | `infra/kora/` | Kora paymaster config |
 | `tests/` | Anchor integration tests for the program |
-| `server/`, `web/`, `docs/prior-work/` | Prior work (Aquahab). Not part of Stoafront; leave unchanged |
 
 ## Commands
 
@@ -24,6 +23,8 @@ cd mcp && pnpm check && pnpm bundle
 anchor build                                            # Anchor 1.2.2; CI builds it in anchor-build.yml
 node scripts/verify.mjs                                 # checks the README's claims from public devnet state
 ```
+
+Earlier work by the same team (Aquahab, on Sui/Walrus) lives in its own repo, https://github.com/Huc06/aquahab, and is not part of Stoafront.
 
 ## Rules
 

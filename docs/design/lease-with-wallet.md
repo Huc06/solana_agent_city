@@ -1,6 +1,6 @@
 # Lease with wallet (design)
 
-Status: design only. Blocked on `verify_plot` for the badge, not for the lease itself.
+Status: built (#25, #28): `city/src/client/hud/LeaseWithWallet.tsx` and `city/src/client/wallet/stoafrontInstructions.ts`. The transaction ran on devnet with a stand-in signer (plot 16, fee paid by Kora). It has not been tried with a real Phantom wallet yet.
 
 ## Flow
 

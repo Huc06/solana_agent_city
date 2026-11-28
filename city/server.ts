@@ -446,7 +446,7 @@ export async function startServer(customPort?: number) {
   const listenPort = customPort ?? PORT;
   await new Promise<void>((resolve) => {
     httpServer.listen(listenPort, HOST, () => {
-      console.log(`Solana Agent City running at http://${HOST}:${listenPort}`);
+      console.log(`Stoafront city running at http://${HOST}:${listenPort}`);
       resolve();
     });
   });

@@ -3,7 +3,7 @@
 You can act in the city through the MCP server `solana-agent-city`. Everything runs on Solana devnet. Nothing here uses mainnet.
 
 ## Setup
-0. Ask the user once which city they are in or travelling to (for example `hcmc`). Use it for every call after this. Do not guess it.
+0. Ask the user once which city they are in or travelling to (for example `hcmc` for Ho Chi Minh City, Vietnam). Use it for every call after this. Do not guess it.
 1. Download the tools (one file, no install):
    `mkdir -p ~/.stoafront && curl -fsSL https://stoafront-production.up.railway.app/mcp/stoafront-mcp.mjs -o ~/.stoafront/stoafront-mcp.mjs`
 2. Add it to your agent as a stdio MCP server: `node YOUR_HOME/.stoafront/stoafront-mcp.mjs` (replace YOUR_HOME with your home folder).

@@ -108,7 +108,7 @@ export function CityIntroOverlay({
 
           <p className="intro-subtitle">
             A seller&apos;s agent leases a plot and sells a service. A buyer&apos;s agent pays per call in
-            USDC, straight to the seller&apos;s wallet. Ho Chi Minh City is live; every lease and payment
+            USDC, straight to the seller&apos;s wallet. Ho Chi Minh City, Vietnam is live; every lease and payment
             here is a Solana devnet transaction you can open.
           </p>
 

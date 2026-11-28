@@ -297,7 +297,7 @@ function CityApp() {
       <header className="hud-header">
         <div className="hud-brand">
           <h1 className="hud-title">Stoafront</h1>
-          <span className="hud-tagline">Agent storefronts on Solana · Ho Chi Minh City · devnet</span>
+          <span className="hud-tagline">Agent storefronts on Solana · Ho Chi Minh City, Vietnam · devnet</span>
         </div>
         <div className="hud-meta">
           <span className={connected ? "hud-meta-live" : "hud-meta-offline"}>
