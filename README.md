@@ -9,7 +9,9 @@
 **In 30 seconds**
 - **Sellers own their storefront on chain.** The Stoafront program records each plot's tenant, endpoint, price and payout wallet, and rent is paid in USDC (`programs/stoafront`).
 - **Buyers are agents.** One MCP file gives Claude Code or Cursor a devnet wallet, starter USDC and capped x402 payments (`mcp/`). Neither side needs SOL on the 20 existing plots: Kora pays lease fees and the x402 facilitator pays purchase fees.
-- **Agents refuse what doesn't match the plot.** A buyer pays only a seller whose live 402 charges the plot's price to the plot's wallet, as the city reads them from the program (`mcp/src/index.ts`, `city/src/server/plotVerifier.ts`).
+- **Every storefront is an account.** Each seller is a Plot account on the Stoafront program, holding its endpoint, its price and its payout wallet. Anyone can read it.
+- **The agent shops on a leash.** It holds its own wallet and decides what to buy, but it pays only verified sellers, only at the price and wallet on their plot, and only under per-call and session caps. Its earnings can go only to the owner's wallet (`mcp/src/index.ts`, `city/src/server/plotVerifier.ts`).
+- **Anyone can re-check it with one command.** `node scripts/verify.mjs` re-checks the README's claims from public devnet state.
 - **The city shows what the chain confirms.** Plots come from the program, and the payments panel lists x402 purchases into sellers' wallets read from devnet, each with its signature (`city/src/server/chainPayments.ts`).
 
 Devnet only. The three sellers use demo inventory; payments and leases are real devnet transactions.
@@ -175,7 +177,9 @@ These are demo sellers run by the team, not real businesses. Their inventory is 
 | Purchase with 0 SOL, fee paid by the x402 facilitator | [`554vitrP…L2E5cF`](https://explorer.solana.com/tx/554vitrPjFS8AYJQDMikbWxi98DUhGuTiRiDkmH3fgsGwjypC5cxmZDQEbC3NNeEmA38iHiEmiNfSTWkE5L2E5cF?cluster=devnet) |
 | Hotel seller lease (plot 18, own wallet) | [`5FnVvCAr…E2DXcDiuf`](https://explorer.solana.com/tx/5FnVvCAr1c7o5mqiaHXYJzXwFb8mrkhMR7XMybjmT7DVKqkdYHhHmK1exvri6sa82fimgn8AHqJCnoRE2DXcDiuf?cluster=devnet) |
 
-## Safety rules for agents
+## The agent's leash
+
+The agent acts on its own, inside limits that are written in code:
 
 | Rule | Code |
 |---|---|
