@@ -21108,8 +21108,8 @@ var require_snapshot_utils = __commonJS({
         match: new Set(matchHeaders.map((header) => caseSensitive ? header : header.toLowerCase()))
       };
     }
-    var crypto2 = runtimeFeatures.has("crypto") ? __require("node:crypto") : null;
-    var hashId = crypto2?.hash ? (value) => crypto2.hash("sha256", value, "base64url") : (value) => Buffer.from(value).toString("base64url");
+    var crypto3 = runtimeFeatures.has("crypto") ? __require("node:crypto") : null;
+    var hashId = crypto3?.hash ? (value) => crypto3.hash("sha256", value, "base64url") : (value) => Buffer.from(value).toString("base64url");
     function isUndiciHeaders(headers) {
       return Array.isArray(headers) && (headers.length & 1) === 0;
     }
@@ -28307,10 +28307,10 @@ var require_subresource_integrity = __commonJS({
     var { runtimeFeatures } = require_runtime_features();
     var { asciiLowercase } = require_infra();
     var validSRIHashAlgorithmTokenSet = /* @__PURE__ */ new Map([["sha256", 0], ["sha384", 1], ["sha512", 2]]);
-    var crypto2;
+    var crypto3;
     if (runtimeFeatures.has("crypto")) {
-      crypto2 = __require("node:crypto");
-      const cryptoHashes = crypto2.getHashes();
+      crypto3 = __require("node:crypto");
+      const cryptoHashes = crypto3.getHashes();
       if (cryptoHashes.length === 0) {
         validSRIHashAlgorithmTokenSet.clear();
       }
@@ -28398,7 +28398,7 @@ var require_subresource_integrity = __commonJS({
       return result;
     }
     var applyAlgorithmToBytes = (algorithm, bytes) => {
-      return crypto2.hash(algorithm, bytes, "base64");
+      return crypto3.hash(algorithm, bytes, "base64");
     };
     function caseSensitiveMatch(actualValue, expectedValue) {
       let actualValueLength = actualValue.length;
@@ -31386,7 +31386,7 @@ var require_connection = __commonJS({
     var { WebsocketFrameSend } = require_frame();
     var assert2 = __require("node:assert");
     var { runtimeFeatures } = require_runtime_features();
-    var crypto2 = runtimeFeatures.has("crypto") ? __require("node:crypto") : null;
+    var crypto3 = runtimeFeatures.has("crypto") ? __require("node:crypto") : null;
     var warningEmitted = false;
     function establishWebSocketConnection(url2, protocols, client, handler, options) {
       const requestURL = url2;
@@ -31406,7 +31406,7 @@ var require_connection = __commonJS({
         const headersList = getHeadersList(new Headers(options.headers));
         request.headersList = headersList;
       }
-      const keyValue = crypto2.randomBytes(16).toString("base64");
+      const keyValue = crypto3.randomBytes(16).toString("base64");
       request.headersList.append("sec-websocket-key", keyValue, true);
       request.headersList.append("sec-websocket-version", "13", true);
       for (const protocol of protocols) {
@@ -31446,7 +31446,7 @@ var require_connection = __commonJS({
             return;
           }
           const secWSAccept = response.headersList.get("Sec-WebSocket-Accept");
-          const digest = crypto2.hash("sha1", keyValue + uid, "base64");
+          const digest = crypto3.hash("sha1", keyValue + uid, "base64");
           if (secWSAccept !== digest) {
             failHandshake(handler, response, 1002, "Incorrect hash received in Sec-WebSocket-Accept header.");
             return;
@@ -71956,8 +71956,502 @@ async function cityTelemetry() {
 // src/chain.ts
 init_index_node37();
 import { createHash } from "node:crypto";
+
+// node_modules/.pnpm/@solana+kora@0.3.0_@solana-program+token@0.18.0_@solana+kit@8.6.0_typescript@7.0.2___@s_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/error.js
+var KoraErrorCode;
+(function(KoraErrorCode2) {
+  KoraErrorCode2[KoraErrorCode2["InvalidTransaction"] = -32e3] = "InvalidTransaction";
+  KoraErrorCode2[KoraErrorCode2["ValidationError"] = -32001] = "ValidationError";
+  KoraErrorCode2[KoraErrorCode2["UnsupportedFeeToken"] = -32002] = "UnsupportedFeeToken";
+  KoraErrorCode2[KoraErrorCode2["InsufficientFunds"] = -32003] = "InsufficientFunds";
+  KoraErrorCode2[KoraErrorCode2["InvalidRequest"] = -32004] = "InvalidRequest";
+  KoraErrorCode2[KoraErrorCode2["FeeEstimationFailed"] = -32005] = "FeeEstimationFailed";
+  KoraErrorCode2[KoraErrorCode2["TransactionExecutionFailed"] = -32006] = "TransactionExecutionFailed";
+  KoraErrorCode2[KoraErrorCode2["SigningError"] = -32020] = "SigningError";
+  KoraErrorCode2[KoraErrorCode2["RateLimitExceeded"] = -32030] = "RateLimitExceeded";
+  KoraErrorCode2[KoraErrorCode2["UsageLimitExceeded"] = -32031] = "UsageLimitExceeded";
+  KoraErrorCode2[KoraErrorCode2["Unauthorized"] = -32032] = "Unauthorized";
+  KoraErrorCode2[KoraErrorCode2["SwapError"] = -32040] = "SwapError";
+  KoraErrorCode2[KoraErrorCode2["TokenOperationError"] = -32041] = "TokenOperationError";
+  KoraErrorCode2[KoraErrorCode2["AccountNotFound"] = -32050] = "AccountNotFound";
+  KoraErrorCode2[KoraErrorCode2["JitoError"] = -32060] = "JitoError";
+  KoraErrorCode2[KoraErrorCode2["RecaptchaError"] = -32061] = "RecaptchaError";
+  KoraErrorCode2[KoraErrorCode2["InternalServerError"] = -32090] = "InternalServerError";
+  KoraErrorCode2[KoraErrorCode2["ConfigError"] = -32091] = "ConfigError";
+  KoraErrorCode2[KoraErrorCode2["SerializationError"] = -32092] = "SerializationError";
+  KoraErrorCode2[KoraErrorCode2["RpcError"] = -32093] = "RpcError";
+})(KoraErrorCode || (KoraErrorCode = {}));
+var KoraError = class _KoraError extends Error {
+  /** The stable numeric error code */
+  code;
+  /** Optional structured data about the error */
+  data;
+  constructor(code, message, data) {
+    const finalCode = code ?? -32603;
+    const finalMessage = message ?? "Unknown error";
+    super(`Kora Error ${finalCode}: ${finalMessage}`);
+    this.name = "KoraError";
+    this.code = finalCode;
+    this.data = data;
+    if (Error.captureStackTrace) {
+      Error.captureStackTrace(this, _KoraError);
+    }
+  }
+};
+
+// node_modules/.pnpm/@solana+kora@0.3.0_@solana-program+token@0.18.0_@solana+kit@8.6.0_typescript@7.0.2___@s_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/client.js
+import crypto2 from "crypto";
+
+// node_modules/.pnpm/@solana-program+token@0.18.0_@solana+kit@8.6.0_typescript@7.0.2_/node_modules/@solana-program/token/dist/src/index.mjs
+init_index_node37();
+init_program_client_core_node();
+async function findAssociatedTokenPda2(seeds, config2 = {}) {
+  const {
+    programAddress: programAddressInput = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+  } = config2;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  return await getProgramDerivedAddress({
+    programAddress,
+    seeds: [
+      getAddressEncoder().encode(seeds.owner),
+      getAddressEncoder().encode(seeds.tokenProgram),
+      getAddressEncoder().encode(seeds.mint)
+    ]
+  });
+}
+var TRANSFER_DISCRIMINATOR2 = 3;
+function getTransferInstructionDataEncoder2() {
+  return transformEncoder(
+    getStructEncoder([
+      ["discriminator", getU8Encoder()],
+      ["amount", getU64Encoder()]
+    ]),
+    (value) => ({ ...value, discriminator: TRANSFER_DISCRIMINATOR2 })
+  );
+}
+function getTransferInstruction2(input2, config2) {
+  const programAddressInput = config2?.programAddress ?? TOKEN_PROGRAM_ADDRESS3;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const originalAccounts = {
+    source: { value: input2.source ?? null, isSigner: false, isWritable: true },
+    destination: { value: input2.destination ?? null, isSigner: false, isWritable: true },
+    authority: { value: input2.authority ?? null, isSigner: "either", isWritable: false }
+  };
+  const accounts = originalAccounts;
+  const args = { ...input2 };
+  const remainingAccounts = (args.multiSigners ?? []).map(
+    (value) => getNonNullResolvedInstructionInput(
+      "multiSigners",
+      getAccountMeta("multiSigners", { value, isSigner: true, isWritable: false })
+    )
+  );
+  return Object.freeze({
+    accounts: [
+      getAccountMeta("source", accounts.source),
+      getAccountMeta("destination", accounts.destination),
+      getAccountMeta("authority", accounts.authority),
+      ...remainingAccounts
+    ],
+    data: getTransferInstructionDataEncoder2().encode(args),
+    programAddress
+  });
+}
+var TOKEN_PROGRAM_ADDRESS3 = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+var ASSOCIATED_TOKEN_ERROR__INVALID_OWNER3 = 0;
+var associatedTokenErrorMessages3;
+if (process.env["NODE_ENV"] !== "production") {
+  associatedTokenErrorMessages3 = {
+    [ASSOCIATED_TOKEN_ERROR__INVALID_OWNER3]: `Associated token account owner does not match address derivation`
+  };
+}
+var TOKEN_ERROR__NOT_RENT_EXEMPT2 = 0;
+var TOKEN_ERROR__INSUFFICIENT_FUNDS2 = 1;
+var TOKEN_ERROR__INVALID_MINT2 = 2;
+var TOKEN_ERROR__MINT_MISMATCH2 = 3;
+var TOKEN_ERROR__OWNER_MISMATCH2 = 4;
+var TOKEN_ERROR__FIXED_SUPPLY2 = 5;
+var TOKEN_ERROR__ALREADY_IN_USE2 = 6;
+var TOKEN_ERROR__INVALID_NUMBER_OF_PROVIDED_SIGNERS2 = 7;
+var TOKEN_ERROR__INVALID_NUMBER_OF_REQUIRED_SIGNERS2 = 8;
+var TOKEN_ERROR__UNINITIALIZED_STATE2 = 9;
+var TOKEN_ERROR__NATIVE_NOT_SUPPORTED2 = 10;
+var TOKEN_ERROR__NON_NATIVE_HAS_BALANCE2 = 11;
+var TOKEN_ERROR__INVALID_INSTRUCTION2 = 12;
+var TOKEN_ERROR__INVALID_STATE2 = 13;
+var TOKEN_ERROR__OVERFLOW2 = 14;
+var TOKEN_ERROR__AUTHORITY_TYPE_NOT_SUPPORTED2 = 15;
+var TOKEN_ERROR__MINT_CANNOT_FREEZE2 = 16;
+var TOKEN_ERROR__ACCOUNT_FROZEN2 = 17;
+var TOKEN_ERROR__MINT_DECIMALS_MISMATCH2 = 18;
+var TOKEN_ERROR__NON_NATIVE_NOT_SUPPORTED2 = 19;
+var tokenErrorMessages2;
+if (process.env["NODE_ENV"] !== "production") {
+  tokenErrorMessages2 = {
+    [TOKEN_ERROR__ACCOUNT_FROZEN2]: `Account is frozen`,
+    [TOKEN_ERROR__ALREADY_IN_USE2]: `Already in use`,
+    [TOKEN_ERROR__AUTHORITY_TYPE_NOT_SUPPORTED2]: `Account does not support specified authority type`,
+    [TOKEN_ERROR__FIXED_SUPPLY2]: `Fixed supply`,
+    [TOKEN_ERROR__INSUFFICIENT_FUNDS2]: `Insufficient funds`,
+    [TOKEN_ERROR__INVALID_INSTRUCTION2]: `Invalid instruction`,
+    [TOKEN_ERROR__INVALID_MINT2]: `Invalid Mint`,
+    [TOKEN_ERROR__INVALID_NUMBER_OF_PROVIDED_SIGNERS2]: `Invalid number of provided signers`,
+    [TOKEN_ERROR__INVALID_NUMBER_OF_REQUIRED_SIGNERS2]: `Invalid number of required signers`,
+    [TOKEN_ERROR__INVALID_STATE2]: `State is invalid for requested operation`,
+    [TOKEN_ERROR__MINT_CANNOT_FREEZE2]: `This token mint cannot freeze accounts`,
+    [TOKEN_ERROR__MINT_DECIMALS_MISMATCH2]: `The provided decimals value different from the Mint decimals`,
+    [TOKEN_ERROR__MINT_MISMATCH2]: `Account not associated with this Mint`,
+    [TOKEN_ERROR__NATIVE_NOT_SUPPORTED2]: `Instruction does not support native tokens`,
+    [TOKEN_ERROR__NON_NATIVE_HAS_BALANCE2]: `Non-native account can only be closed if its balance is zero`,
+    [TOKEN_ERROR__NON_NATIVE_NOT_SUPPORTED2]: `Instruction does not support non-native tokens`,
+    [TOKEN_ERROR__NOT_RENT_EXEMPT2]: `Lamport balance below rent-exempt threshold`,
+    [TOKEN_ERROR__OVERFLOW2]: `Operation overflowed`,
+    [TOKEN_ERROR__OWNER_MISMATCH2]: `Owner does not match`,
+    [TOKEN_ERROR__UNINITIALIZED_STATE2]: `State is unititialized`
+  };
+}
+
+// node_modules/.pnpm/@solana+kora@0.3.0_@solana-program+token@0.18.0_@solana+kit@8.6.0_typescript@7.0.2___@s_d540023e7a590d5c9009031a0104672e/node_modules/@solana/kora/dist/src/client.js
+init_index_node37();
+var KoraClient = class {
+  rpcUrl;
+  apiKey;
+  hmacSecret;
+  getRecaptchaToken;
+  /**
+   * Creates a new Kora client instance.
+   * @param options - Client configuration options
+   * @param options.rpcUrl - The Kora RPC server URL
+   * @param options.apiKey - Optional API key for authentication
+   * @param options.hmacSecret - Optional HMAC secret for signature-based authentication
+   * @param options.getRecaptchaToken - Optional callback to get reCAPTCHA token for bot protection
+   */
+  constructor({ rpcUrl, apiKey, hmacSecret, getRecaptchaToken }) {
+    this.rpcUrl = rpcUrl;
+    this.apiKey = apiKey;
+    this.hmacSecret = hmacSecret;
+    this.getRecaptchaToken = getRecaptchaToken;
+  }
+  getHmacSignature({ timestamp, body }) {
+    if (!this.hmacSecret) {
+      throw new Error("HMAC secret is not set");
+    }
+    const message = timestamp + body;
+    return crypto2.createHmac("sha256", this.hmacSecret).update(message).digest("hex");
+  }
+  async getHeaders({ body }) {
+    const headers = {};
+    if (this.apiKey) {
+      headers["x-api-key"] = this.apiKey;
+    }
+    if (this.hmacSecret) {
+      const timestamp = Math.floor(Date.now() / 1e3).toString();
+      const signature = this.getHmacSignature({ body, timestamp });
+      headers["x-timestamp"] = timestamp;
+      headers["x-hmac-signature"] = signature;
+    }
+    if (this.getRecaptchaToken) {
+      const token = await Promise.resolve(this.getRecaptchaToken());
+      headers["x-recaptcha-token"] = token;
+    }
+    return headers;
+  }
+  async rpcRequest(method, params) {
+    const body = JSON.stringify({
+      id: 1,
+      jsonrpc: "2.0",
+      method,
+      params
+    });
+    const headers = await this.getHeaders({ body });
+    const response = await fetch(this.rpcUrl, {
+      body,
+      headers: { ...headers, "Content-Type": "application/json" },
+      method: "POST"
+    });
+    const json2 = await response.json();
+    if (json2.error) {
+      const { code, message, data } = json2.error;
+      throw new KoraError(code, message, data);
+    }
+    return json2.result;
+  }
+  /**
+   * Retrieves the current Kora server configuration.
+   * @returns The server configuration including fee payer address and validation rules
+   * @throws {Error} When the RPC call fails
+   *
+   * @example
+   * ```typescript
+   * const config = await client.getConfig();
+   * console.log('Fee payer:', config.fee_payer);
+   * console.log('Validation config:', JSON.stringify(config.validation_config, null, 2));
+   * ```
+   */
+  async getConfig() {
+    return await this.rpcRequest("getConfig", void 0);
+  }
+  /**
+   * Retrieves the payer signer and payment destination from the Kora server.
+   * @returns Object containing the payer signer and payment destination
+   * @throws {Error} When the RPC call fails
+   *
+   * @example
+   */
+  async getPayerSigner() {
+    return await this.rpcRequest("getPayerSigner", void 0);
+  }
+  /**
+   * Gets the latest blockhash from the Solana RPC that the Kora server is connected to.
+   * @returns Object containing the current blockhash
+   * @throws {Error} When the RPC call fails
+   *
+   * @example
+   * ```typescript
+   * const { blockhash } = await client.getBlockhash();
+   * console.log('Current blockhash:', blockhash);
+   * ```
+   */
+  async getBlockhash() {
+    return await this.rpcRequest("getBlockhash", void 0);
+  }
+  /**
+   * Gets the version of the Kora server.
+   * @returns Object containing the server version
+   * @throws {Error} When the RPC call fails
+   *
+   * @example
+   * ```typescript
+   * const { version } = await client.getVersion();
+   * console.log('Server version:', version);
+   * ```
+   */
+  async getVersion() {
+    return await this.rpcRequest("getVersion", void 0);
+  }
+  /**
+   * Retrieves the list of tokens supported for fee payment.
+   * @returns Object containing an array of supported token mint addresses
+   * @throws {Error} When the RPC call fails
+   *
+   * @example
+   * ```typescript
+   * const { tokens } = await client.getSupportedTokens();
+   * console.log('Supported tokens:', tokens);
+   * // Output: ['EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', ...]
+   * ```
+   */
+  async getSupportedTokens() {
+    return await this.rpcRequest("getSupportedTokens", void 0);
+  }
+  /**
+   * Estimates the transaction fee in both lamports and the specified token.
+   * @param request - Fee estimation request parameters
+   * @param request.transaction - Base64-encoded transaction to estimate fees for
+   * @param request.fee_token - Mint address of the token to calculate fees in
+   * @returns Fee amounts in both lamports and the specified token
+   * @throws {Error} When the RPC call fails, the transaction is invalid, or the token is not supported
+   *
+   * @example
+   * ```typescript
+   * const fees = await client.estimateTransactionFee({
+   *   transaction: 'base64EncodedTransaction',
+   *   fee_token: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' // USDC
+   * });
+   * console.log('Fee in lamports:', fees.fee_in_lamports);
+   * console.log('Fee in USDC:', fees.fee_in_token);
+   * ```
+   */
+  async estimateTransactionFee(request) {
+    return await this.rpcRequest("estimateTransactionFee", request);
+  }
+  /**
+   * Estimates the bundle fee in both lamports and the specified token.
+   * @param request - Bundle fee estimation request parameters
+   * @param request.transactions - Array of base64-encoded transactions to estimate fees for
+   * @param request.fee_token - Mint address of the token to calculate fees in
+   * @returns Total fee amounts across all transactions in both lamports and the specified token
+   * @throws {Error} When the RPC call fails, the bundle is invalid, or the token is not supported
+   *
+   * @example
+   * ```typescript
+   * const fees = await client.estimateBundleFee({
+   *   transactions: ['base64EncodedTransaction1', 'base64EncodedTransaction2'],
+   *   fee_token: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v' // USDC
+   * });
+   * console.log('Total fee in lamports:', fees.fee_in_lamports);
+   * console.log('Total fee in USDC:', fees.fee_in_token);
+   * ```
+   */
+  async estimateBundleFee(request) {
+    return await this.rpcRequest("estimateBundleFee", request);
+  }
+  /**
+   * Signs a transaction with the Kora fee payer without broadcasting it.
+   * @param request - Sign request parameters
+   * @param request.transaction - Base64-encoded transaction to sign
+   * @returns Signature and the signed transaction
+   * @throws {Error} When the RPC call fails or transaction validation fails
+   *
+   * @example
+   * ```typescript
+   * const result = await client.signTransaction({
+   *   transaction: 'base64EncodedTransaction'
+   * });
+   * console.log('Signature:', result.signature);
+   * console.log('Signed tx:', result.signed_transaction);
+   * ```
+   */
+  async signTransaction(request) {
+    return await this.rpcRequest("signTransaction", request);
+  }
+  /**
+   * Signs a transaction and immediately broadcasts it to the Solana network.
+   * @param request - Sign and send request parameters
+   * @param request.transaction - Base64-encoded transaction to sign and send
+   * @param request.respond_after - The lifecycle milestone to wait for before
+   * responding (defaults to `'confirmed'`): `'confirmed'` waits for on-chain confirmation,
+   * `'sent'` returns once the RPC node accepts the transaction, `'signed'` returns as soon
+   * as signing completes and broadcasts in the background (broadcast failures are logged
+   * server-side; rebroadcast the returned signed transaction if it never lands)
+   * @returns Signature and the signed transaction
+   * @throws {Error} When the RPC call fails, validation fails, or broadcast fails
+   *
+   * @example
+   * ```typescript
+   * const result = await client.signAndSendTransaction({
+   *   transaction: 'base64EncodedTransaction'
+   * });
+   * console.log('Transaction signature:', result.signature);
+   *
+   * // Lowest latency: return as soon as signing completes
+   * const fast = await client.signAndSendTransaction({
+   *   transaction: 'base64EncodedTransaction',
+   *   respond_after: 'signed'
+   * });
+   * ```
+   */
+  async signAndSendTransaction(request) {
+    return await this.rpcRequest("signAndSendTransaction", request);
+  }
+  /**
+   * Signs a bundle of transactions with the Kora fee payer without broadcasting.
+   * @param request - Sign bundle request parameters
+   * @param request.transactions - Array of base64-encoded transactions to sign
+   * @param request.signer_key - Optional signer address for the transactions
+   * @param request.sig_verify - Optional signature verification (defaults to false)
+   * @param request.sign_only_indices - Optional indices of transactions to sign (defaults to all)
+   * @returns Array of signed transactions and signer public key
+   * @throws {Error} When the RPC call fails or validation fails
+   *
+   * @example
+   * ```typescript
+   * const result = await client.signBundle({
+   *   transactions: ['base64Tx1', 'base64Tx2']
+   * });
+   * console.log('Signed transactions:', result.signed_transactions);
+   * console.log('Signer:', result.signer_pubkey);
+   * ```
+   */
+  async signBundle(request) {
+    return await this.rpcRequest("signBundle", request);
+  }
+  /**
+   * Signs a bundle of transactions and sends them to Jito block engine.
+   * @param request - Sign and send bundle request parameters
+   * @param request.transactions - Array of base64-encoded transactions to sign and send
+   * @param request.signer_key - Optional signer address for the transactions
+   * @param request.sig_verify - Optional signature verification (defaults to false)
+   * @param request.sign_only_indices - Optional indices of transactions to sign (defaults to all)
+   * @returns Array of signed transactions, signer public key, and Jito bundle UUID
+   * @throws {Error} When the RPC call fails, validation fails, or Jito submission fails
+   *
+   * @example
+   * ```typescript
+   * const result = await client.signAndSendBundle({
+   *   transactions: ['base64Tx1', 'base64Tx2']
+   * });
+   * console.log('Bundle UUID:', result.bundle_uuid);
+   * console.log('Signed transactions:', result.signed_transactions);
+   * ```
+   */
+  async signAndSendBundle(request) {
+    return await this.rpcRequest("signAndSendBundle", request);
+  }
+  /**
+   * Creates a payment instruction to append to a transaction for fee payment to the Kora paymaster.
+   *
+   * This method estimates the required fee and generates a token transfer instruction
+   * from the source wallet to the Kora payment address. The server handles decimal
+   * conversion internally, so the raw token amount is used directly.
+   *
+   * @param request - Payment instruction request parameters
+   * @param request.transaction - Base64-encoded transaction to estimate fees for
+   * @param request.fee_token - Mint address of the token to use for payment
+   * @param request.source_wallet - Public key of the wallet paying the fees
+   * @param request.token_program_id - Optional token program ID (defaults to TOKEN_PROGRAM_ADDRESS)
+   * @param request.signer_key - Optional signer address for the transaction
+   * @param request.sig_verify - Optional signer verification during transaction simulation (defaults to false)
+   * @returns Payment instruction details including the instruction, amount, and addresses
+   * @throws {Error} When the token is not supported, payment is not required, or invalid addresses are provided
+   *
+   * @example
+   * ```typescript
+   * const paymentInfo = await client.getPaymentInstruction({
+   *   transaction: 'base64EncodedTransaction',
+   *   fee_token: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+   *   source_wallet: 'sourceWalletPublicKey'
+   * });
+   * // Append paymentInfo.payment_instruction to your transaction
+   * ```
+   */
+  async getPaymentInstruction({ transaction, fee_token, source_wallet, token_program_id = TOKEN_PROGRAM_ADDRESS3, signer_key, sig_verify }) {
+    const isSigner = typeof source_wallet !== "string" && isTransactionSigner(source_wallet);
+    const walletAddress2 = isSigner ? source_wallet.address : source_wallet;
+    assertIsAddress(walletAddress2);
+    assertIsAddress(fee_token);
+    assertIsAddress(token_program_id);
+    const { fee_in_token, payment_address, signer_pubkey } = await this.estimateTransactionFee({
+      fee_token,
+      sig_verify,
+      signer_key,
+      transaction
+    });
+    assertIsAddress(payment_address);
+    const [sourceTokenAccount] = await findAssociatedTokenPda2({
+      mint: fee_token,
+      owner: walletAddress2,
+      tokenProgram: token_program_id
+    });
+    const [destinationTokenAccount] = await findAssociatedTokenPda2({
+      mint: fee_token,
+      owner: payment_address,
+      tokenProgram: token_program_id
+    });
+    if (fee_in_token === void 0) {
+      throw new Error("Fee token was specified but fee_in_token was not returned from server");
+    }
+    const paymentInstruction = getTransferInstruction2({
+      amount: fee_in_token,
+      authority: isSigner ? source_wallet : walletAddress2,
+      destination: destinationTokenAccount,
+      source: sourceTokenAccount
+    });
+    return {
+      original_transaction: transaction,
+      payment_address,
+      payment_amount: fee_in_token,
+      payment_instruction: paymentInstruction,
+      payment_token: fee_token,
+      signer_address: signer_pubkey
+    };
+  }
+};
+
+// src/chain.ts
 var PROGRAM_ID = address("9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1");
 var DEVNET_RPC2 = process.env.MCP_DEVNET_RPC ?? "https://api.devnet.solana.com";
+var KORA_RPC_URL = process.env.KORA_RPC_URL;
 var TOKEN_PROGRAM = address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 var ASSOCIATED_TOKEN_PROGRAM = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
 var SYSTEM_PROGRAM = address("11111111111111111111111111111111");
@@ -72005,6 +72499,19 @@ async function associatedTokenAddress(owner) {
   });
   return ata;
 }
+function encodeInitPlotData(plotId) {
+  return concat(disc("global:init_plot"), u32(plotId));
+}
+function encodeLeaseData(args) {
+  return concat(
+    disc("global:lease"),
+    u32(args.days),
+    borshString(args.name),
+    borshString(args.endpoint),
+    u64(args.pricePerCall),
+    addrEnc.encode(args.payTo)
+  );
+}
 function initPlotIx(plot, payer, plotId) {
   return {
     programAddress: PROGRAM_ID,
@@ -72013,7 +72520,7 @@ function initPlotIx(plot, payer, plotId) {
       { address: payer.address, role: 3, signer: payer },
       { address: SYSTEM_PROGRAM, role: 0 }
     ],
-    data: concat(disc("global:init_plot"), u32(plotId))
+    data: encodeInitPlotData(plotId)
   };
 }
 function leaseIx(plot, tenant, tenantUsdc, treasuryUsdc, args) {
@@ -72027,24 +72534,48 @@ function leaseIx(plot, tenant, tenantUsdc, treasuryUsdc, args) {
       { address: address(DEVNET_USDC_MINT), role: 0 },
       { address: TOKEN_PROGRAM, role: 0 }
     ],
-    data: concat(
-      disc("global:lease"),
-      u32(args.days),
-      borshString(args.name),
-      borshString(args.endpoint),
-      u64(args.pricePerCall),
-      addrEnc.encode(args.payTo)
-    )
+    data: encodeLeaseData({
+      days: args.days,
+      name: args.name,
+      endpoint: args.endpoint,
+      pricePerCall: args.pricePerCall,
+      payTo: args.payTo
+    })
   };
 }
 var NotSentError = class extends Error {
 };
-async function sendAndConfirm(ixs, feePayer) {
-  const { value: blockhash } = await rpc.getLatestBlockhash().send();
-  let msg = pipe2(createTransactionMessage({ version: 0 }), (m) => setTransactionMessageFeePayerSigner(feePayer, m));
+function koraSponsorshipEnabled() {
+  return Boolean(KORA_RPC_URL);
+}
+function buildTransactionMessage(ixs, feePayer, blockhash) {
+  let msg = pipe2(
+    createTransactionMessage({ version: 0 }),
+    (m) => setTransactionMessageFeePayerSigner(feePayer, m)
+  );
   msg = setTransactionMessageLifetimeUsingBlockhash(blockhash, msg);
   for (const ix of ixs) msg = appendTransactionMessageInstruction(ix, msg);
-  const signed = await signTransactionMessageWithSigners(msg);
+  return msg;
+}
+async function sendAndConfirm(ixs, user) {
+  if (KORA_RPC_URL) {
+    const kora = new KoraClient({ rpcUrl: KORA_RPC_URL });
+    const [{ signer_address }, { blockhash: blockhash2 }] = await Promise.all([kora.getPayerSigner(), kora.getBlockhash()]);
+    const koraFeePayer = { address: address(signer_address) };
+    const msg = buildTransactionMessage(ixs, koraFeePayer, {
+      blockhash: blockhash2,
+      // Kora's RPC method returns only the blockhash. The server validates the blockhash before sending.
+      lastValidBlockHeight: BigInt(Number.MAX_SAFE_INTEGER)
+    });
+    const userSigned = await partiallySignTransactionMessageWithSigners(msg);
+    const { signature } = await kora.signAndSendTransaction({
+      signer_key: koraFeePayer.address,
+      transaction: getBase64EncodedWireTransaction(userSigned)
+    });
+    return signature;
+  }
+  const { value: blockhash } = await rpc.getLatestBlockhash().send();
+  const signed = await signTransactionMessageWithSigners(buildTransactionMessage(ixs, user, blockhash));
   const sig = getSignatureFromTransaction(signed);
   try {
     await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
@@ -72192,7 +72723,7 @@ server.registerTool(
   "wallet_status",
   {
     title: "Devnet wallet status",
-    description: "Show the wallet address, devnet SOL and USDC balances, and spend this session. Read-only."
+    description: "Show the wallet address, devnet SOL and USDC balances, session spend, and whether Kora sponsors lease transaction fees. Read-only."
   },
   async () => {
     const filePath = resolvedWalletPath();
@@ -72203,7 +72734,8 @@ server.registerTool(
         ...balances,
         network: "devnet",
         sessionSpentAtomic: sessionSpentAtomic().toString(),
-        sessionCap: SESSION_CAP.toString()
+        sessionCap: SESSION_CAP.toString(),
+        feeSponsorship: { enabled: koraSponsorshipEnabled() }
       });
     } catch (e6) {
       return fail(`no readable devnet wallet at ${filePath} (${e6.message})`);
