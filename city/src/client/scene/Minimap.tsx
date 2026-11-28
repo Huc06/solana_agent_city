@@ -150,7 +150,7 @@ export function Minimap({
             className="minimap-svg"
             viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
             role="img"
-            aria-label="Top-down view of Solana Agent City districts, roads, plaza, and live agents"
+            aria-label="Top-down view of the city districts, roads, plaza, and live agents"
           >
             {/* Outer terrain plateau */}
             <rect

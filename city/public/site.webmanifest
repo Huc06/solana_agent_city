@@ -1,7 +1,7 @@
 {
-  "name": "Solana Agent City",
-  "short_name": "Agent City",
-  "description": "3D multiplayer agent city for the Solana ecosystem.",
+  "name": "Stoafront",
+  "short_name": "Stoafront",
+  "description": "Agent storefronts on Solana, city by city.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f172a",

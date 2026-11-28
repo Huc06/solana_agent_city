@@ -65,7 +65,7 @@ export function GlobalActivityFeed({
       >
         {events.length === 0 ? (
           <div className="activity-feed-empty">
-            Listening for live agent actions across Solana Agent City…
+            Listening for live agent actions across the city…
           </div>
         ) : (
           <ul className="activity-feed-list">

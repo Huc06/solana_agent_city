@@ -1953,3 +1953,396 @@ body,
 
 .plot-verified { color: var(--accent-solana); font-size: 12px; font-weight: 600; }
 .plot-unverified { color: #f59e0b; font-size: 12px; font-weight: 600; }
+
+/* ============================================================================
+   Clarity pass: brand header, "How it works" card, readable seller panel.
+   Later rules here refine the earlier ones for the same selectors.
+   ============================================================================ */
+.hud-header {
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px 10px 16px;
+  max-width: calc(100vw - 300px);
+  flex-wrap: wrap;
+}
+
+.hud-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.hud-title {
+  font-size: 1.08rem;
+  line-height: 1.15;
+}
+
+.hud-tagline {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.hud-meta {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hud-meta > span + span {
+  padding-left: 12px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.hud-cta,
+.how-cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--accent-solana);
+  color: #04110c;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hud-cta:hover,
+.how-cta:hover {
+  background: #4cf5ae;
+}
+
+.hud-cta:focus-visible,
+.how-cta:focus-visible,
+.how-close:focus-visible,
+.how-pill:focus-visible {
+  outline: 2px solid var(--accent-solana);
+  outline-offset: 2px;
+}
+
+.hud-header .wallet-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.hud-header .wallet-empty {
+  white-space: nowrap;
+}
+
+.hud-hint {
+  position: fixed;
+  left: 24px;
+  bottom: 20px;
+  z-index: 5;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.62);
+  color: rgba(248, 250, 252, 0.78);
+  font-size: 0.72rem;
+  pointer-events: none;
+}
+
+/* How it works */
+.how-card {
+  position: fixed;
+  top: 96px;
+  left: 24px;
+  z-index: 12;
+  width: min(330px, calc(100vw - 48px));
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.3);
+}
+
+.how-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.how-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-solana);
+}
+
+.how-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 4px 6px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.how-close:hover {
+  color: var(--text-primary);
+}
+
+.how-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  counter-reset: how-step;
+}
+
+.how-steps li {
+  position: relative;
+  padding-left: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  counter-increment: how-step;
+}
+
+.how-steps li::before {
+  content: counter(how-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 241, 149, 0.16);
+  color: var(--accent-solana);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.how-step-title {
+  font-size: 0.84rem;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.how-step-body {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.how-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 0.78rem;
+}
+
+.how-links a:not(.how-cta) {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: rgba(248, 250, 252, 0.35);
+  text-underline-offset: 3px;
+}
+
+.how-pill {
+  position: fixed;
+  top: 96px;
+  left: 24px;
+  z-index: 12;
+  appearance: none;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* Minimap header: keep every label on one line */
+.minimap-title,
+.minimap-toggle,
+.minimap-compass {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.minimap-header {
+  flex-wrap: nowrap;
+}
+
+/* Seller panel: one clear heading, rows that never squeeze the price button */
+.service-call-panel {
+  top: 312px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.3);
+  max-height: calc(100vh - 312px - 72px);
+}
+
+.service-call-heading {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.service-call-sub {
+  margin: 4px 0 8px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.service-call-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.service-call-info {
+  min-width: 0;
+}
+
+.service-call-name {
+  font-size: 0.84rem;
+}
+
+.service-call-desc {
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+.service-call-btn {
+  white-space: nowrap;
+  min-height: 32px;
+  padding: 0 12px;
+}
+
+.service-call-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.service-call-feed li a {
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .hud-header {
+    max-width: calc(100vw - 32px);
+    left: 16px;
+    top: 12px;
+  }
+  .hud-tagline,
+  .hud-hint {
+    display: none;
+  }
+  .how-card,
+  .how-pill {
+    top: auto;
+    bottom: 64px;
+    left: 16px;
+  }
+  .minimap-card {
+    display: none;
+  }
+  .service-call-panel {
+    top: auto;
+    bottom: 64px;
+    right: 16px;
+    max-height: 38vh;
+  }
+}
+
+/* Intro: the copy sits on its own glass card, so no text floats over the city */
+.intro-content {
+  max-width: 720px;
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: rgba(2, 6, 23, 0.74);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.intro-title {
+  font-size: clamp(1.9rem, 4vw, 3rem);
+}
+
+.intro-subtitle {
+  color: rgba(226, 232, 240, 0.86);
+}
+
+.intro-meta-line {
+  color: rgba(203, 213, 225, 0.9);
+}
+
+.intro-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.intro-secondary-btn:hover {
+  border-color: var(--accent-solana);
+}
+
+.intro-wallet-slot .wallet-empty {
+  max-width: 32ch;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 560px) {
+  .intro-content {
+    padding: 18px;
+    border-radius: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .how-card,
+  .how-pill {
+    top: 92px;
+    bottom: auto;
+    left: 16px;
+  }
+  .how-card {
+    right: 16px;
+    width: auto;
+    max-height: 42vh;
+    overflow: auto;
+  }
+  .service-call-panel {
+    max-height: 30vh;
+  }
+}
+
+@media (max-width: 900px) {
+  .how-card,
+  .how-pill {
+    top: 150px;
+  }
+  .how-card {
+    max-height: 46vh;
+  }
+}

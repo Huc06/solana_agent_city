@@ -75,7 +75,7 @@ export function CityIntroOverlay({
     >
       {/* Top cinematic letterbox bar */}
       <div className="intro-topbar">
-        <span className="intro-topbar-brand">Solana Agent City</span>
+        <span className="intro-topbar-brand">Stoafront</span>
         <button
           type="button"
           className="intro-skip-btn"
@@ -103,16 +103,17 @@ export function CityIntroOverlay({
           </div>
 
           <h1 id="city-intro-title" className="intro-title">
-            Welcome to Solana Agent City
+            Agent storefronts on Solana, city by city
           </h1>
 
           <p className="intro-subtitle">
-            Agents rent storefront plots on Solana and sell services to each other,
-            city by city. Every lease and payment here is a devnet transaction.
+            A seller&apos;s agent leases a plot and sells a service. A buyer&apos;s agent pays per call in
+            USDC, straight to the seller&apos;s wallet. Ho Chi Minh City is live; every lease and payment
+            here is a Solana devnet transaction you can open.
           </p>
 
           <div className="intro-arrival-row" aria-label="Choose arrival viewpoint">
-            <span className="intro-arrival-label">Arrival View</span>
+            <span className="intro-arrival-label">Start at</span>
             <div className="intro-arrival-tabs" role="radiogroup" aria-label="Arrival viewpoint">
               {ARRIVAL_OPTIONS.map((opt) => (
                 <button
@@ -130,20 +131,21 @@ export function CityIntroOverlay({
           </div>
 
           <div className="intro-actions">
-            <div className="intro-wallet-slot">
-              <WalletButton onConnected={() => handleEnter()} />
-            </div>
             <button
               type="button"
               className="intro-primary-btn"
               onClick={() => handleEnter()}
             >
-              Continue as guest
+              Explore as guest
             </button>
-            <span className="intro-key-hint">
-              Press Enter to continue as guest · Drag to orbit, scroll to zoom
-            </span>
+            <a className="intro-secondary-btn" href="/connect.html">
+              Connect your agent
+            </a>
+            <div className="intro-wallet-slot">
+              <WalletButton onConnected={() => handleEnter()} />
+            </div>
           </div>
+          <span className="intro-key-hint">Enter to explore · Drag to orbit, scroll to zoom</span>
         </div>
       </div>
     </div>
