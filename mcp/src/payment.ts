@@ -25,6 +25,11 @@ export function reserveSpend(amount: bigint): void {
   sessionSpent += amount;
 }
 
+// Give back a reservation for a transaction that was never sent.
+export function releaseSpend(amount: bigint): void {
+  sessionSpent = sessionSpent > amount ? sessionSpent - amount : 0n;
+}
+
 export function hasWallet(): boolean {
   return Boolean(KEYPAIR_PATH);
 }

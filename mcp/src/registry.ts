@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import { REGISTRY_PATH } from "./config.js";
+import { CITY_URL, REGISTRY_PATH } from "./config.js";
 
 export interface StorefrontEntry {
   id: string;
@@ -8,17 +8,30 @@ export interface StorefrontEntry {
   endpoint: string;
 }
 
-// The registry is a JSON file until the Plot accounts on devnet can be read.
-export function loadRegistry(): StorefrontEntry[] {
-  const raw = JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf8")) as { storefronts?: unknown };
-  if (!Array.isArray(raw.storefronts)) throw new Error("registry.json must have a storefronts array");
-  return raw.storefronts.map((s) => {
+function parseEntries(raw: unknown): StorefrontEntry[] {
+  const list = (raw as { storefronts?: unknown })?.storefronts;
+  if (!Array.isArray(list)) throw new Error("storefronts must be an array");
+  return list.map((s) => {
     const e = s as Partial<StorefrontEntry>;
     if (!e.id || !e.name || !e.endpoint) throw new Error("each storefront needs id, name and endpoint");
     return { id: e.id, name: e.name, description: e.description ?? "", endpoint: e.endpoint };
   });
 }
 
-export function findStorefront(id: string): StorefrontEntry | undefined {
-  return loadRegistry().find((s) => s.id === id);
+// Services come from the city, so every agent sees the same list the city shows.
+// If the city cannot be reached, fall back to a local registry file.
+export async function loadServices(): Promise<StorefrontEntry[]> {
+  try {
+    const res = await fetch(new URL("/api/services", CITY_URL), { redirect: "error", signal: AbortSignal.timeout(8000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return parseEntries(await res.json());
+  } catch (e) {
+    // Local registry only when the user sets MCP_REGISTRY_PATH explicitly. Otherwise a city outage is an error.
+    if (!process.env.MCP_REGISTRY_PATH) throw new Error(`city service list unavailable: ${(e as Error).message}`);
+    return parseEntries(JSON.parse(fs.readFileSync(REGISTRY_PATH, "utf8")));
+  }
+}
+
+export async function findStorefront(id: string): Promise<StorefrontEntry | undefined> {
+  return (await loadServices()).find((s) => s.id === id);
 }

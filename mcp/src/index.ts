@@ -6,10 +6,14 @@ import { ALLOW_LOCAL, isPublicAddress, safeFetch } from "./net.js";
 import type { PaymentRequirements } from "@x402/core/types";
 import { checkRequirements, readPaymentRequired } from "./checks.js";
 import { MAX_RESPONSE_CHARS, PER_CALL_CAP, REQUEST_TIMEOUT_MS, SESSION_CAP } from "./config.js";
-import { findStorefront, loadRegistry } from "./registry.js";
+import { findStorefront, loadServices } from "./registry.js";
 import { buildPayingFetch, hasWallet, reserveSpend, sessionSpentAtomic } from "./payment.js";
 import { createWallet, resolvedWalletPath, walletAddress, walletBalances } from "./wallet.js";
 import { cityTelemetry } from "./telemetry.js";
+import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, leasePlot, readPlots } from "./chain.js";
+import { address } from "@solana/kit";
+import { walletSigner, walletAddress as addrOf } from "./wallet.js";
+import { releaseSpend, reserveSpend as reserve } from "./payment.js";
 
 // stdout carries the MCP protocol, so logs go to stderr only.
 const log = (msg: string) => process.stderr.write(`[mcp] ${msg}\n`);
@@ -101,13 +105,81 @@ server.registerTool(
 );
 
 server.registerTool(
+  "program_plots",
+  {
+    title: "Plots on the Stoafront program",
+    description:
+      "Read every Plot account on the Stoafront Anchor program, on devnet. Free and read-only.",
+  },
+  async () => {
+    try {
+      return text({ program: PROGRAM_ID, plots: await readPlots() });
+    } catch (e) {
+      return fail(`cannot read program accounts: ${(e as Error).message}`);
+    }
+  },
+);
+
+server.registerTool(
+  "lease_plot",
+  {
+    title: "Lease a plot on devnet",
+    description:
+      "Lease a plot of the Stoafront program with the session wallet. Creates the plot first if it is missing. Rent is devnet USDC, 0.01 per day, paid to the treasury. dryRun (the default) shows the plan and changes nothing.",
+    inputSchema: {
+      plotId: z.number().int().min(0).max(4294967295),
+      name: z.string().min(1).max(32),
+      endpoint: z.string().url().max(200),
+      pricePerCallAtomic: z.string().regex(/^\d+$/),
+      payTo: z.string().min(32).max(44).optional().describe("devnet address that receives calls; defaults to the wallet"),
+      days: z.number().int().min(1).max(100).default(1),
+      dryRun: z.boolean().default(true),
+    },
+  },
+  async ({ plotId, name, endpoint, pricePerCallAtomic, payTo, days, dryRun }) => {
+    if (!hasWallet()) return fail("no devnet wallet configured (set MCP_DEVNET_KEYPAIR)");
+    const rent = RENT_PER_DAY_ATOMIC * BigInt(days);
+    let url: URL;
+    try {
+      url = new URL(endpoint);
+      if (url.protocol !== "https:") throw new Error("endpoint must be https");
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+    const walletAddr = await addrOf(resolvedWalletPath());
+    const plan = { plotId, name, endpoint: url.toString(), pricePerCallAtomic, payTo: payTo ?? walletAddr, days, rentAtomic: rent.toString(), network: "devnet" };
+    if (dryRun) return text({ dryRun: true, plan, note: "Run again with dryRun false to sign the lease." });
+    // Check every input before reserving, so a bad input never holds spend.
+    try {
+      address(plan.payTo);
+    } catch {
+      return fail("payTo is not a valid Solana address");
+    }
+    try {
+      reserve(rent);
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+    try {
+      const signer = await walletSigner(resolvedWalletPath());
+      const result = await leasePlot(signer, plotId, { days, name, endpoint: url.toString(), pricePerCall: BigInt(pricePerCallAtomic), payTo: plan.payTo });
+      return text({ ...plan, ...result, sessionSpentAtomic: sessionSpentAtomic().toString() });
+    } catch (e) {
+      // A transaction the network refused was never sent, so its reservation is returned.
+      if (e instanceof NotSentError) releaseSpend(rent);
+      return fail(`lease failed: ${(e as Error).message}`);
+    }
+  },
+);
+
+server.registerTool(
   "list_services",
   {
     title: "List storefront services",
     description:
-      "List the storefront services in the city registry (devnet only). Returns id, name, description and endpoint.",
+      "List the storefront services the city lists (devnet only). Returns id, name, description and endpoint.",
   },
-  async () => text(loadRegistry()),
+  async () => text(await loadServices()),
 );
 
 server.registerTool(
@@ -122,7 +194,7 @@ server.registerTool(
     },
   },
   async ({ serviceId, input }) => {
-    const entry = findStorefront(serviceId);
+    const entry = await findStorefront(serviceId);
     if (!entry) return fail(`unknown service: ${serviceId}`);
     let url: URL;
     try {
