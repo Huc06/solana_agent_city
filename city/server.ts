@@ -138,7 +138,9 @@ async function servicesWithVerification() {
       if (!plot || !plot.tenant || plot.paidUntil <= now) return { ...s, verified: false, verificationReason: "not on a leased plot" };
       if (!sameEndpoint(plot.endpoint, s.endpoint)) return { ...s, verified: false, verificationReason: "listed endpoint is not the plot's endpoint" };
       const v = getCachedVerification(plot);
-      return { ...s, verified: v.verified, verificationReason: v.reason };
+      return v.verified
+        ? { ...s, verified: true, verificationReason: v.reason, expectedPayTo: plot.payTo, expectedAmount: plot.pricePerCall }
+        : { ...s, verified: false, verificationReason: v.reason };
     }),
   );
 }
@@ -278,7 +280,12 @@ export async function startServer(customPort?: number) {
             sendJsonResponse(res, 409, { error: `Not paying an unverified seller: ${svc.verificationReason}` });
             return;
           }
-          sendJsonResponse(res, 200, await callService(serviceId));
+          const terms = svc as { expectedPayTo?: string; expectedAmount?: string };
+          if (!terms.expectedPayTo || !terms.expectedAmount) {
+            sendJsonResponse(res, 409, { error: "Not paying: no verified terms for this seller" });
+            return;
+          }
+          sendJsonResponse(res, 200, await callService(serviceId, { payTo: terms.expectedPayTo, amount: terms.expectedAmount }));
         } catch (e) {
           sendJsonResponse(res, 502, { error: (e as Error).message });
         }

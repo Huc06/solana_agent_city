@@ -70865,7 +70865,7 @@ function parseEntries(raw) {
   return list.map((s2) => {
     const e6 = s2;
     if (!e6.id || !e6.name || !e6.endpoint) throw new Error("each storefront needs id, name and endpoint");
-    return { id: e6.id, name: e6.name, description: e6.description ?? "", endpoint: e6.endpoint, city: e6.city, priceLabel: e6.priceLabel, verified: e6.verified === true, verificationReason: e6.verificationReason };
+    return { id: e6.id, name: e6.name, description: e6.description ?? "", endpoint: e6.endpoint, city: e6.city, priceLabel: e6.priceLabel, verified: e6.verified === true, verificationReason: e6.verificationReason, expectedPayTo: e6.expectedPayTo, expectedAmount: e6.expectedAmount };
   });
 }
 async function loadServices() {
@@ -72938,9 +72938,15 @@ server.registerTool(
     }
     const report = checkRequirements(
       readPaymentRequired(probe.headers.get("PAYMENT-REQUIRED")),
-      { perCallCap: PER_CALL_CAP }
+      { perCallCap: PER_CALL_CAP, expectedPayTo: entry.expectedPayTo }
     );
     if (!report.ok || !report.requirement) return fail(JSON.stringify(report.checks, null, 2));
+    if (!entry.expectedPayTo || report.requirement.payTo !== entry.expectedPayTo) {
+      return fail("the seller's payout wallet differs from the verified plot; not paying");
+    }
+    if (!entry.expectedAmount || report.requirement.amount !== entry.expectedAmount) {
+      return fail(`the seller asks ${report.requirement.amount}, the verified plot price is ${entry.expectedAmount}; not paying`);
+    }
     let payingFetch;
     try {
       payingFetch = await buildPayingFetch(report.requirement);
@@ -72951,9 +72957,8 @@ server.registerTool(
     const res = await payingFetch(url2, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const body = (await res.text()).slice(0, MAX_RESPONSE_CHARS);
     if (res.status === 402) {
-      releaseSpend(BigInt(report.requirement.amount));
       log(`call ${serviceId} payment not accepted`);
-      return fail(`payment not accepted by the seller (often: not enough USDC devnet). Details: ${body.slice(0, 300)}`);
+      return fail(`payment not accepted by the seller (often: not enough USDC devnet). The amount stays counted against the session cap. Details: ${body.slice(0, 300)}`);
     }
     log(`call ${serviceId} status=${res.status} spent=${sessionSpentAtomic()} atomic`);
     return text({ status: res.status, body, sessionSpentAtomic: sessionSpentAtomic().toString(), sessionCap: SESSION_CAP.toString() });
