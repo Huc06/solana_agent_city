@@ -28,7 +28,25 @@ const DAILY_CAP = 2_000_000n; // 2 USDC per day for the whole server
 const rpc = createSolanaRpc(RPC_URL);
 const enc = getAddressEncoder();
 const served = new Set<string>();
+const perIp = new Map<string, number>(); // requests per client IP in the current day
+const PER_IP_PER_DAY = 3;
 let day = { start: Date.now(), spent: 0n };
+
+// The faucet has its own small wallet (FAUCET_KEYPAIR), separate from the buyer wallet, so a
+// drained faucet cannot touch other funds. Parsed once.
+let faucetSigner: ReturnType<typeof createKeyPairSignerFromBytes> | null = null;
+function signer() {
+  const raw = process.env.FAUCET_KEYPAIR;
+  if (!raw) throw new FaucetError("not_configured");
+  faucetSigner ??= createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(raw) as number[]));
+  return faucetSigner;
+}
+
+export class FaucetError extends Error {
+  constructor(public readonly code: "not_configured" | "already_served" | "ip_limit" | "daily_limit" | "send_failed") {
+    super(code);
+  }
+}
 
 async function ata(owner: Address): Promise<Address> {
   const [pda] = await getProgramDerivedAddress({
@@ -38,18 +56,21 @@ async function ata(owner: Address): Promise<Address> {
   return pda;
 }
 
-export async function sendStarterUsdc(to: string): Promise<{ signature: string; amountAtomic: string }> {
-  const raw = process.env.SOLANA_BUYER_KEYPAIR;
-  if (!raw) throw new Error("faucet is not configured on this server");
+export async function sendStarterUsdc(to: string, ip: string): Promise<{ signature: string; amountAtomic: string }> {
+  const payer = await signer();
   const recipient = address(to);
-  if (served.has(recipient)) throw new Error("this address already received starter USDC");
-  if (Date.now() - day.start > 86_400_000) day = { start: Date.now(), spent: 0n };
-  if (day.spent + STARTER_AMOUNT > DAILY_CAP) throw new Error("the faucet's daily limit is reached; try tomorrow");
+  if (Date.now() - day.start > 86_400_000) {
+    day = { start: Date.now(), spent: 0n };
+    perIp.clear();
+  }
+  if (served.has(recipient)) throw new FaucetError("already_served");
+  if ((perIp.get(ip) ?? 0) >= PER_IP_PER_DAY) throw new FaucetError("ip_limit");
+  if (day.spent + STARTER_AMOUNT > DAILY_CAP) throw new FaucetError("daily_limit");
 
   served.add(recipient);
+  perIp.set(ip, (perIp.get(ip) ?? 0) + 1);
   day.spent += STARTER_AMOUNT;
   try {
-    const payer = await createKeyPairSignerFromBytes(Uint8Array.from(JSON.parse(raw) as number[]));
     const src = await ata(payer.address);
     const dst = await ata(recipient);
     // Idempotent ATA creation (instruction 1), then transfer_checked (12) with 6 decimals.
@@ -88,9 +109,11 @@ export async function sendStarterUsdc(to: string): Promise<{ signature: string; 
     await rpc.sendTransaction(getBase64EncodedWireTransaction(signed), { encoding: "base64", preflightCommitment: "confirmed" }).send();
     return { signature: getSignatureFromTransaction(signed), amountAtomic: STARTER_AMOUNT.toString() };
   } catch (e) {
-    // Nothing was sent: let the address try again and give the budget back.
+    // Nothing was sent: let the address try again and give the budget back. Details stay in the log.
     served.delete(recipient);
+    perIp.set(ip, Math.max(0, (perIp.get(ip) ?? 1) - 1));
     day.spent -= STARTER_AMOUNT;
-    throw e;
+    console.error("[faucet] send failed:", (e as Error).message);
+    throw new FaucetError("send_failed");
   }
 }
