@@ -75,7 +75,7 @@ export function CityIntroOverlay({
     >
       {/* Top cinematic letterbox bar */}
       <div className="intro-topbar">
-        <span className="intro-topbar-brand">Stoafront</span>
+        <span className="intro-topbar-brand">Solana Agent City</span>
         <button
           type="button"
           className="intro-skip-btn"

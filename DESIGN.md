@@ -1,4 +1,4 @@
-# Stoafront design contract
+# Solana Agent City design contract
 
 How the city's interface looks and behaves. The city is the stage, so the 2D interface floats over it in a few panels and gets out of the way. The tokens are HeroUI v3's dark-theme values. The one accent is Solana green.
 
@@ -29,7 +29,7 @@ Spacing follows a 4 px rhythm. Panels use 16 px padding and sit 24 px from the v
 | Component | File | Notes |
 |---|---|---|
 | Header | `App.tsx` (`.hud-header`) | Name, one-line tagline, live status, plots leased, *Connect your agent* (primary), wallet |
-| How Stoafront works | `hud/HowItWorks.tsx` | Three steps, each tied to code. Folds to a pill on phones and when the controls open |
+| How Solana Agent City works | `hud/HowItWorks.tsx` | Three steps, each tied to code. Folds to a pill on phones and when the controls open |
 | Sellers panel | `hud/ServiceCallPanel.tsx` | Header with Hide/Show, then sellers with *Plot n* and *Verified* chips and a *Try* button. Purchases on chain appear as receipts; each row opens its transaction |
 | City controls | `App.tsx` (`.dock-panel`) | Districts, next free plot, replay intro. Nothing decorative |
 | Hover label | `App.tsx` (`.hover-label`), `scene/hoverStore.ts` | The plot number, the name, and *Leased* or *For lease* for the building under the pointer |
