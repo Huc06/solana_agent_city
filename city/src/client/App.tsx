@@ -75,10 +75,6 @@ function CityApp() {
     setTimeOfDay,
     setPartyMode,
     triggerConfetti,
-    leaseProperty,
-    vacateProperty,
-    getOwnerToken,
-    invokePropertyService,
   } = useCitySocket();
   const {
     enabled: audioEnabled,
@@ -290,10 +286,6 @@ function CityApp() {
           property={selectedProperty}
           onClose={() => setSelectedPropertyId(null)}
           onFocusAgent={focusOnAgent}
-          onLease={leaseProperty}
-          onVacate={vacateProperty}
-          getOwnerToken={getOwnerToken}
-          onInvokeService={invokePropertyService}
         />
       )}
 

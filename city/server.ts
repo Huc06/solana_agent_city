@@ -4,7 +4,6 @@ import path from "node:path";
 import url from "node:url";
 import { createServer as createViteServer } from "vite";
 import { getDistrictLabel } from "./src/shared/cityLayout";
-import { generateBillboardImage } from "./src/server/billboardGenerator";
 import { CitySyncServer } from "./src/server/syncServer";
 import { STOAFRONT_PROGRAM_ID, readOnchainPlots } from "./src/server/chainPlots";
 import { getCachedVerification, refreshVerifications } from "./src/server/plotVerifier";

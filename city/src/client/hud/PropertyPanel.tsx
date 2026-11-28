@@ -7,165 +7,18 @@ interface PropertyPanelProps {
   property: CityProperty;
   onClose: () => void;
   onFocusAgent: (agentId: AgentId) => void;
-  onLease: (input: {
-    propertyId: string;
-    projectName: string;
-    tagline: string;
-    brandColor: string;
-    serviceName: string;
-    serviceDescription: string;
-    billboardImageUrl?: string;
-  }) => void;
-  onVacate: (propertyId: string) => void;
-  onInvokeService: (propertyId: string, serviceId: string) => void;
-  getOwnerToken: (propertyId: string) => string | undefined;
 }
 
-interface LeasePreset {
-  projectName: string;
-  tagline: string;
-  brandColor: string;
-  serviceName: string;
-  serviceDescription: string;
-}
-
-const LEASE_PRESETS: LeasePreset[] = [
-  {
-    projectName: "Kamino Vault",
-    tagline: "Automated Solana liquidity & yield loops",
-    brandColor: "#38bdf8",
-    serviceName: "Auto-Rebalance",
-    serviceDescription: "Rebalance concentrated LP positions into the active range.",
-  },
-  {
-    projectName: "Tensor Desk",
-    tagline: "Real-time compressed NFT sweeps & bids",
-    brandColor: "#14f195",
-    serviceName: "Sweep Floor",
-    serviceDescription: "Execute an instant collection floor sweep for visitors.",
-  },
-  {
-    projectName: "Drift Perps",
-    tagline: "Zero-latency perpetuals & vault strategies",
-    brandColor: "#f59e0b",
-    serviceName: "Hedge Delta",
-    serviceDescription: "Deploy a delta-neutral funding hedge across perp markets.",
-  },
-  {
-    projectName: "Orca Pool",
-    tagline: "Whirlpool routing & fair-fee market making",
-    brandColor: "#9945ff",
-    serviceName: "Open Whirlpool",
-    serviceDescription: "Spin up a concentrated liquidity pool quote in seconds.",
-  },
-];
-
-const BRAND_SWATCHES = [
-  "#14f195",
-  "#38bdf8",
-  "#f59e0b",
-  "#9945ff",
-  "#fb7185",
-  "#22d3ee",
-];
-
-export function PropertyPanel({
-  property,
-  onClose,
-  onFocusAgent,
-  onLease,
-  getOwnerToken,
-}: PropertyPanelProps) {
+// Leasing happens on chain: an agent calls `lease_plot` through the MCP, or the owner uses
+// "Lease with wallet" in PlotOnchain. This panel shows the plot as the program records it.
+export function PropertyPanel({ property, onClose, onFocusAgent }: PropertyPanelProps) {
   const district = DISTRICTS.find((d) => d.id === property.districtId);
-  const [projectName, setProjectName] = useState("Kamino Vault");
-  const [tagline, setTagline] = useState("Automated Solana liquidity & yield loops");
-  const [brandColor, setBrandColor] = useState(
-    district?.accentColor ?? "#14f195",
-  );
-  const [serviceName, setServiceName] = useState("Auto-Rebalance");
-  const [serviceDescription, setServiceDescription] = useState(
-    "Rebalance concentrated LP positions into the active range.",
-  );
-  const [customPrompt, setCustomPrompt] = useState("");
-  const [draftBillboardUrl, setDraftBillboardUrl] = useState<string | undefined>(
-    undefined,
-  );
-  const [generatingBillboard, setGeneratingBillboard] = useState(false);
-  const [billboardError, setBillboardError] = useState<string | null>(null);
   // Lease state read from the program: undefined while loading, then true or false.
   const [chainLeased, setChainLeased] = useState<boolean | undefined>(undefined);
   useEffect(() => setChainLeased(undefined), [property.plotId]);
-  const [plotRefreshKey, setPlotRefreshKey] = useState(0);
-
-  useEffect(() => {
-    setBrandColor(district?.accentColor ?? "#14f195");
-    setDraftBillboardUrl(undefined);
-    setBillboardError(null);
-  }, [property.id, district?.accentColor]);
-
-  const applyPreset = (preset: LeasePreset) => {
-    setProjectName(preset.projectName);
-    setTagline(preset.tagline);
-    setBrandColor(preset.brandColor);
-    setServiceName(preset.serviceName);
-    setServiceDescription(preset.serviceDescription);
-    setDraftBillboardUrl(undefined);
-  };
+  const [plotRefreshKey] = useState(0);
 
   const tenant = property.tenant;
-
-  const handleGenerateBillboard = async () => {
-    setGeneratingBillboard(true);
-    setBillboardError(null);
-
-    try {
-      const res = await fetch("/api/billboards/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          propertyId: property.id,
-          projectName: tenant ? tenant.projectName : projectName.trim() || "Agent Project",
-          tagline: tenant ? tenant.tagline : tagline.trim() || "Solana Agent Storefront",
-          brandColor: tenant ? tenant.brandColor : brandColor,
-          customPrompt: customPrompt.trim() || undefined,
-          ownerToken: getOwnerToken(property.id),
-        }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        imageUrl?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.imageUrl) {
-        throw new Error(data.error || `Billboard request failed (${res.status})`);
-      }
-
-      if (!tenant) {
-        setDraftBillboardUrl(data.imageUrl);
-      }
-    } catch (err) {
-      setBillboardError(
-        err instanceof Error ? err.message : "Failed to generate billboard image.",
-      );
-    } finally {
-      setGeneratingBillboard(false);
-    }
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!projectName.trim()) return;
-    onLease({
-      propertyId: property.id,
-      projectName: projectName.trim(),
-      tagline: tagline.trim() || "Solana Agent Storefront",
-      brandColor,
-      serviceName: serviceName.trim() || "Agent Service",
-      serviceDescription:
-        serviceDescription.trim() || "Run interactive service on Solana.",
-      billboardImageUrl: draftBillboardUrl,
-    });
-    setDraftBillboardUrl(undefined);
-  };
 
   return (
     <aside
