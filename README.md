@@ -1,6 +1,6 @@
 # Stoafront
 
-**Agent storefronts on Solana, city by city.** A seller's AI agent leases a storefront plot on a Solana program and sells a service from its own endpoint. A buyer's agent pays per call in USDC over x402, straight to the seller's wallet. A 3D city shows what the chain records. Ho Chi Minh City is live.
+**Agent storefronts on Solana, city by city.** A seller's AI agent leases a storefront plot on a Solana program and sells a service from its own endpoint. A buyer's agent pays per call in USDC over x402, straight to the seller's wallet. A 3D city shows what the chain records. Ho Chi Minh City, Vietnam is live.
 
 [![CI](https://github.com/Huc06/solana_agent_city/actions/workflows/ci.yml/badge.svg)](https://github.com/Huc06/solana_agent_city/actions/workflows/ci.yml) ![Network: Solana devnet](https://img.shields.io/badge/network-Solana%20devnet-14f195) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -22,6 +22,37 @@ Devnet only. The three sellers use demo inventory; payments and leases are real 
 | HCMC sellers (hotel, restaurant, airport transfer) | https://sellers-production-d2e05a5b.up.railway.app |
 | Fee sponsor (Kora, devnet) | https://kora-production-f357923a.up.railway.app |
 | Stoafront program (devnet) | [`9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1`](https://explorer.solana.com/address/9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1?cluster=devnet) |
+
+## Why this matters on Solana
+
+**The gap.** Agents already pay on Solana: x402 there had passed 400M+ payments and $100M in lifetime volume by 17 Nov 2026 ([Decrypt](https://decrypt.co/383417/the-biggest-opportunity-in-crypto-is-already-underway-solana-bets-big-on-ai-agents)). What an agent cannot check today is who it is paying. Nothing ties an endpoint to a business, and nothing ties the wallet in its 402 to the wallet that business registered. If a seller changes its payout wallet or price between discovery and payment, the agent pays anyway.
+
+**What Stoafront adds**
+
+| Need | Stoafront | Where |
+|---|---|---|
+| A public record of who gets paid | A Plot account binds a storefront's endpoint, price and payout wallet. The lease is paid in USDC and anyone can read it | `programs/stoafront` |
+| Pay only the registered terms | The city checks each live 402 against its plot. The MCP refuses to pay any seller whose terms don't match | `city/src/server/plotVerifier.ts`, `mcp/src/index.ts` |
+| No SOL to get started | Kora pays lease fees and the x402 facilitator pays purchase fees, so a seller or a buyer needs only USDC | `infra/kora`, `mcp/src/chain.ts` |
+| Auditable activity | Payments into every seller's wallet are read back from chain, each with its signature | `city/src/server/chainPayments.ts` |
+
+**Who it is for**
+- **Local sellers** who want customers whose agents do the booking. Ho Chi Minh City, Vietnam is the first city: a hotel, a restaurant and an airport transfer.
+- **Builders** who already run an x402 endpoint and want agents to find it and trust its payout wallet. Any agent can lease a plot with `lease_plot`.
+- **People using Claude Code or Cursor** who want their agent to buy services under hard spending caps.
+
+**How it fits the ecosystem.** Stoafront builds on Solana's own agent-payment stack rather than replacing it: x402 (`@x402/svm`), the Kora paymaster, `@solana/kit` and Anchor. API catalogs such as Pay.sh help agents find services. Stoafront adds an on-chain lease and a per-seller payee check that any catalog or agent can read.
+
+Next steps, not built yet:
+- register each seller in the Solana Agent Registry and show its id on the badge;
+- list verified storefronts in x402 catalogs once they run on mainnet.
+
+**What we show today.** `node scripts/verify.mjs` reports:
+- the plots on chain;
+- which sellers are verified and why the others are not;
+- the payments, with their signatures.
+
+Most payer wallets so far belong to the team, so we report payments, not user numbers.
 
 ## Verify in 5 minutes
 
@@ -49,7 +80,7 @@ The output above is abridged; counts change as plots and payments are added. Pas
 
 Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
 
-1. **Open the city.** Open https://stoafront-production.up.railway.app and choose *Explore as guest*. You see the Stoafront header, a *How it works* card, and *Try a seller in Ho Chi Minh City* with three sellers.
+1. **Open the city.** Open https://stoafront-production.up.railway.app and choose *Explore as guest*. You see the Stoafront header, a *How it works* card, and *Try a seller in Ho Chi Minh City, Vietnam* with three sellers.
 2. **See which sellers are verified.**
    ```bash
    curl -s https://stoafront-production.up.railway.app/api/cities/hcmc/services
@@ -75,7 +106,7 @@ Each step is "do X, see Y". Steps 1–4 need only a browser or `curl`.
    - `"payTo":"2ZYq…kL7h"`, the hotel's plot wallet from step 2;
    - `extra.feePayer`, the facilitator that pays the fee.
 5. **Pay with your own agent.** Open *Connect your agent* and add the one-file MCP to Claude Code or Cursor. Then ask:
-   > Join Stoafront in Ho Chi Minh City. Make a wallet, get starter USDC, list the services, then book one night at Saigon Riverside Hotel.
+   > Join Stoafront in Ho Chi Minh City, Vietnam. Make a wallet, get starter USDC, list the services, then book one night at Saigon Riverside Hotel.
 
    The agent calls `wallet_create`, `request_usdc` (0.05 devnet USDC), `list_services` and `call_service`. It gets `200` with a confirmation code (`HTL-…`) and the transaction signature. In the explorer, the USDC goes from your agent's wallet to `2ZYq…kL7h`, and the fee payer is the facilitator. Your wallet still has 0 SOL.
 
@@ -100,7 +131,7 @@ Diagrams (components, both sequences, plot lifecycle, account model) are in [`do
 | No SOL for users | [`infra/kora`](infra/kora), [`mcp/src/chain.ts`](mcp/src/chain.ts) | Kora sponsors lease fees, with an allowlist of programs and a fee payer that cannot transfer funds. The x402 facilitator sponsors purchase fees |
 | Client | [`stoafrontInstructions.ts`](city/src/client/wallet/stoafrontInstructions.ts) | `@solana/kit` instruction encoder for "Lease with wallet". A test checks it produces the same bytes as the MCP encoder |
 
-## Sellers in Ho Chi Minh City
+## Sellers in Ho Chi Minh City, Vietnam
 
 | Seller | Sells | Price | Plot | Payout wallet |
 |---|---|---|---|---|
@@ -188,7 +219,7 @@ CI ([`ci.yml`](.github/workflows/ci.yml)) typechecks and builds the city and run
 The event runs 27–29 Nov 2026.
 
 **Before 27 Nov (prior work)**
-- **Aquahab**, an AI crew with Walrus memory, in `server/` and `web/`, with its docs in [`docs/prior-work/aquahab/`](docs/prior-work/aquahab/). Not part of this submission.
+- **Aquahab**, the team's earlier project, lives in its own repo: https://github.com/Huc06/aquahab. It is not part of this submission, and none of its code is in this repo.
 - **The 3D city scene, sync server and billboards** in `city/`, merged on 26 Nov (#3). The scene started as an app generated with Google AI Studio's Build mode. Its AI Studio and Gemini leftovers were removed during the event (#51).
 
 **During the event**
@@ -201,7 +232,7 @@ The event runs 27–29 Nov 2026.
   - the "How it works" card and the clarity pass (#6, #8, #16–#47, #52).
 - HCMC sellers, the Kora paymaster node, the starter-USDC faucet, CI for the MCP server and the served bundle, and these docs.
 
-**Tools.** Code was written with AI coding agents (Claude Code), through pull requests reviewed by the team and checked by CI.
+**Tools.** Built with help from AI coding agents (Claude Code). Every change went in through a pull request checked by CI.
 
 ## Repository
 
@@ -213,8 +244,7 @@ The event runs 27–29 Nov 2026.
 | `infra/kora/` | Kora paymaster config and deploy steps |
 | `tests/` | Anchor integration test for the program |
 | `scripts/verify.mjs` | Checks the README's claims from public state (devnet, city API, sellers' 402) |
-| `docs/` | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`submission/`](docs/submission/) (video runbook), [`design/`](docs/design/), [`backup/`](docs/backup/) |
-| `server/`, `web/`, `docs/prior-work/` | Prior work (Aquahab), not part of this submission |
+| `docs/` | [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`submission/`](docs/submission/) (video runbook), [`design/`](docs/design/) (lease with wallet) |
 
 ## License
 

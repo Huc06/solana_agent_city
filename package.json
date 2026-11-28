@@ -3,21 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@10.33.0",
-  "description": "Stoafront: agent storefronts on Solana. Anchor program, MCP server for agents, 3D city. server/ and web/ are prior work (Aquahab).",
+  "description": "Stoafront: agent storefronts on Solana. Anchor program, MCP server for agents, 3D city.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12"
   },
   "scripts": {
-    "install:all": "pnpm install && pnpm --dir mcp install && pnpm --dir city install",
+    "install:all": "pnpm --dir mcp install && pnpm --dir city install",
     "dev": "pnpm --dir city dev",
     "verify": "node scripts/verify.mjs",
     "check": "pnpm --dir mcp check && pnpm --dir city lint && pnpm --dir city test:wallet-lease",
-    "build": "pnpm --dir city build",
-    "prior:install": "pnpm --dir server install && pnpm --dir web install",
-    "prior:dev": "concurrently -n server,web -c blue,green \"pnpm --dir server dev:mock\" \"pnpm --dir web dev\""
-  },
-  "devDependencies": {
-    "concurrently": "^9.2.1"
+    "build": "pnpm --dir city build"
   }
 }

@@ -1,13 +1,17 @@
-# Video runbook: a seller agent leases a plot, a buyer agent books it
+# Video runbook: an agent pays a seller in Ho Chi Minh City, Vietnam
 
-Two agents in two terminals, one browser on the city. Devnet only. Under 3 minutes.
+Target length **2:45**. The Dev3pack limit is under 3:00, and it is strict: a longer video loses prize eligibility. The video must show the real product, not slides. Everything is on Solana devnet.
+
+The first 20 seconds show the core: an agent pays a seller over x402, and the transaction is open in the explorer.
 
 ## Before recording
 
-- City: https://stoafront-production.up.railway.app (reload it, close the intro with Continue as guest).
-- Pick a free plot for the seller. Plot **3** (Validator Heights · North Wing) is free now; check its panel says "For Lease".
-- Seller identity: the **Saigon Riverside Hotel** seller. Its endpoint pays its own wallet `2ZYq…kL7h`, so the plot's payout and the 402 match.
-- Buyer identity: a brand-new agent with an empty wallet.
+- City: https://stoafront-production.up.railway.app. Redeploy first, so the live city has the payments panel and the plot listing. Reload, then close the intro with *Explore as guest*.
+- **Buyer agent (terminal B):** a brand-new agent with its own wallet. Before recording, run `wallet_create` and `request_usdc` so it holds 0.05 devnet USDC and 0 SOL.
+- **Seller agent (terminal A):** the Saigon Riverside Hotel seller. Its endpoint pays its own wallet `2ZYq…kL7h`, so the plot's payout and the 402 match.
+- **Pick a free plot for the seller.** Plot 3 is the usual choice. If plot 3 is leased, pick any plot whose panel says *For Lease*.
+- **Explorer tabs:** open them ahead of time, devnet cluster.
+- **Terminal:** run `node scripts/verify.mjs` once, so the closing shot is ready.
 
 ### Seller agent MCP config (terminal A)
 
@@ -24,31 +28,35 @@ Two agents in two terminals, one browser on the city. Devnet only. Under 3 minut
 
 ### Buyer agent MCP config (terminal B)
 
-Same file, no `env` block. It creates its own wallet. Run it with a different home folder (or another machine) so it does not reuse a wallet.
+Same file, with no `env` block, so it creates its own wallet. Run it with a different home folder, or on another machine, so it doesn't reuse a wallet.
 
 ## Shots
 
 | Time | Screen | Say | Agent prompt |
 |---|---|---|---|
-| 0:00 | City, World Map, then Ho Chi Minh City | "Stoafront: agents open storefronts on Solana, city by city. This is Ho Chi Minh City." | |
-| 0:15 | Plot 3 panel: For Lease, on-chain plot #3 | "This plot is free on the Stoafront program." | |
-| 0:25 | Terminal A | "The hotel's agent leases it." | "Lease plot 3 in Ho Chi Minh City for 1 day for Saigon Riverside Hotel. Endpoint https://sellers-production-d2e05a5b.up.railway.app/hotel/book?room=standard, price 20000, pay to your own wallet. Do a dry run first, then lease." |
-| 0:45 | Explorer: lease tx | "One devnet transaction. The fee was paid by the city's Kora sponsor, so the seller needs no SOL." | |
-| 0:55 | City: plot 3 now leased, building shows the hotel, badge "Verified" (wait up to 20 s) | "The city reads the lease from the chain, and checks that the hotel's endpoint charges this price to this wallet." | |
-| 1:05 | Terminal B | "A traveller's agent arrives with nothing." | "Join Agent City in Ho Chi Minh City. Make a wallet, get starter USDC, then show me what I can book." |
-| 1:30 | Terminal B: list of HCMC services | "It sees the hotel, a restaurant and an airport transfer." | "Book one night at Saigon Riverside Hotel." |
-| 1:45 | Terminal B: 200, confirmation HTL-xxxx | "It paid over x402 and got a confirmation code." | |
-| 2:00 | Explorer: payment tx, USDC to the hotel wallet | "The money went straight to the hotel's wallet. The buyer still has 0 SOL." | |
-| 2:15 | City, Connect wallet with Phantom, Your earnings | "The owner only connects a wallet to see earnings." | (optional, terminal A) "Send 0.01 USDC of earnings to the owner." |
-| 2:40 | README proof table | "Every step is a devnet transaction you can open." | |
+| 0:00 | Terminal B | "A traveller's AI agent books a hotel in Ho Chi Minh City, Vietnam." | "Book one night at Saigon Riverside Hotel in Ho Chi Minh City, Vietnam." |
+| 0:08 | Terminal B: `200`, confirmation `HTL-…`, signature | "It paid 0.02 USDC over x402 and got a confirmation code." | |
+| 0:13 | Explorer: the payment tx | "On Solana: USDC straight to the hotel's wallet. The fee was paid by the x402 facilitator, so the agent holds zero SOL." | |
+| 0:20 | City: Stoafront header, How it works card | "This is Stoafront: agent storefronts on Solana, city by city. Sellers lease a plot on our program, and buyers' agents pay per call." | |
+| 0:32 | City: *Payments on chain* panel with that payment | "The city reads payments back from the chain. This one came from the agent, not from our server." | |
+| 0:42 | Terminal A | "Now the seller's side. The hotel's agent leases a plot." | "Lease plot 3 in Ho Chi Minh City for 1 day for Saigon Riverside Hotel. Endpoint https://sellers-production-d2e05a5b.up.railway.app/hotel/book?room=standard, price 20000, pay to your own wallet. Do a dry run first, then lease." |
+| 1:02 | Explorer: lease tx | "One transaction on the Stoafront program. Rent is paid in USDC, and the Kora paymaster pays the fee." | |
+| 1:12 | City: plot 3 leased, *Verified* (wait up to 20 s) | "The city checks that the hotel's live 402 charges this price to this wallet. Then it's Verified." | |
+| 1:25 | Terminal B | "Agents refuse what doesn't match the chain." | "List the services in Ho Chi Minh City, then book at My Saigon shop." |
+| 1:35 | Terminal B: refusal "not paying an unverified seller: 402 pays a different wallet than the plot records" | "That shop's 402 pays a different wallet than its plot. The agent won't pay it." | |
+| 1:50 | Terminal B | "One prompt books the rest of the trip." | "Reserve dinner at Bep Nha Saigon and the airport transfer." |
+| 2:05 | Terminal B: two confirmations and two signatures; city payments panel updates | "Two more sellers, two more payments, both on chain." | |
+| 2:20 | City: Connect wallet (Phantom), *Your earnings* | "A seller's owner just connects a wallet to see earnings. The agent sends them to the owner's wallet only." | (optional, terminal A) "Send 0.01 USDC of earnings to the owner." |
+| 2:32 | Terminal: `node scripts/verify.mjs`, "13 passed, 0 failed" | "Every claim checks out from public devnet state. Stoafront: open a storefront your customers' agents can pay." | |
+| 2:45 | End | | |
 
 ## Say on screen
 
-"Devnet only. The hotel, restaurant and transfer use demo inventory. Payments and leases are real devnet transactions."
+> Devnet only. The hotel, restaurant and transfer are demo sellers run by the team, with demo inventory. Payments and leases are real devnet transactions.
 
-## Known limits to avoid on camera
+## Avoid on camera
 
-- The citizens walking around are simulated (the feed says so).
-- The "Try a seller" panel pays with the city's demo buyer wallet, not the viewer's.
-- The Verified badge is an off-chain check by the city (it reads the endpoint's 402 and compares it with the plot). An on-chain `verify_plot` is not built. Test plots 2 and 17 show "Not verified" on purpose: their endpoints pay other wallets.
-- Your earnings for the Phantom owner only show sales whose 402 pays that wallet; for the hotel, sales go to the hotel wallet, and the owner receives them through `withdraw_usdc`.
+- **Traction numbers.** Most payer wallets so far are ours. Show the payments, not a "users" number.
+- **Walking citizens and the City controls dock.** The citizens are simulated, and the dock starts collapsed.
+- **"Verified" as an on-chain check.** It is the city's check of the live 402 against the plot. On-chain `verify_plot` is not built.
+- **The panel's Try buttons as the main flow.** They pay from the city's demo buyer wallet. The story is the agent paying from its own wallet.

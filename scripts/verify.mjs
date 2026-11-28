@@ -126,7 +126,7 @@ try {
 let services = [];
 try {
   services = (await getJson(`${CITY}/api/cities/hcmc/services`)).storefronts ?? [];
-  info(`${services.length} storefronts listed in Ho Chi Minh City`);
+  info(`${services.length} storefronts listed in Ho Chi Minh City, Vietnam`);
 } catch (e) { fail(`service list: ${e.message}`); }
 
 const now = Date.now() / 1000;
