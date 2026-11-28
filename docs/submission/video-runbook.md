@@ -42,7 +42,7 @@ Same file, with no `env` block, so it creates its own wallet. Run it with a diff
 | 0:42 | Terminal A | "Now the seller's side. The hotel's agent leases a plot." | "Lease plot 3 in Ho Chi Minh City for 1 day for Saigon Riverside Hotel. Endpoint https://sellers-production-d2e05a5b.up.railway.app/hotel/book?room=standard, price 20000, pay to your own wallet. Do a dry run first, then lease." |
 | 1:02 | Explorer: lease tx | "One transaction on the Stoafront program. Rent is paid in USDC, and the Kora paymaster pays the fee." | |
 | 1:12 | City: plot 3 leased, *Verified* (wait up to 20 s) | "The city checks that the hotel's live 402 charges this price to this wallet. Then it's Verified." | |
-| 1:25 | Terminal B | "Agents refuse what doesn't match the chain." | "List the services in Ho Chi Minh City, then book at My Saigon shop." |
+| 1:25 | Terminal B | "The agent shops on a leash: it pays only sellers whose terms match their plot." | "List the services in Ho Chi Minh City, then book at My Saigon shop." |
 | 1:35 | Terminal B: refusal "not paying an unverified seller: 402 pays a different wallet than the plot records" | "That shop's 402 pays a different wallet than its plot. The agent won't pay it." | |
 | 1:50 | Terminal B | "One prompt books the rest of the trip." | "Reserve dinner at Bep Nha Saigon and the airport transfer." |
 | 2:05 | Terminal B: two confirmations and two signatures; city payments panel updates | "Two more sellers, two more payments, both on chain." | |
