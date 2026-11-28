@@ -162,6 +162,12 @@ export async function startServer(customPort?: number) {
       return;
     }
 
+    // Kora paymaster URL for the browser lease. Public: it is a fee sponsor, not a secret.
+    if (urlPath === "/api/kora" && req.method === "GET") {
+      sendJsonResponse(res, 200, { rpcUrl: process.env.KORA_RPC_URL ?? null });
+      return;
+    }
+
     if (urlPath === "/api/services/calls" && req.method === "GET") {
       sendJsonResponse(res, 200, { calls: recentCalls() });
       return;

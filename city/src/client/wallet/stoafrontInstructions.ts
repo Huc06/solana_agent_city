@@ -44,6 +44,8 @@ export interface LeaseArgs {
 export interface LeaseSubmission {
   signature: string;
   confirmed: Promise<void>;
+  /** True when Kora paid the network fee. */
+  sponsored?: boolean;
 }
 
 function concat(...parts: readonly ReadonlyUint8Array[]): Uint8Array {
@@ -196,6 +198,30 @@ export async function ensureRentBalance(tenant: Address, days: number): Promise<
   throw new Error("INSUFFICIENT_USDC");
 }
 
+// Kora pays the network fee when the city exposes its Kora URL. The user then needs no SOL.
+// Kora only co-signs the fee payer slot; the wallet signs as tenant.
+async function koraRpc<T>(url: string, method: string, params: Record<string, unknown> = {}): Promise<T> {
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+  });
+  const body = (await res.json()) as { result?: T; error?: { message: string } };
+  if (!body.result) throw new Error(body.error?.message ?? `Kora ${method} failed`);
+  return body.result;
+}
+
+async function koraUrl(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/kora");
+    if (!res.ok) return null;
+    const body = (await res.json()) as { rpcUrl?: string | null };
+    return body.rpcUrl ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function submitLease(
   connectedWallet: ConnectedWallet,
   plotId: number,
@@ -205,6 +231,47 @@ export async function submitLease(
   const plot = await plotPda(plotId);
   const existing = await rpc.getAccountInfo(plot, { encoding: "base64" }).send();
   const instructions = await createLeaseInstructions(plotId, tenant, args, !existing.value);
+
+  // Sponsored path: the plot account exists (the city creates them), the wallet can sign without
+  // sending, and the city runs Kora. Otherwise fall through to the tenant-paid path below.
+  const sponsor = existing.value && connectedWallet.signTransaction ? await koraUrl() : null;
+  if (sponsor && connectedWallet.signTransaction) {
+    const { signer_address } = await koraRpc<{ signer_address: string }>(sponsor, "getPayerSigner");
+    const { value: blockhash } = await rpc.getLatestBlockhash().send();
+    let sponsored: any = pipe(
+      createTransactionMessage({ version: 0 }),
+      (current) => setTransactionMessageFeePayer(address(signer_address), current),
+      (current) => setTransactionMessageLifetimeUsingBlockhash(blockhash, current),
+    );
+    for (const instruction of instructions) sponsored = appendTransactionMessageInstruction(instruction, sponsored);
+    const wire = getTransactionEncoder().encode(compileTransaction(sponsored));
+    let signedBytes: ReadonlyUint8Array;
+    try {
+      const signed = await connectedWallet.signTransaction.signTransaction({
+        transaction: wire,
+        account: connectedWallet.account,
+        chain: "solana:devnet",
+      });
+      signedBytes = signed[0]?.signedTransaction;
+      if (!signedBytes) throw new Error("Wallet returned no signed transaction");
+    } catch (error) {
+      if (wasWalletRejection(error)) throw new WalletRejectedError("Signature cancelled. Nothing was sent.");
+      throw error;
+    }
+    const decoded = getTransactionDecoder().decode(signedBytes);
+    let signature: string;
+    try {
+      const sent = await koraRpc<{ signature: string }>(sponsor, "signAndSendTransaction", {
+        transaction: getBase64EncodedWireTransaction(decoded),
+        signer_key: signer_address,
+      });
+      signature = sent.signature;
+    } catch (error) {
+      throw new NotSentError(error instanceof Error ? error.message : "Kora refused the transaction");
+    }
+    return { signature, confirmed: waitForFinalization(signature), sponsored: true };
+  }
+
   const { value: latestBlockhash } = await rpc.getLatestBlockhash().send();
   let message: any = pipe(
     createTransactionMessage({ version: 0 }),
