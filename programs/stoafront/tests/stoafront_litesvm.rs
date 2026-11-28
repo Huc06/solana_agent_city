@@ -12,6 +12,8 @@ use solana_transaction::Transaction;
 
 const PROGRAM_ID: Address = address!("9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1");
 const CITY_AUTHORITY: Address = address!("DHMaYgUMAjjjdomjhTwfQgkPvi7fM87f6H9Dtd4CCAwt");
+// Must equal TREASURY_OWNER in the program; lease and renew reject any other treasury owner.
+const TREASURY_OWNER: Address = address!("CpedPVCVFSvkhzGiCKe8QkCuQrHai4L5zjaANNHuDRLk");
 const SYSTEM_PROGRAM: Address = address!("11111111111111111111111111111111");
 const SECONDS_PER_DAY: i64 = 86_400;
 const RENT_PER_DAY: u64 = 10_000;
@@ -40,13 +42,12 @@ fn fixture() -> Fixture {
 
     let tenant = Keypair::new();
     let other = Keypair::new();
-    let treasury_owner = Keypair::new();
     svm.airdrop(&CITY_AUTHORITY, 10_000_000_000).unwrap();
     svm.airdrop(&tenant.pubkey(), 10_000_000_000).unwrap();
     svm.airdrop(&other.pubkey(), 10_000_000_000).unwrap();
 
     let tenant_address = tenant.pubkey();
-    let treasury_address = treasury_owner.pubkey();
+    let treasury_address = TREASURY_OWNER;
     let mint = CreateMint::new(&mut svm, &tenant).decimals(6).send().unwrap();
     let tenant_usdc = CreateAccount::new(&mut svm, &tenant, &mint)
         .owner(&tenant_address)
