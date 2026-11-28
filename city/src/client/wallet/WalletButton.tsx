@@ -54,7 +54,7 @@ export function WalletButton() {
       setConnected({ wallet, account });
       setMenuOpen(false);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Connection was cancelled");
+      setError(e instanceof Error ? e.message : "Could not connect the wallet");
     }
   }
 

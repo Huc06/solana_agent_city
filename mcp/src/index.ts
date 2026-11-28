@@ -147,13 +147,15 @@ server.registerTool(
     );
     if (!report.ok || !report.requirement) return fail(JSON.stringify(report.checks, null, 2));
 
+    // Build the paying client first: if the keypair is unreadable, nothing is reserved.
+    let payingFetch: typeof globalThis.fetch;
     try {
+      payingFetch = await buildPayingFetch(report.requirement as PaymentRequirements);
       reserveSpend(BigInt(report.requirement.amount));
     } catch (e) {
       return fail((e as Error).message);
     }
 
-    const payingFetch = await buildPayingFetch(report.requirement as PaymentRequirements);
     const res = await payingFetch(url, { ...init, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
     const body = (await res.text()).slice(0, MAX_RESPONSE_CHARS);
     log(`call ${serviceId} status=${res.status} spent=${sessionSpentAtomic()} atomic`);

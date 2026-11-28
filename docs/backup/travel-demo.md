@@ -1,6 +1,6 @@
 # Backup demo: travel agent books a hotel and a restaurant
 
-Status: build plan for the backup demo proposed in #1 and #4. It is used only if the storefront flow (MCP wrapper, Tx Doctor, x402 Checker) is not working by Friday 27 Nov evening. Decision owner: the team, on Friday.
+Status: build plan for the backup demo proposed in #1 and #4. It is used only if the storefront flow (MCP wrapper, Tx Doctor, x402 Checker) has no working paid call on devnet before the submission cutoff. Decision owner: the team.
 
 ## Why this demo
 
@@ -55,7 +55,7 @@ Prices stay under the wrapper's per-call cap (0.10 USDC) and the session cap (1 
 - The run takes under 60 seconds from start to both confirmations in the city.
 - Both receipts show a devnet signature that opens in an explorer.
 
-## Build order (if Friday is a go)
+## Build order (if the fallback is needed)
 
 1. Seeded inventory and the two routes, with the 402 terms and the 2xx-only settle.
 2. Traveler script that runs the story through `call_service`.
@@ -64,4 +64,4 @@ Prices stay under the wrapper's per-call cap (0.10 USDC) and the session cap (1 
 
 ## Decision gate
 
-Friday evening: if the storefront flow has no working paid call on devnet, show this demo instead. Otherwise show storefronts and keep this as a fallback slide only.
+Before the submission cutoff: if the storefront flow has no working paid call on devnet, show this demo instead. Otherwise show storefronts and keep this as a fallback slide only.
