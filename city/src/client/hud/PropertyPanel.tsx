@@ -74,8 +74,6 @@ export function PropertyPanel({
   onClose,
   onFocusAgent,
   onLease,
-  onVacate,
-  onInvokeService,
   getOwnerToken,
 }: PropertyPanelProps) {
   const district = DISTRICTS.find((d) => d.id === property.districtId);
@@ -94,7 +92,6 @@ export function PropertyPanel({
   );
   const [generatingBillboard, setGeneratingBillboard] = useState(false);
   const [billboardError, setBillboardError] = useState<string | null>(null);
-  const [invokedId, setInvokedId] = useState<string | null>(null);
   // Lease state read from the program: undefined while loading, then true or false.
   const [chainLeased, setChainLeased] = useState<boolean | undefined>(undefined);
   useEffect(() => setChainLeased(undefined), [property.plotId]);
@@ -102,16 +99,9 @@ export function PropertyPanel({
 
   useEffect(() => {
     setBrandColor(district?.accentColor ?? "#14f195");
-    setInvokedId(null);
     setDraftBillboardUrl(undefined);
     setBillboardError(null);
   }, [property.id, district?.accentColor]);
-
-  useEffect(() => {
-    if (!invokedId) return;
-    const timer = window.setTimeout(() => setInvokedId(null), 950);
-    return () => window.clearTimeout(timer);
-  }, [invokedId]);
 
   const applyPreset = (preset: LeasePreset) => {
     setProjectName(preset.projectName);
@@ -234,46 +224,7 @@ export function PropertyPanel({
             )}
           </div>
 
-          <div className="property-section">
-            <div className="property-section-title">Available Agent Services</div>
-            <div className="property-services-list">
-              {tenant.services.map((svc) => {
-                const justTriggered = invokedId === svc.id;
-                return (
-                  <div key={svc.id} className="property-service-card">
-                    <div className="property-service-head">
-                      <span className="property-service-name">{svc.name}</span>
-                      <span className="property-service-price">{svc.priceLabel}</span>
-                    </div>
-                    <p className="property-service-desc">{svc.description}</p>
-                    <div className="property-service-foot">
-                      
-                      <button
-                        type="button"
-                        className={`property-run-btn${justTriggered ? " is-triggered" : ""}`}
-                        onClick={() => {
-                          setInvokedId(svc.id);
-                          onInvokeService(property.id, svc.id);
-                        }}
-                      >
-                        {justTriggered ? "Running FX…" : "Run Service"}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="property-footer-actions">
-            <button
-              type="button"
-              className="property-vacate-btn"
-              onClick={() => onVacate(property.id)}
-            >
-              Release lease (demo, local)
-            </button>
-          </div>
+          <PlotOnchain plotId={property.plotId} refreshKey={plotRefreshKey} onStatus={setChainLeased} />
         </div>
       ) : (
         <div className="property-panel-body">
