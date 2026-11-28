@@ -89,12 +89,6 @@ export function PropertyPanel({ property, onClose, onFocusAgent }: PropertyPanel
             )}
           </div>
           <PlotOnchain plotId={property.plotId} refreshKey={plotRefreshKey} onStatus={setChainLeased} />
-          {chainLeased === false && (
-            <p className="service-call-desc">
-              Leasing is done by your agent, not here. Ask it to call <code>lease_plot</code> for plot #{property.plotId}, and set
-              <code> payTo</code> to your own wallet so sales go straight to you. Connect your wallet to see your earnings.
-            </p>
-          )}
         </div>
       )}
     </aside>
