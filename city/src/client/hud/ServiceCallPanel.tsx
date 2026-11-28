@@ -6,16 +6,28 @@ interface ListedService {
   description: string;
   endpoint: string;
   priceLabel?: string;
+  source?: "plot";
 }
 
-interface CallRecord {
-  at: number;
-  serviceId: string;
-  name: string;
-  status: number;
-  ok: boolean;
-  signature: string | null;
-  explorer?: string | null;
+interface ChainPayment {
+  signature: string;
+  plotId: number;
+  seller: string;
+  payer: string | null;
+  amountAtomic: string;
+  blockTime: number | null;
+  explorer: string;
+}
+
+const short = (a: string | null) => (a ? `${a.slice(0, 4)}…${a.slice(-4)}` : "unknown");
+const usdc = (atomic: string) => `${(Number(atomic) / 1e6).toFixed(2)} USDC`;
+function ago(blockTime: number | null): string {
+  if (!blockTime) return "";
+  const s = Math.max(0, Math.round(Date.now() / 1000 - blockTime));
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.round(s / 60)}m ago`;
+  if (s < 86400) return `${Math.round(s / 3600)}h ago`;
+  return `${Math.round(s / 86400)}d ago`;
 }
 
 // Lists the services the city serves, pays one with the server's buyer wallet, and shows each
@@ -33,7 +45,8 @@ function summarize(body?: string): string {
 
 export function ServiceCallPanel() {
   const [services, setServices] = useState<ListedService[]>([]);
-  const [calls, setCalls] = useState<CallRecord[]>([]);
+  const [payments, setPayments] = useState<ChainPayment[]>([]);
+  const [distinctPayers, setDistinctPayers] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -41,10 +54,14 @@ export function ServiceCallPanel() {
     try {
       const [s, c] = await Promise.all([
         fetch("/api/services").then((r) => r.json()),
-        fetch("/api/services/calls").then((r) => r.json()),
+        fetch("/api/payments").then((r) => r.json()),
       ]);
-      setServices((s as { storefronts: ListedService[] }).storefronts ?? []);
-      setCalls((c as { calls: CallRecord[] }).calls ?? []);
+      // The panel pays from the city's demo buyer, so it offers only the city's own listed sellers.
+      // Sellers who leased a plot themselves are listed for agents, which pay from their own wallets.
+      setServices(((s as { storefronts: ListedService[] }).storefronts ?? []).filter((x) => x.source !== "plot"));
+      const pay = c as { payments?: ChainPayment[]; distinctPayers?: number };
+      setPayments(pay.payments ?? []);
+      setDistinctPayers(pay.distinctPayers ?? 0);
     } catch {
       setMessage("City server unreachable");
     }
@@ -52,6 +69,9 @@ export function ServiceCallPanel() {
 
   useEffect(() => {
     void refresh();
+    // The server reads chain payments every 20 s; poll a little faster so new ones show promptly.
+    const timer = window.setInterval(() => void refresh(), 10_000);
+    return () => window.clearInterval(timer);
   }, [refresh]);
 
   async function call(serviceId: string) {
@@ -63,7 +83,7 @@ export function ServiceCallPanel() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ serviceId }),
       });
-      const data = (await res.json()) as CallRecord & { error?: string };
+      const data = (await res.json()) as { status: number; signature: string | null; error?: string; body?: string };
       if (!res.ok || data.error) {
         setMessage(data.error ?? "Call failed");
       } else if (data.signature) {
@@ -100,20 +120,24 @@ export function ServiceCallPanel() {
         </div>
       ))}
       {message && <p className="service-call-msg" role="status">{message}</p>}
-      <div className="service-call-title">Recent payments</div>
-      {calls.length === 0 && <p className="service-call-desc">No payments yet.</p>}
+      <div className="service-call-title">Payments on chain</div>
+      <p className="service-call-sub">
+        Every USDC payment into a seller&apos;s wallet, read from Solana devnet, including payments agents make
+        through the MCP.{" "}
+        {distinctPayers > 0 && <>Distinct payer wallets: {distinctPayers} (the city&apos;s demo buyer and faucet not counted).</>}
+      </p>
+      {payments.length === 0 && <p className="service-call-desc">No payments yet.</p>}
       <ul className="service-call-feed">
-        {calls.map((c) => (
-          <li key={`${c.at}-${c.serviceId}`}>
-            <span>{c.name}</span>
-            <span>{c.status}</span>
-            {c.explorer ? (
-              <a href={c.explorer} target="_blank" rel="noreferrer">
-                view tx
-              </a>
-            ) : (
-              <span>no settlement</span>
-            )}
+        {payments.map((p) => (
+          <li key={p.signature}>
+            <span className="pay-amount">{usdc(p.amountAtomic)}</span>
+            <span className="pay-route">
+              {short(p.payer)} → {p.seller}
+            </span>
+            <span className="pay-time">{ago(p.blockTime)}</span>
+            <a href={p.explorer} target="_blank" rel="noreferrer">
+              tx
+            </a>
           </li>
         ))}
       </ul>

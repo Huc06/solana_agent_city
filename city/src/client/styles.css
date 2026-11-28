@@ -2346,3 +2346,33 @@ body,
     max-height: 46vh;
   }
 }
+
+/* Payments on chain */
+.service-call-feed li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 8px;
+  align-items: baseline;
+}
+.pay-amount {
+  font-weight: 700;
+  color: var(--accent-solana);
+  white-space: nowrap;
+}
+.pay-route {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.pay-time {
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-size: 11px;
+}
+.service-call-info .service-call-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
