@@ -28,21 +28,27 @@ export function PlotOnchain({
   const [plot, setPlot] = useState<ChainPlot | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
 
+  // Re-read while the panel is open, so a lease made by an agent shows up without reopening.
   useEffect(() => {
     let alive = true;
-    fetch("/api/telemetry")
-      .then((r) => r.json())
-      .then((d: { chain?: { ok: boolean; plots: ChainPlot[]; error?: string } }) => {
-        if (!alive) return;
-        if (!d.chain?.ok) {
-          setError(d.chain?.error ?? "Chain read failed");
-          return;
-        }
-        setPlot(d.chain.plots.find((p) => p.plotId === plotId) ?? null);
-      })
-      .catch(() => alive && setError("City server unreachable"));
+    const load = () =>
+      fetch("/api/telemetry")
+        .then((r) => r.json())
+        .then((d: { chain?: { ok: boolean; plots: ChainPlot[]; error?: string } }) => {
+          if (!alive) return;
+          if (!d.chain?.ok) {
+            setError(d.chain?.error ?? "Chain read failed");
+            return;
+          }
+          setError(null);
+          setPlot(d.chain.plots.find((p) => p.plotId === plotId) ?? null);
+        })
+        .catch(() => alive && setError("City server unreachable"));
+    void load();
+    const timer = window.setInterval(() => void load(), 10_000);
     return () => {
       alive = false;
+      window.clearInterval(timer);
     };
   }, [plotId, refreshKey]);
 
