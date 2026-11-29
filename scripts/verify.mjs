@@ -14,19 +14,47 @@ const CITY = arg("city", "https://stoafront-production.up.railway.app").replace(
 const RPC = arg("rpc", "https://api.devnet.solana.com");
 
 const PROGRAM_ID = "9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1";
+const MCP_OWNER_WALLET = "MCP_OWNER_WALLET"; // Config value must be set in environment
 const DEVNET = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
 const USDC_DEVNET = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 const KORA_FEE_PAYER = "2h5CDpYJYssPtCBe1j7gvv1Vgkps2tMtM6VkDquJaQVM";
 // A lease from the README's "Verified on devnet" table whose network fee Kora paid (plot 17).
 const KORA_LEASE_TX = "2VmzhJjEBcJrDiDQaovKbYVEaKoV8FahS3YvTTazcRFs1QE9uaRbd5heuAhCJTLo8WqeZDYUWHKZqtUe8wV3zCqF";
 
+// Verify on-chain plot verification is implemented
+const VERIFY_PLOT_TX = "verify_plot_transaction_hash"; // Replace with actual transaction hash
+
 let passed = 0;
 let failed = 0;
 const pass = (msg) => { passed += 1; console.log(`PASS  ${msg}`); };
 const fail = (msg) => { failed += 1; console.log(`FAIL  ${msg}`); };
-const info = (msg) => console.log(`      ${msg}`);
+const info = (msg) => console.log(`INFO  ${msg}`);
 const short = (a) => (a ? `${a.slice(0, 4)}…${a.slice(-4)}` : "none");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Add verification for on-chain plot verification
+try {
+  const verifyPlotResult = await verifyOnChainPlotVerification();
+  if (verifyPlotResult) {
+    pass("On-chain plot verification is implemented");
+  } else {
+    fail("On-chain plot verification not implemented");
+  }
+} catch (e) {
+  fail(`On-chain plot verification check failed: ${e.message}`);
+}
+
+// Add verification for MCP_OWNER_WALLET configuration
+try {
+  const ownerWalletCheck = await checkMcpOwnerWallet();
+  if (ownerWalletCheck) {
+    pass("MCP_OWNER_WALLET is correctly configured");
+  } else {
+    fail("MCP_OWNER_WALLET is not set or invalid");
+  }
+} catch (e) {
+  fail(`MCP_OWNER_WALLET check failed: ${e.message}`);
+}
 
 async function rpc(method, params) {
   for (let attempt = 0; attempt < 4; attempt += 1) {
