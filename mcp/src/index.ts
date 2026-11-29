@@ -11,7 +11,7 @@ import { buildPayingFetch, hasWallet, reserveSpend, sessionSpentAtomic } from ".
 import { createWallet, resolvedWalletPath, walletAddress, walletBalances } from "./wallet.js";
 import { cityTelemetry } from "./telemetry.js";
 import { CITY_URL } from "./config.js";
-import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, koraSponsorshipEnabled, leasePlot, readPlots, withdrawUsdc } from "./chain.js";
+import { NotSentError, PROGRAM_ID, RENT_PER_DAY_ATOMIC, koraSponsorshipEnabled, leasePlot, readPlots, renewPlot, withdrawUsdc } from "./chain.js";
 import { address } from "@solana/kit";
 import { walletSigner, walletAddress as addrOf } from "./wallet.js";
 import { releaseSpend, reserveSpend as reserve } from "./payment.js";
@@ -195,6 +195,39 @@ server.registerTool(
       // A transaction the network refused was never sent, so its reservation is returned.
       if (e instanceof NotSentError) releaseSpend(rent);
       return fail(`lease failed: ${(e as Error).message}`);
+    }
+  },
+);
+
+server.registerTool(
+  "renew_plot",
+  {
+    title: "Renew a plot lease on devnet",
+    description:
+      "Extend an existing live plot lease with the session wallet. Rent is devnet USDC, 0.01 per day, paid to the treasury. dryRun (the default) shows the plan and changes nothing.",
+    inputSchema: {
+      plotId: z.number().int().min(0).max(4294967295),
+      days: z.number().int().min(1).max(365).default(1),
+      dryRun: z.boolean().default(true),
+    },
+  },
+  async ({ plotId, days, dryRun }) => {
+    if (!hasWallet()) return fail("no devnet wallet yet: run wallet_create");
+    const rent = RENT_PER_DAY_ATOMIC * BigInt(days);
+    const plan = { plotId, days, rentAtomic: rent.toString(), network: "devnet" };
+    if (dryRun) return text({ dryRun: true, plan, note: "Run again with dryRun false to sign the renewal." });
+    try {
+      reserve(rent);
+    } catch (e) {
+      return fail((e as Error).message);
+    }
+    try {
+      const result = await renewPlot(await walletSigner(resolvedWalletPath()), plotId, days);
+      return text({ ...plan, ...result, sessionSpentAtomic: sessionSpentAtomic().toString() });
+    } catch (e) {
+      // A transaction the network refused was never sent, so its reservation is returned.
+      if (e instanceof NotSentError) releaseSpend(rent);
+      return fail(`renewal failed: ${(e as Error).message}`);
     }
   },
 );

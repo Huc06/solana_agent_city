@@ -40,6 +40,11 @@ pub mod stoafront {
         instructions::lease::handle_lease(ctx, days, name, endpoint, price_per_call, pay_to)
     }
 
+    /// Extends a live lease from its current expiration and charges rent in devnet USDC.
+    pub fn renew(ctx: Context<Renew>, days: u32) -> Result<()> {
+        instructions::renew::handle_renew(ctx, days)
+    }
+
     /// Updates the endpoint, price and billboard. Only the current tenant may call it.
     pub fn update(
         ctx: Context<UpdatePlot>,

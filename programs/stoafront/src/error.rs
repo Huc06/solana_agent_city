@@ -18,4 +18,8 @@ pub enum StoafrontError {
     InvalidTreasury,
     #[msg("The tenant and treasury token accounts must be different")]
     DuplicateTokenAccounts,
+    #[msg("Only the city authority may initialize a plot")]
+    UnauthorizedCityAuthority,
+    #[msg("The lease has expired; use lease to start a new lease")]
+    LeaseExpired,
 }

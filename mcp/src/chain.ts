@@ -108,6 +108,10 @@ export function encodeLeaseData(args: {
   );
 }
 
+export function encodeRenewData(days: number): Uint8Array {
+  return concat(disc("global:renew"), u32(days));
+}
+
 function initPlotIx(plot: Address, payer: TransactionSigner, plotId: number): Instruction {
   return {
     programAddress: PROGRAM_ID,
@@ -144,6 +148,27 @@ function leaseIx(
       pricePerCall: args.pricePerCall,
       payTo: args.payTo,
     }),
+  } as unknown as Instruction;
+}
+
+function renewIx(
+  plot: Address,
+  tenant: TransactionSigner,
+  tenantUsdc: Address,
+  treasuryUsdc: Address,
+  days: number,
+): Instruction {
+  return {
+    programAddress: PROGRAM_ID,
+    accounts: [
+      { address: plot, role: 1 },
+      { address: tenant.address, role: 3, signer: tenant } as never,
+      { address: tenantUsdc, role: 1 },
+      { address: treasuryUsdc, role: 1 },
+      { address: address(DEVNET_USDC_MINT), role: 0 },
+      { address: TOKEN_PROGRAM, role: 0 },
+    ],
+    data: encodeRenewData(days),
   } as unknown as Instruction;
 }
 
@@ -307,6 +332,19 @@ export async function leasePlot(
   );
   const leaseSig = await sendAndConfirm(ixs, tenant);
   return { initSig, leaseSig };
+}
+
+// Extends an existing live lease and charges devnet USDC rent to the treasury.
+export async function renewPlot(
+  tenant: TransactionSigner,
+  plotId: number,
+  days: number,
+): Promise<{ renewSig: string }> {
+  const plot = await plotPda(plotId);
+  const tenantUsdc = await associatedTokenAddress(tenant.address);
+  const treasuryUsdc = await associatedTokenAddress(address(TREASURY_OWNER));
+  const renewSig = await sendAndConfirm([renewIx(plot, tenant, tenantUsdc, treasuryUsdc, days)], tenant);
+  return { renewSig };
 }
 
 // Moves USDC from the agent's wallet to another address, for example the owner's wallet.
