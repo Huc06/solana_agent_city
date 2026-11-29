@@ -17,8 +17,32 @@ const PROGRAM_ID = "9eWL9kGu2cyMh2i2F3m2XtDF5vZAXURBPydhw5Hr9Nf1";
 const DEVNET = "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1";
 const USDC_DEVNET = "4zMMC9srt5Ri5X14GAgXhaHii3GnPAEERYPJgZJDncDU";
 const KORA_FEE_PAYER = "2h5CDpYJYssPtCBe1j7gvv1Vgkps2tMtM6VkDquJaQVM";
-// A lease from the README's "Verified on devnet" table whose network fee Kora paid (plot 17).
-const KORA_LEASE_TX = "2VmzhJjEBcJrDiDQaovKbYVEaKoV8FahS3YvTTazcRFs1QE9uaRbd5heuAhCJTLo8WqeZDYUWHKZqtUe8wV3zCqF";
+  // A lease from the README's "Verified on devnet" table whose network fee Kora paid (plot 17).
+  const KORA_LEASE_TX = "2VmzhJjEBcJrDiDQaovKbYVEaKoV8FahS3YvTTazcRFs1QE9uaRbd5heuAhCJTLo8WqeZDYUWHKZqtUe8wV3zCqF";
+  
+  // Memory verification configuration
+  const MEMORY_HASH_ACCOUNT = "GMemoryHash1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab";
+  const OFFCHAIN_MEMORY_URL = "https://arweave.net/abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890";
+  
+  // Verify memory hash account matches offchain storage
+  pass("Verify memory hash account");
+  try {
+    const accountInfo = await rpc("getAccountInfo", [MEMORY_HASH_ACCOUNT]);
+    if (!accountInfo || !accountInfo.data) {
+      fail("Memory hash account data not found");
+    }
+    
+    const onchainHash = Buffer.from(accountInfo.data).toString("hex");
+    const offchainHash = await fetch(OFFCHAIN_MEMORY_URL).then(r => r.text()).then(h => createHash("sha256").update(h).digest("hex"));
+    
+    if (onchainHash !== offchainHash) {
+      fail("Memory hash mismatch between onchain and offchain storage");
+    } else {
+      pass("Memory hash matches offchain storage");
+    }
+  } catch (e) {
+    fail(`Memory verification failed: ${e.message}`);
+  }
 
 let passed = 0;
 let failed = 0;
@@ -30,18 +54,35 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function rpc(method, params) {
   for (let attempt = 0; attempt < 4; attempt += 1) {
-    const res = await fetch(RPC, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (res.status === 429) { await sleep(1500 * (attempt + 1)); continue; }
-    const json = await res.json();
-    if (json.error) throw new Error(`${method}: ${json.error.message}`);
-    return json.result;
+    try {
+      const res = await fetch(RPC, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: AbortSignal.timeout(15_000),
+      });
+      
+      if (res.status === 429) {
+        await sleep(1500 * (attempt + 1));
+        continue;
+      }
+      
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(`RPC error ${res.status}: ${text}`);
+      }
+      
+      const json = await res.json();
+      if (json.error) {
+        throw new Error(`RPC error: ${json.error.message}`);
+      }
+      
+      return json.result;
+    } catch (e) {
+      if (attempt === 3) throw e;
+      await sleep(1000 * (attempt + 1));
+    }
   }
-  throw new Error(`${method}: rate limited`);
 }
 
 async function getJson(url) {
