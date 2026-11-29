@@ -24,6 +24,7 @@ struct Fixture {
     other: Keypair,
     mint: Address,
     tenant_usdc: Address,
+    other_usdc: Address,
     treasury_usdc: Address,
 }
 
@@ -60,12 +61,22 @@ fn fixture() -> Fixture {
     MintTo::new(&mut svm, &tenant, &mint, &tenant_usdc, 20_000_000)
         .send()
         .unwrap();
+    // The other signer has its own funded USDC account, so a renew it signs reaches the tenant
+    // check instead of failing first on the token-owner constraint.
+    let other_address = other.pubkey();
+    let other_usdc = CreateAccount::new(&mut svm, &tenant, &mint)
+        .owner(&other_address)
+        .send()
+        .unwrap();
+    MintTo::new(&mut svm, &tenant, &mint, &other_usdc, 20_000_000)
+        .send()
+        .unwrap();
 
     let mut clock = svm.get_sysvar::<Clock>();
     clock.unix_timestamp = 1_700_000_000;
     svm.set_sysvar(&clock);
 
-    Fixture { svm, tenant, other, mint, tenant_usdc, treasury_usdc }
+    Fixture { svm, tenant, other, mint, tenant_usdc, other_usdc, treasury_usdc }
 }
 
 fn discriminator(name: &str) -> Vec<u8> {
@@ -133,6 +144,10 @@ fn rent_ix(_name: &str, fixture: &Fixture, plot_id: u32, data: Vec<u8>) -> Instr
 fn renew_as_ix(fixture: &Fixture, plot_id: u32, days: u32, signer: Address) -> Instruction {
     let mut ix = renew_ix(fixture, plot_id, days);
     ix.accounts[1] = AccountMeta::new(signer, true);
+    // The signer pays from its own USDC account; the program must still refuse: not the tenant.
+    if signer == fixture.other.pubkey() {
+        ix.accounts[2] = AccountMeta::new(fixture.other_usdc, false);
+    }
     ix
 }
 
