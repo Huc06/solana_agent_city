@@ -2,6 +2,7 @@ use anchor_lang::prelude::*;
 
 pub mod constants;
 pub mod error;
+pub mod escrow;
 pub mod events;
 pub mod instructions;
 pub mod state;
@@ -58,5 +59,67 @@ pub mod stoafront {
     /// Vacates a plot. The tenant can do it any time; anyone after the lease expires.
     pub fn vacate(ctx: Context<Vacate>) -> Result<()> {
         instructions::vacate::handle_vacate(ctx)
+    }
+
+    // ---- Escrowed service calls. Invariants are numbered in docs/design/escrow.md. ----
+
+    /// Opens the tenant's escrow book and vault on this plot.
+    pub fn open_ledger(ctx: Context<OpenLedger>) -> Result<()> {
+        instructions::open_ledger::handle_open_ledger(ctx)
+    }
+
+    /// Adds seller collateral to the vault.
+    pub fn post_bond(ctx: Context<MoveBond>, amount: u64) -> Result<()> {
+        instructions::bond::handle_post_bond(ctx, amount)
+    }
+
+    /// Withdraws seller collateral that no open call is using.
+    pub fn withdraw_bond(ctx: Context<MoveBond>, amount: u64) -> Result<()> {
+        instructions::bond::handle_withdraw_bond(ctx, amount)
+    }
+
+    /// A buyer pays the plot's price into the vault and opens a call.
+    pub fn open_call(ctx: Context<OpenCall>, args: OpenCallArgs) -> Result<()> {
+        instructions::open_call::handle_open_call(ctx, args)
+    }
+
+    /// The seller commits to a result hash.
+    pub fn deliver(ctx: Context<Deliver>, result_hash: [u8; 32]) -> Result<()> {
+        instructions::deliver::handle_deliver(ctx, result_hash)
+    }
+
+    /// The buyer contests a delivered result inside the challenge window.
+    pub fn dispute(ctx: Context<Dispute>, evidence_hash: [u8; 32]) -> Result<()> {
+        instructions::deliver::handle_dispute(ctx, evidence_hash)
+    }
+
+    /// The buyer accepts a delivered result; the seller is paid.
+    pub fn accept(ctx: Context<PayoutCall>) -> Result<()> {
+        instructions::close_call::handle_accept(ctx)
+    }
+
+    /// Anyone pays the seller once the challenge window has passed without a dispute.
+    pub fn settle_after_window(ctx: Context<PayoutCall>) -> Result<()> {
+        instructions::close_call::handle_settle_after_window(ctx)
+    }
+
+    /// Anyone refunds the buyer when the seller missed the delivery deadline.
+    pub fn refund_expired(ctx: Context<RefundCall>) -> Result<()> {
+        instructions::close_call::handle_refund_expired(ctx)
+    }
+
+    /// The arbiter rules for the buyer: refund plus the slashed bond.
+    pub fn resolve_for_buyer(ctx: Context<RefundCall>) -> Result<()> {
+        instructions::close_call::handle_resolve_for_buyer(ctx)
+    }
+
+    /// The arbiter rules for the seller: the seller is paid.
+    pub fn resolve_for_seller(ctx: Context<PayoutCall>) -> Result<()> {
+        instructions::close_call::handle_resolve_for_seller(ctx)
+    }
+
+    /// Anyone refunds the buyer when the arbiter did not rule in time.
+    pub fn refund_unresolved(ctx: Context<RefundCall>) -> Result<()> {
+        instructions::close_call::handle_refund_unresolved(ctx)
     }
 }
