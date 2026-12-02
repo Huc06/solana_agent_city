@@ -1,6 +1,11 @@
 use anchor_lang::prelude::*;
 
-use crate::{constants::PLOT_SEED, events::PlotInitialized, state::Plot};
+use crate::{
+    constants::{CITY_AUTHORITY, PLOT_SEED},
+    error::StoafrontError,
+    events::PlotInitialized,
+    state::Plot,
+};
 
 #[derive(Accounts)]
 #[instruction(plot_id: u32)]
@@ -13,12 +18,12 @@ pub struct InitPlot<'info> {
         bump
     )]
     pub plot: Account<'info, Plot>,
-    #[account(mut)]
+    #[account(mut, address = CITY_AUTHORITY @ StoafrontError::UnauthorizedCityAuthority)]
     pub payer: Signer<'info>,
     pub system_program: Program<'info, System>,
 }
 
-/// Creates a vacant plot. Permissionless for the demo; a production program would restrict it.
+/// Creates a vacant plot. Only the city authority may allocate a new plot PDA.
 pub fn handle_init_plot(ctx: Context<InitPlot>, plot_id: u32) -> Result<()> {
     let plot_key = ctx.accounts.plot.to_account_info().key();
     let plot = &mut ctx.accounts.plot;
