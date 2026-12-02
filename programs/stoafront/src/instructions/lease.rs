@@ -30,7 +30,7 @@ pub struct Lease<'info> {
         constraint = treasury_usdc.key() != tenant_usdc.key() @ StoafrontError::DuplicateTokenAccounts,
     )]
     pub treasury_usdc: InterfaceAccount<'info, TokenAccount>,
-    #[account(address = DEVNET_USDC_MINT @ StoafrontError::InvalidUsdcMint)]
+    #[account(constraint = accepted_usdc_mint(usdc_mint.key()) @ StoafrontError::InvalidUsdcMint)]
     pub usdc_mint: InterfaceAccount<'info, Mint>,
     pub token_program: Interface<'info, TokenInterface>,
 }

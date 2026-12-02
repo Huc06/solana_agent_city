@@ -24,7 +24,13 @@ jobs:
       - name: Install Anchor CLI 1.2.2
         run: cargo install --locked anchor-cli --version 1.2.2
       - name: Build program
-        run: anchor build
+        run: anchor build --ignore-keys
+      - name: Build local-test program for LiteSVM
+        run: anchor build --ignore-keys -- --features local-test
+      - name: Run Stoafront LiteSVM tests
+        run: cargo test -p stoafront --features local-test
+      - name: Rebuild deployable program artifact
+        run: anchor build --ignore-keys
       - uses: actions/upload-artifact@v4
         with:
           name: stoafront-program
